@@ -38,6 +38,7 @@ jobs:
           AWS_S3_BUCKET_NAME: ${{ secrets.AWS_S3_BUCKET_NAME }}
           DATABASE_URL: postgresql://${{ secrets.DB_USER }}:${{ secrets.DB_PASS }}@${{ secrets.DB_HOST }}/${{ secrets.DB_NAME }}?schema=public
           DB_HOST: ${{ secrets.DB_HOST }}
+          DB_LOG_LEVEL: ${{ vars.DB_LOG_LEVEL }}
           DB_NAME: ${{ secrets.DB_NAME }}
           DB_PASS: ${{ secrets.DB_PASS }}
           DB_USER: ${{ secrets.DB_USER }}
@@ -46,6 +47,7 @@ jobs:
           DEPLOY_FRONTEND_S3_BUCKET: ${{ secrets.DEPLOY_FRONTEND_S3_BUCKET }}
           EXTERNAL_SERVER_URL: ${{ vars.EXTERNAL_SERVER_URL }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           OAUTH_REDIRECT_URI: ${{ vars.OAUTH_REDIRECT_URI }}
           JOBS_ADMIN_NAME: ${{ secrets.JOBS_ADMIN_NAME }}
           JOBS_ADMIN_PASSWORD: ${{ secrets.JOBS_ADMIN_PASSWORD }}
@@ -53,6 +55,7 @@ jobs:
           ORCID_CLIENT_SECRET: ${{ secrets.ORCID_CLIENT_SECRET }}
           REDIS_HOST: ${{ secrets.REDIS_HOST }}
           REDIS_USE_TLS: ${{ secrets.REDIS_USE_TLS }}
+          PLAUSIBLE_DOMAIN: ${{ vars.PLAUSIBLE_DOMAIN }}
           SENTRY_DSN_CLIENT: ${{ secrets.SENTRY_DSN_CLIENT }}
           SENTRY_DSN_SERVER: ${{ secrets.SENTRY_DSN_SERVER }}
           SECRET_KEY: ${{ secrets.SECRET_KEY }}

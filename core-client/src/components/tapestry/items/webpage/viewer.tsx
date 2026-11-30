@@ -26,6 +26,7 @@ export const ALLOWED_ORIGINS = [
   'https://archive.org',
   'https://youtube.com',
   'https://player.vimeo.com',
+  'https://drive.google.com',
 ]
 
 const ALLOWED_DOMAINS = ['.wikipedia.org']
@@ -37,12 +38,14 @@ function sameOriginAllowed(url: string) {
   )
 }
 
-function useSandbox(src: string) {
+function useSandbox(src: string, webpageType: WebpageType | null | undefined) {
   return useMemo(() => {
-    return sameOriginAllowed(src)
+    const sandbox = sameOriginAllowed(src)
       ? IFRAME_ALLOWED_RESTRICTIONS.concat(['allow-same-origin'])
       : IFRAME_ALLOWED_RESTRICTIONS
-  }, [src])
+    // Links opened from the YouTube player would otherwise inherit the sandbox and be blocked
+    return webpageType === 'youtube' ? sandbox.concat(['allow-popups-to-escape-sandbox']) : sandbox
+  }, [src, webpageType])
 }
 
 export function getPlaybackInterval(params: ReturnType<typeof parseWebSource>) {
@@ -51,7 +54,9 @@ export function getPlaybackInterval(params: ReturnType<typeof parseWebSource>) {
       params.webpageType === 'vimeo' ||
       params.webpageType === 'youtube' ||
       params.webpageType === 'iaAudio' ||
-      params.webpageType === 'iaVideo'
+      params.webpageType === 'iaVideo' ||
+      params.webpageType === 'googleDriveAudio' ||
+      params.webpageType === 'googleDriveVideo'
         ? params.startTime
         : null,
     stopTime:
@@ -113,7 +118,7 @@ export function WebpageItemViewer({
     : dto.source
 
   const src = params.autoplay ? addAutoplayQueryParam(source, dto.webpageType) : source
-  const sandbox = useSandbox(src)
+  const sandbox = useSandbox(src, dto.webpageType)
 
   return (
     <WebpageLoader item={dto} displayPage={displayWebpage} pageLoading={!!loading}>

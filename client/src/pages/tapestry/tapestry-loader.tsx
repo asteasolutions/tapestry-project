@@ -26,6 +26,7 @@ import { useTapestryPath } from '../../hooks/use-tapestry-path'
 import { loadInitialThumbnails, UserAccess, userAccess } from '../../model/data/utils'
 import { resource } from '../../services/rest-resources'
 import { dashboardPath } from '../../utils/paths'
+import { StatusIndicators } from './status-indicators'
 import { Tapestry } from './tapestry'
 import {
   TAPESTRY_DATA_SYNC_COMMANDS,
@@ -35,6 +36,7 @@ import {
 import { InteractionMode } from './view-model'
 import { TapestryDataSync } from './view-model/tapestry-data-sync'
 import { ThumbnailContainer } from 'tapestry-core-client/src/stage/renderer/thumbnail-container'
+import { SnackbarData } from 'tapestry-core-client/src/view-model'
 
 const INITIAL_THUMBNAILS_LOAD_TIMEOUT = 3_000
 
@@ -157,24 +159,27 @@ export function TapestryLoader({ id, mode }: TapestryLoaderProps) {
       <Navigate
         to={dashboardPath('home')}
         replace
-        state={{ text: getErrorMessage(error), variant: 'error' }}
+        state={{ content: getErrorMessage(error), variant: 'error' } as SnackbarData}
       />
     )
   }
 
-  if (!tapestryDataSync) {
-    return <LoadingLogo />
-  }
-
   return (
-    <TapestryDataSyncCommandsProvider
-      commands={pick(tapestryDataSync, TAPESTRY_DATA_SYNC_COMMANDS)}
-    >
-      <TapestryStoreContext value={tapestryDataSync.store}>
-        <TapestryConfigContext value={config}>
-          <Tapestry initialThumbnails={initialThumbnails} />
-        </TapestryConfigContext>
-      </TapestryStoreContext>
-    </TapestryDataSyncCommandsProvider>
+    <>
+      {tapestryDataSync ? (
+        <TapestryDataSyncCommandsProvider
+          commands={pick(tapestryDataSync, TAPESTRY_DATA_SYNC_COMMANDS)}
+        >
+          <TapestryStoreContext value={tapestryDataSync.store}>
+            <TapestryConfigContext value={config}>
+              <Tapestry initialThumbnails={initialThumbnails} />
+            </TapestryConfigContext>
+          </TapestryStoreContext>
+        </TapestryDataSyncCommandsProvider>
+      ) : (
+        <LoadingLogo />
+      )}
+      <StatusIndicators tapestryId={id} />
+    </>
   )
 }

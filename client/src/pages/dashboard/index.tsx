@@ -3,12 +3,12 @@ import { useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useParams } from 'react-router'
 import { useSession } from '../../layouts/session'
 import { LazyListLoader } from '../../components/lazy-list/lazy-list-loader'
-import { useTapestryImport } from '../../hooks/use-tapestry-import'
-import { ImportTapestryDialog } from './import-tapestry-button/import-tapestry-dialog'
+import { backgroundTasks } from '../../services/background-tasks'
+import { BackgroundTasksPanel } from '../../components/background-tasks-panel'
 import { dataTransferToFiles } from '../../stage/data-transfer-handler'
 import { TYPE } from 'tapestry-core/src/data-format/export'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
-import { TapestryList, TapestryListItem } from './tapestry-list'
+import { TapestryList, TapestryListEntry } from './tapestry-list'
 import { SnackbarData } from 'tapestry-core-client/src/view-model'
 import { Snackbar } from 'tapestry-core-client/src/components/lib/snackbar/index'
 import {
@@ -22,6 +22,7 @@ import { DashboardHeader } from './header'
 import { TapestryListControls } from './tapestry-list-controls'
 import { dashboardPath } from '../../utils/paths'
 import { CreateTapestryDialog } from '../../components/create-tapestry-dialog'
+import { useWeavingCircleBanner, WeavingCircleBannerCard } from './weaving-circle-banner-card'
 
 const SORT_BY = ['latest', 'title', 'lastSeen'] as const
 
@@ -42,8 +43,16 @@ const CUSTOM_CRITERIA: Partial<Record<DashboardSection, Partial<Record<SortBy, s
     latest: 'firstSeen',
   },
   public: {
-    latest: 'createdAt',
+    latest: 'galleryPosition',
   },
+}
+
+// Criteria whose natural ("descending" in the UI) order is ascending
+const INVERTED_CRITERIA = new Set(['galleryPosition'])
+
+function listOrder(criterion: string, direction: SortDirection) {
+  const descending = INVERTED_CRITERIA.has(criterion) ? direction === 'asc' : direction === 'desc'
+  return `${descending ? '-' : ''}${criterion}`
 }
 
 function createTapestryFilter(
@@ -53,7 +62,7 @@ function createTapestryFilter(
 ) {
   const listFilter: ListParamsInputDto['filter'] = { 'title:icontains': searchTerm }
   if (section === 'public') {
-    listFilter['visibility:eq'] = 'public'
+    listFilter['featured:eq'] = 'true'
   } else if (userId) {
     if (section === 'home') {
       listFilter['ownerId:eq'] = userId
@@ -104,7 +113,7 @@ export function Dashboard() {
     setSearchTerm('')
   }
 
-  const [tapestryLoader, setTapestryLoader] = useState<LazyListLoader<TapestryListItem> | null>(
+  const [tapestryLoader, setTapestryLoader] = useState<LazyListLoader<TapestryListEntry> | null>(
     null,
   )
   const tapestryListState = useObservable(tapestryLoader)
@@ -113,13 +122,21 @@ export function Dashboard() {
     [section, searchTerm, user?.id],
   )
 
-  const {
-    imports,
-    importTapestries,
-    reset: resetImports,
-  } = useTapestryImport(() => tapestryLoader?.reload())
+  // Reload the list whenever an import completes, so that the new tapestry shows up
+  useObservable(backgroundTasks, (_oldValue, _newValue, patches) => {
+    const importCompleted = patches.some(
+      ({ path, value }) =>
+        path[0] === 'imports' && path.at(-1) === 'status' && value === 'complete',
+    )
+    if (importCompleted) {
+      void tapestryLoader?.reload()
+    }
+  })
 
   const smOrLess = useResponsive() <= Breakpoint.SM
+
+  const weavingCircleBanner = useWeavingCircleBanner()
+  const showBanner = weavingCircleBanner.visible && (section === 'home' || section === 'public')
 
   if (
     section !== 'public' &&
@@ -136,7 +153,7 @@ export function Dashboard() {
   const header = (
     <DashboardHeader
       onNewTapestry={() => setCreatingTapestry(true)}
-      onImport={importTapestries}
+      onImport={(files) => backgroundTasks.importTapestries(files)}
       section={section}
     />
   )
@@ -144,7 +161,13 @@ export function Dashboard() {
   const tapestryListControls = (
     <TapestryListControls
       section={section}
-      tapestryListState={tapestryListState}
+      tapestryListState={
+        tapestryListState && {
+          ...tapestryListState,
+          // The banner is counted as an item of the list
+          total: tapestryListState.total - (showBanner && tapestryListState.total > 0 ? 1 : 0),
+        }
+      }
       onSearchChanged={setSearchTerm}
       sortCriterion={sortCriterion}
       onSortCriterionChanged={setSortCriterion}
@@ -166,7 +189,7 @@ export function Dashboard() {
           if (zips.length === 0) {
             return
           }
-          void importTapestries(zips)
+          void backgroundTasks.importTapestries(zips)
         }}
         title="Import your tapestry file"
         subtitle="Drag and drop to upload"
@@ -174,10 +197,16 @@ export function Dashboard() {
         {!smOrLess && tapestryListControls}
         <TapestryList
           filter={tapestryFilter}
-          orderBy={`${sortDirection === 'desc' ? '-' : ''}${CUSTOM_CRITERIA[section]?.[sortCriterion] ?? sortCriterion}`}
+          orderBy={listOrder(
+            CUSTOM_CRITERIA[section]?.[sortCriterion] ?? sortCriterion,
+            sortDirection,
+          )}
           onLoaderInitialized={setTapestryLoader}
           onNewTapestry={() => setCreatingTapestry(true)}
           showNewTapestryButton={section === 'home' && searchTerm === ''}
+          banner={
+            showBanner && <WeavingCircleBannerCard onRemindLater={weavingCircleBanner.hide} />
+          }
           header={
             smOrLess && (
               <>
@@ -189,7 +218,10 @@ export function Dashboard() {
         />
       </DropArea>
       {creatingTapestry && <CreateTapestryDialog onCancel={() => setCreatingTapestry(false)} />}
-      {imports && <ImportTapestryDialog imports={imports} onClose={resetImports} />}
+      <BackgroundTasksPanel
+        onCancelExport={(id) => backgroundTasks.cancelExport(id)}
+        onClose={() => backgroundTasks.clearFinished()}
+      />
       <Snackbar value={initialPrompt} onChange={() => setInitialPrompt(undefined)} />
     </div>
   )
