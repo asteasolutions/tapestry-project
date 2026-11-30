@@ -29,6 +29,7 @@ import { useNavigationState } from 'tapestry-core-client/src/components/tapestry
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
 import styles from './styles.module.css'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { isHtmlEmpty } from 'tapestry-core-client/src/lib/dom'
 
 const BACKGROUND_COLORS: Record<LiteralColor, string> = COLOR_PRESETS
 
