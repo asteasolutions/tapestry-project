@@ -40,11 +40,20 @@ function parseItemIncludes(include: ReadParamsDto['include']) {
   return parseIncludes('Item', ['thumbnail.renditions', ...(include ?? [])])
 }
 
-const PROPS_NOT_VISIBLE_IN_THUMBNAIL = ['type', 'position', 'layer', 'groupId', 'title', 'notes']
+const ITEM_PROPS_NOT_CHANGING_THUMBNAIL: readonly (keyof ItemUpdateDto)[] = [
+  'type',
+  'position',
+  'layer',
+  'groupId',
+  'title',
+  'notes',
+]
 
 function canAffectThumbnail(patch: ItemUpdateDto) {
   return Object.entries(patch).some(
-    ([prop, value]) => value !== undefined && !PROPS_NOT_VISIBLE_IN_THUMBNAIL.includes(prop),
+    ([prop, value]) =>
+      value !== undefined &&
+      !ITEM_PROPS_NOT_CHANGING_THUMBNAIL.includes(prop as keyof ItemUpdateDto),
   )
 }
 
