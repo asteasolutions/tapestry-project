@@ -7,6 +7,7 @@ const ICONS = [
   'abc',
   'account_balance',
   'add',
+  'add_comment',
   'add_link',
   'admin_panel_settings',
   'animated_images',
@@ -63,6 +64,7 @@ const ICONS = [
   'format_align_right',
   'format_bold',
   'format_color_text',
+  'format_ink_highlighter',
   'format_italic',
   'format_list_bulleted',
   'format_list_numbered',
@@ -82,8 +84,10 @@ const ICONS = [
   'imagesmode',
   'info',
   'keyboard',
+  'keyboard_arrow_down',
   'keyboard_arrow_left',
   'keyboard_arrow_right',
+  'keyboard_arrow_up',
   'keyboard_double_arrow_down',
   'left_click',
   'light_mode',
@@ -96,6 +100,7 @@ const ICONS = [
   'menu',
   'menu_book',
   'mic',
+  'mic_off',
   'minimize',
   'more_horiz',
   'more_vert',
@@ -122,6 +127,7 @@ const ICONS = [
   'refresh',
   'remove',
   'schedule',
+  'screen_share',
   'search',
   'select_window_off',
   'send',
@@ -149,6 +155,7 @@ const ICONS = [
   'vertical_align_top',
   'video_file',
   'videocam',
+  'videocam_off',
   'view_sidebar',
   'visibility',
   'volume_off',
@@ -166,19 +173,26 @@ type IconProps<T extends IconComponent = 'span'> = Omit<ComponentProps<T>, 'comp
   icon: IconName
   filled?: boolean
   component?: T
+  size?: number
 }
 
 export function Icon<T extends IconComponent = 'span'>({
   icon,
   filled = false,
   component,
+  size,
   className,
+  style,
   ...rest
 }: IconProps<T>) {
   return createElement(
     component ?? 'span',
     {
       className: clsx('material-symbols-outlined', className, { [styles.filled]: filled }),
+      style: {
+        fontSize: size ? `${size}px` : undefined,
+        ...style,
+      },
       ...rest,
     },
     icon,
