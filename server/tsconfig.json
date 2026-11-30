@@ -22,5 +22,5 @@
     { "path": "../core" },
     { "path": "../shared" }
   ],
-  "include": ["src", "prisma/generated"]
+  "include": ["src", "prisma/generated", "prisma.config.ts"]
 }

@@ -1,5 +1,6 @@
 import { defineConfig } from 'prisma/config'
-import { config } from './src/config'
+
+const isGenerate = process.argv.includes('generate') && process.argv[1]?.endsWith('prisma')
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -7,6 +8,6 @@ export default defineConfig({
     path: 'prisma/migrations',
   },
   datasource: {
-    url: config.db.connectionString,
+    url: isGenerate ? '' : (await import('./src/config')).config.db.connectionString,
   },
 })
