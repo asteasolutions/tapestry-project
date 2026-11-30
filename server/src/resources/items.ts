@@ -6,7 +6,6 @@ import { canEditTapestry, canListTapestryElements, canViewTapestry } from './tap
 import { scheduleTapestryThumbnailGeneration } from '../tasks/utils.js'
 import { parseIncludes, parseListFilter } from './utils.js'
 import { serialize } from '../transformers/index.js'
-import { Item, Prisma } from '@prisma/client'
 import { BadRequestError } from '../errors/index.js'
 import { destroyPresentationSteps } from './presentation-steps.js'
 import {
@@ -25,6 +24,7 @@ import { MEDIA_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 import { extractInternallyHostedS3Key } from '../services/s3-service.js'
 import { Path, WithOptional } from 'tapestry-core/src/type-utils.js'
 import { queue } from '../tasks/index.js'
+import { Item, Prisma } from '../../prisma/generated/prisma/client.js'
 
 type ItemWithRequiredAssets = Prisma.ItemGetPayload<{
   include: { thumbnail: { include: { renditions: true } } }
@@ -94,13 +94,17 @@ export async function canEditItem(
   return canEditTapestry(userId, item.tapestry)
 }
 
-async function resolveWebSource(item: ItemCreateDto | ItemUpdateDto) {
+async function resolveWebSource(item: ItemCreateDto | ItemUpdateDto, current?: Item) {
   if (item.type !== 'webpage' || !item.source || item.skipSourceResolution) return
 
   const webSourceParser = await findWebSourceParser(item.source)
 
   item.source = webSourceParser.construct(webSourceParser.parse(item.source))
-  item.webpageType = webSourceParser.webpageType
+  const knownType = item.webpageType ?? current?.webpageType
+  item.webpageType =
+    webSourceParser.webpageType === 'googleDrive' && knownType?.startsWith('googleDrive')
+      ? knownType
+      : webSourceParser.webpageType
 }
 
 async function scheduleConvertToPdf(item: ItemWithAssets) {
@@ -181,7 +185,7 @@ export async function createItems(
   const shouldReturnSingleRecord = !Array.isArray(items)
 
   items = ensureArray(items)
-  await Promise.all(items.map(resolveWebSource))
+  await Promise.all(items.map((item) => resolveWebSource(item)))
   const itemData = items.map((item) =>
     itemDtoToDb(omit(item, 'thumbnail'), ['createdAt', 'updatedAt']),
   )
@@ -238,7 +242,7 @@ export async function updateItems(
         }
 
         if (isMediaItemUpdate(update) && update.source && dbItem.source !== update.source) {
-          await resolveWebSource(update)
+          await resolveWebSource(update, dbItem)
         }
 
         await processCustomThumbnailUpdate(dbItem, { thumbnail: update.thumbnail }, tx)
