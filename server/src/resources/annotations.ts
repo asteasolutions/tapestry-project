@@ -17,6 +17,22 @@ import { arrayToIdMap } from 'tapestry-core/src/utils'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
 
+function setHTMLAnnotation(html: string, from: number, to: number, annotationId: string) {
+  return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
+    .setMark(AnnotationExtension.name, from, to, {
+      id: annotationId,
+    })
+    .toHTML()
+}
+
+function removeHTMLAnnotation(html: string, annotationId: string) {
+  return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
+    .unsetMark(AnnotationExtension.name, {
+      id: annotationId,
+    })
+    .toHTML()
+}
+
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
 async function includeCommentThreads(annotations: AnnotationDto[]) {
@@ -124,12 +140,10 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           }
           const newAnnotationId = crypto.randomUUID()
 
-          const newHTML = new TiptapEditorService(item.text!, TEXT_ITEM_EXTENSIONS_MASK)
-            .setMark(AnnotationExtension.name, body.from, body.to, {
-              id: newAnnotationId,
-            })
-            .toHTML()
-          await tx.item.update({ where: { id: item.id }, data: { text: newHTML } })
+          await tx.item.update({
+            where: { id: item.id },
+            data: { text: setHTMLAnnotation(item.text!, body.from, body.to, newAnnotationId) },
+          })
 
           newAnnotation = await tx.itemAnnotation.create({
             data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
@@ -161,14 +175,11 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
       })
       const item = annotation.item
       if (item.type === 'text') {
-        const newHTML = new TiptapEditorService(item.text!, TEXT_ITEM_EXTENSIONS_MASK)
-          .unsetMark(AnnotationExtension.name, {
-            id,
-          })
-          .toHTML()
-
         await prisma.$transaction(async (tx) => {
-          await tx.item.update({ where: { id: item.id }, data: { text: newHTML } })
+          await tx.item.update({
+            where: { id: item.id },
+            data: { text: removeHTMLAnnotation(item.text!, id) },
+          })
           await tx.itemAnnotation.delete({ where: { id } })
         })
       } else {
