@@ -1,5 +1,5 @@
 import { omit } from 'lodash-es'
-import { memo, useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   createSelectionState,
   RichTextEditorApi,
@@ -48,8 +48,8 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
   const isInteractiveElement = id === interactiveElement?.modelId
   const isEditable = isEditMode && isInteractiveElement
   const isTransparent = !dto.backgroundColor || dto.backgroundColor === TRANSPARENT
-  const showEmptyOutline =
-    isEditMode && !isInteractiveElement && isTransparent && isHtmlEmpty(unsavedContent ?? dto.text)
+  const isEmpty = useMemo(() => isHtmlEmpty(dto.text), [dto.text])
+  const showEmptyOutline = isEditMode && !isInteractiveElement && isTransparent && isEmpty
 
   const {
     addLink,
