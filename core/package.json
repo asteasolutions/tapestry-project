@@ -11,7 +11,7 @@
   "description": "",
   "peerDependencies": {
     "lodash-es": "^4.17.21",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "dependencies": {
     "@tiptap/extension-blockquote": "^3.28.0",

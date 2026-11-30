@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { TapestrySchema } from '../resources/schemas/tapestry.js'
 import { batchMutation } from '../resources/schemas/common.js'
 import { ItemSchema } from '../resources/schemas/item.js'

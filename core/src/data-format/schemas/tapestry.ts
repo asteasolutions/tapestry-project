@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { Item, ItemSchema } from './item.js'
 import { Rel, RelSchema } from './rel.js'
 import { HexColorSchema, IdentifiableSchema, RectangleSchema } from './common.js'

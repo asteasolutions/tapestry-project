@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { ActionButtonItemSchemaV6, ExportV6Schema } from '../v6'
 import {
   AudioItemSchemaV4,
