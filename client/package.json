@@ -13,7 +13,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@atproto/oauth-client-browser": "^0.5.9",
+    "@atproto/oauth-client-browser": "^0.5.19",
     "@plausible-analytics/tracker": "^0.4.7",
     "@sentry/react": "^10.33.0",
     "@tiptap/react": "^3.28.0",
@@ -51,15 +51,19 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "@babel/plugin-proposal-decorators": "^8.0.2",
+    "@babel/plugin-transform-typescript": "^8.1.4",
+    "@rolldown/plugin-babel": "^0.3.2",
     "@types/dom-navigation": "^1.0.7",
-    "@vitejs/plugin-react": "^5.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "stylelint": "^16.19.1",
     "stylelint-config-standard": "^38.0.0",
-    "vite": "^7.1.11",
-    "vite-css-modules": "^1.10.0",
-    "vite-plugin-static-copy": "^3.1.2",
-    "vite-plugin-svgr": "^4.3.0"
+    "vite": "^8.4.0",
+    "vite-css-modules": "^1.16.1",
+    "vite-plugin-static-copy": "^4.1.1",
+    "vite-plugin-svgr": "^5.2.0"
   },
   "optionalDependencies": {
     "@rollup/rollup-linux-x64-gnu": "^4.26.0"

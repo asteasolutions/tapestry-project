@@ -1,3 +1,4 @@
+import babel, { defineRolldownBabelPreset } from '@rolldown/plugin-babel'
 import react from '@vitejs/plugin-react'
 import { createRequire } from 'module'
 import path from 'path'
@@ -6,6 +7,18 @@ import { patchCssModules } from 'vite-css-modules'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import svgr from 'vite-plugin-svgr'
 import { blueskyClientMetadata } from './src/auth/bluesky/client-metadata'
+
+// Vite 8 transforms code with Oxc, which can't lower standard (TC39) decorators, so Babel handles
+// them (stripping TypeScript first, so Oxc gets plain JS). It only runs on files that apply a decorator.
+const decoratorsPreset = defineRolldownBabelPreset({
+  preset: () => ({
+    plugins: [
+      '@babel/plugin-transform-typescript',
+      ['@babel/plugin-proposal-decorators', { version: '2023-11' }],
+    ],
+  }),
+  rolldown: { filter: { code: /^\s*@\w+\(/m } },
+})
 
 const pdfjsDistPath = path.dirname(
   createRequire(import.meta.url).resolve('pdfjs-dist/package.json'),
@@ -53,8 +66,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [
-      // Babel (used for Fast Refresh on .tsx files) must be able to parse decorators; esbuild transforms them
-      react({ babel: { parserOpts: { plugins: ['decorators'] } } }),
+      babel({ presets: [decoratorsPreset] }),
+      react(),
       svgr(),
       patchCssModules({ generateSourceTypes: true }),
       viteStaticCopy({
@@ -71,8 +84,8 @@ export default defineConfig(({ mode }) => {
       hmr: env.HMR === 'true',
       host: '0.0.0.0',
     },
-    esbuild: {
-      target: 'ES2020',
+    oxc: {
+      target: 'es2020',
     },
     css: {
       modules: {

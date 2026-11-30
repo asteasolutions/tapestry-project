@@ -17,12 +17,12 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "stylelint": "^16.25.0",
     "stylelint-config-standard": "^39.0.1",
-    "vite-css-modules": "^1.11.1"
+    "vite-css-modules": "^1.16.1"
   },
   "dependencies": {
     "@asteasolutions/epub-reader": "^1.0.2",
-    "@tiptap/react": "^3.28.0",
     "@samvera/clover-iiif": "^3.16.0",
+    "@tiptap/react": "^3.28.0",
     "@tweenjs/tween.js": "^25.0.0",
     "@vimeo/player": "^2.30.2",
     "bowser": "^2.12.1",
