@@ -55,12 +55,9 @@ export const VideoItemPlayer = memo(
         return
       }
 
-      let blob: Blob
-      try {
-        blob = await captureVideoFrame(video)
-      } catch {
-        // The browser can refuse to give us a frame (audio-only or undecodable video,
-        // or an oversized canvas). Keep the current thumbnail.
+      const blob = await captureVideoFrame(video)
+      if (!blob) {
+        console.error('Could not capture video frame')
         return
       }
       const url = URL.createObjectURL(blob)

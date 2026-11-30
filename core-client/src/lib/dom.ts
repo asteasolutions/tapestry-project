@@ -36,22 +36,16 @@ export function hasRangeSelection() {
 }
 
 export function captureVideoFrame(video: HTMLVideoElement) {
-  return new Promise<Blob>((resolve, reject) => {
+  return new Promise<Blob | null>((resolve) => {
     if (!video.videoWidth || !video.videoHeight) {
-      reject(new Error('Video has no frame dimensions'))
+      resolve(null)
       return
     }
     const canvas = document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     canvas.getContext('2d')?.drawImage(video, 0, 0)
-    canvas.toBlob((blob) => {
-      if (blob) {
-        resolve(blob)
-      } else {
-        reject(new Error('Could not obtain video frame'))
-      }
-    })
+    canvas.toBlob(resolve)
   })
 }
 
