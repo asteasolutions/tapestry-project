@@ -104,9 +104,14 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
       })
     })
 
-    let file: File
     try {
-      file = await exporter.export()
+      const file = await exporter.export()
+      this.finishExport(id, 'complete')
+      const url = URL.createObjectURL(file)
+      download(url, file.name)
+      URL.revokeObjectURL(url)
+      // Recorded for the admin reports; a failure must not affect the user
+      void resource('tapestryExports').create({ tapestryId }).catch(noop)
     } catch (error) {
       if (this.exporters.has(id)) {
         console.warn(
@@ -116,15 +121,7 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
         )
         this.finishExport(id, 'failed')
       }
-      return
     }
-
-    this.finishExport(id, 'complete')
-    const url = URL.createObjectURL(file)
-    download(url, file.name)
-    URL.revokeObjectURL(url)
-    // Recorded for the admin reports; a failure must not affect the user
-    void resource('tapestryExports').create({ tapestryId }).catch(noop)
   }
 
   cancelExport(id: string) {
