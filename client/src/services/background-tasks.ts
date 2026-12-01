@@ -1,7 +1,7 @@
 import { BlobReader, FileEntry, TextWriter, ZipReader } from '@zip.js/zip.js'
 import { CanceledError } from 'axios'
 import { noop } from 'lodash-es'
-import { ZodError } from 'zod/v4'
+import { ZodError } from 'zod'
 import { download } from 'tapestry-core-client/src/lib/file'
 import { Observable } from 'tapestry-core-client/src/lib/events/observable'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'

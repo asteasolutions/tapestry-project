@@ -8,7 +8,7 @@ import { ItemCreateSchema } from 'tapestry-shared/src/data-transfer/resources/sc
 import { blobUrlToFileMap } from 'tapestry-core-client/src/components/lib/hooks/use-media-source'
 import { ITEM_FACTORIES, ItemFactoryResult } from './item-factories'
 import { compact, omit, partition, set } from 'lodash-es'
-import z from 'zod/v4'
+import z from 'zod'
 import { CollectionImport } from '../pages/tapestry/view-model'
 import { MAX_SOURCE_FILE_SIZE } from 'tapestry-shared/src/utils'
 

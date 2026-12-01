@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { ItemCreateInTapestrySchema, ItemSchema } from './item.js'
 import { RelCreateInTapestrySchema, RelSchema } from './rel.js'
 import { BaseResourceSchema, trimString } from './common.js'

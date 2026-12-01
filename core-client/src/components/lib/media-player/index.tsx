@@ -233,12 +233,7 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
       onMouseMove={handleMouseMove}
     >
       {isAudio ? (
-        <audio
-          ref={mediaRef as React.RefObject<HTMLAudioElement>}
-          {...mediaProps}
-          src={options.src}
-          style={{ display: 'none' }}
-        />
+        <audio ref={mediaRef} {...mediaProps} src={options.src} style={{ display: 'none' }} />
       ) : (
         <video
           ref={mediaRef as React.RefObject<HTMLVideoElement>}

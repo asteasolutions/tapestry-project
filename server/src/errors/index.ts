@@ -15,7 +15,7 @@ import {
   ErrorResponseSchema,
   ZodError,
 } from 'tapestry-shared/src/data-transfer/resources/schemas/errors.js'
-import { flattenError } from 'zod/v4'
+import { flattenError } from 'zod'
 import { isNotFoundError, isUniqueConstraintViolation } from '../db.js'
 import {
   PrismaClientInitializationError,
