@@ -20,7 +20,7 @@ export class EditorActionButtonRenderer<
     viewModel: T,
   ) {
     super(editorStore, stage, viewModel)
-    this.addAboveThumbnail(this.interactionOverlay)
+    this.pixiContainer.addChild(this.interactionOverlay)
   }
 
   protected obtainRenderState(

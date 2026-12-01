@@ -1,4 +1,4 @@
-import { Container, ContainerChild, Rectangle } from 'pixi.js'
+import { Container, Rectangle } from 'pixi.js'
 import { TapestryStage } from '..'
 import { Store } from '../../lib/store'
 import { ItemViewModel, TapestryViewModel } from '../../view-model'
@@ -156,10 +156,6 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
     this.dragArea = new Container({ label: 'dragArea', eventMode: 'static' })
     this.pixiContainer.addChild(this.thumbnail)
     this.pixiContainer.addChild(this.dragArea)
-  }
-
-  protected addAboveThumbnail(child: ContainerChild) {
-    this.pixiContainer.addChildAt(child, this.pixiContainer.getChildIndex(this.thumbnail) + 1)
   }
 
   protected doRender(state: ItemRenderState<I>): void {

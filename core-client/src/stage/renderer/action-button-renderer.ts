@@ -9,7 +9,7 @@ export class ActionButtonRenderer<I extends ItemViewModel> extends ItemRenderer<
 
   constructor(store: Store<TapestryViewModel>, stage: TapestryStage, viewModel: I) {
     super(store, stage, viewModel)
-    this.addAboveThumbnail(this.interactionOverlay)
+    this.pixiContainer.addChild(this.interactionOverlay)
   }
 
   protected obtainRenderState(
