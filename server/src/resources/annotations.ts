@@ -15,6 +15,7 @@ import { partition } from 'lodash-es'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
+import { ItemType } from '../../prisma/generated/prisma/enums'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
 
 function setHTMLAnnotation(html: string, from: number, to: number, annotationId: string) {
@@ -32,6 +33,8 @@ function removeHTMLAnnotation(html: string, annotationId: string) {
     })
     .toHTML()
 }
+
+const MEDIA_ANNOTATION_ITEM_TYPES: ItemType[] = ['video', 'audio']
 
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
@@ -131,10 +134,14 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         where: { id: body.itemId },
         select: { type: true, text: true, id: true, tapestryId: true },
       })
+      if (body.isHighlight === !!body.commentText?.trim()) {
+        throw new BadRequestError(
+          body.isHighlight ? 'Highlights cannot have text' : 'Inline comments require text',
+        )
+      }
       return prisma.$transaction(async (tx) => {
         let newAnnotation: AnnotationDto | null = null
         if (item.type === 'text') {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (body.annotationType !== 'text') {
             throw new BadRequestError('Invalid annotation type')
           }
@@ -147,6 +154,18 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
 
           newAnnotation = await tx.itemAnnotation.create({
             data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
+          })
+        } else if (MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
+          if (body.annotationType !== 'media') {
+            throw new BadRequestError('Invalid annotation type')
+          }
+          newAnnotation = await tx.itemAnnotation.create({
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              isHighlight: body.isHighlight,
+              startTime: body.startTime,
+            },
           })
         } else {
           throw new BadRequestError('Annotations not implemented for this item type')
@@ -182,6 +201,8 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
           await tx.itemAnnotation.delete({ where: { id } })
         })
+      } else if (MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
+        await prisma.itemAnnotation.delete({ where: { id } })
       } else {
         throw new BadRequestError('Annotations not implemented for this item type')
       }

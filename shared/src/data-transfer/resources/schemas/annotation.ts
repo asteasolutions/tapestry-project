@@ -9,6 +9,7 @@ export const AnnotationSchema = z.object({
   ...BaseResourceSchema.shape,
   isHighlight: z.boolean(),
   itemId: z.string(),
+  startTime: z.number().int().nullable(),
   authorId: z.string(),
   item: ItemSchema.nullish(),
   author: PublicUserProfileSchema.nullish(),
@@ -27,6 +28,7 @@ const BaseAnnotationCreateSchema = AnnotationSchema.omit({
   author: true,
   item: true,
   commentThread: true,
+  startTime: true,
 }).extend({
   commentText: z.string().nullish(),
 })
@@ -37,6 +39,12 @@ export const AnnotationCreateInTextSchema = BaseAnnotationCreateSchema.extend({
   to: z.number(),
 })
 
+export const AnnotationCreateInMediaSchema = BaseAnnotationCreateSchema.extend({
+  annotationType: z.literal('media'),
+  startTime: z.number().int().nonnegative(),
+})
+
 export const AnnotationCreateSchema = z.discriminatedUnion('annotationType', [
   AnnotationCreateInTextSchema,
+  AnnotationCreateInMediaSchema,
 ])
