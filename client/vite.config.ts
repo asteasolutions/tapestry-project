@@ -6,7 +6,7 @@ import { defineConfig, loadEnv, normalizePath, Plugin } from 'vite'
 import { patchCssModules } from 'vite-css-modules'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import svgr from 'vite-plugin-svgr'
-import { blueskyClientMetadata } from './src/auth/bluesky/client-metadata'
+import { blueskyClientMetadata } from './src/auth/bluesky/client-metadata.ts'
 
 // Vite 8 transforms code with Oxc, which can't lower standard (TC39) decorators, so Babel handles
 // them (stripping TypeScript first, so Oxc gets plain JS). It only runs on files that apply a decorator.
