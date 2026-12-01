@@ -16,8 +16,11 @@ import { TapestryItem } from '../tapestry-item'
 import { ToggleFormatButton, tooltip } from './toggle-format-button'
 import { richTextEditorToolbar } from './toolbar'
 import { useTextboxLink } from '../../../../hooks/use-textbox-link'
-import { TEXT_ITEM_EXTENSIONS_MASK } from 'tapestry-shared/src/utils'
-import { createSelectionState, SelectionState } from 'tapestry-core/src/tiptap'
+import {
+  createSelectionState,
+  SelectionState,
+  TEXT_ITEM_EXTENSIONS_MASK,
+} from 'tapestry-core/src/tiptap'
 import { AnnotationBubbleMenu, PENDING_ANNOTATION_DECORATION_KEY } from './annotation-bubble-menu'
 import { useSession } from '../../../../layouts/session'
 import {

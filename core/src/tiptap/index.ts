@@ -18,6 +18,17 @@ import { compact, trim } from 'lodash-es'
 import { BulletList, OrderedList } from './list-extensions'
 import { LiteralColor } from '../lib/string'
 
+export const TEXT_ITEM_EXTENSIONS_MASK: TiptapExtensionsMask = {
+  format: true,
+  list: true,
+  link: true,
+  color: true,
+  justification: true,
+  fontSize: true,
+  fontFamily: true,
+  annotation: true,
+  decorationsMap: true,
+}
 export interface SelectionState {
   text: string
   isBold: boolean
@@ -115,6 +126,8 @@ export interface Controls {
   annotation?: true | Mark<AnnotationExtensionOptions>
   decorationsMap?: true
 }
+
+export type TiptapExtensionsMask = { [K in keyof Controls]?: true } & { format: true }
 
 interface ExtensionOptions {
   placeholder?: string
