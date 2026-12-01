@@ -3,10 +3,17 @@ import { BaseResourceDto } from './common'
 import { ItemDto } from './item'
 import { PublicUserProfileDto } from './user'
 
+export interface PdfRegionDto {
+  page: number
+  quadPoints: number[]
+}
+
 export interface AnnotationDto extends BaseResourceDto {
   isHighlight: boolean
   itemId: string
   authorId: string
+  pdfRegions?: PdfRegionDto[] | null
+  quote?: string | null
   item?: ItemDto | null
   author?: PublicUserProfileDto | null
   commentThread?: Omit<
@@ -17,7 +24,7 @@ export interface AnnotationDto extends BaseResourceDto {
 
 type BaseAnnotationCreateDto = Omit<
   AnnotationDto,
-  keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread'
+  keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread' | 'pdfRegions' | 'quote'
 > & {
   commentText?: string | null
 }
@@ -28,4 +35,10 @@ export interface AnnotationCreateInTextDto extends BaseAnnotationCreateDto {
   to: number
 }
 
-export type AnnotationCreateDto = AnnotationCreateInTextDto
+export interface AnnotationCreateInPdfDto extends BaseAnnotationCreateDto {
+  annotationType: 'pdf'
+  pdfRegions: PdfRegionDto[]
+  quote: string
+}
+
+export type AnnotationCreateDto = AnnotationCreateInTextDto | AnnotationCreateInPdfDto
