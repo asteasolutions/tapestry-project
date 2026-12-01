@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@asteasolutions/epub-reader": "^1.0.2",
-    "@samvera/clover-iiif": "^3.16.0",
+    "@nulib/clover": "^4.12.6",
     "@tiptap/react": "^3.28.0",
     "@tweenjs/tween.js": "^25.0.0",
     "@vimeo/player": "^2.30.2",

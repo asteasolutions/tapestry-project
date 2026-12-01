@@ -44,7 +44,7 @@ function blueskyClientMetadataPlugin(client_id: string | undefined, redirectUri:
     generateBundle() {
       this.emitFile({
         type: 'asset',
-        fileName: fileName,
+        fileName,
         source: JSON.stringify(blueskyClientMetadata(client_id, redirectUri), null, 2),
       })
     },
