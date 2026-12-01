@@ -32,12 +32,12 @@ interface ServerEventDescriptor {
 
 // This constant is only used to ensure type-safety
 const _serverToClient = {
-  'tapestry-updated': { params: '' as string, ack: (_payload: TapestryUpdate): void => undefined },
+  'tapestry-updated': { params: '', ack: (_payload: TapestryUpdate): void => undefined },
   'rtc-signaling-message': {
-    params: '' as string,
+    params: '',
     ack: (_payload: RTCSignalingMessage): void => undefined,
   },
-} as const satisfies Record<SubscriptionEvent, ServerEventDescriptor>
+} satisfies Record<SubscriptionEvent, ServerEventDescriptor>
 export type SubscriptionEventDescriptors = typeof _serverToClient
 
 type Subscribers<T extends Record<string, ServerEventDescriptor>> = {

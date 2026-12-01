@@ -103,7 +103,7 @@ export function adminActivityDbToDto(
     targetLabel: activity.targetLabel,
     details:
       activity.details && typeof activity.details === 'object' && !Array.isArray(activity.details)
-        ? (activity.details as Record<string, unknown>)
+        ? activity.details
         : null,
   }
 }
