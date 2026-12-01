@@ -133,6 +133,7 @@ export interface TapestryViewModel<
   readonly selection: Selection
   readonly pointerMode: PointerMode
   readonly pointerInteraction?: PointerInteraction | null
+  readonly pressedItemId?: string | null
   readonly pointerSelection?: PointerSelection | null
   readonly interactiveElement?: TapestryElementRef | null
   readonly snackbarData?: SnackbarData

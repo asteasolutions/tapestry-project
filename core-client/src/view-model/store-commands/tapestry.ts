@@ -149,6 +149,12 @@ export function toggleGroupSelection(id: string): StoreMutationCommand<TapestryV
   }
 }
 
+export function setPressedItem(id: string | null): StoreMutationCommand<TapestryViewModel> {
+  return (model) => {
+    model.pressedItemId = id
+  }
+}
+
 export function setPointerInteraction(
   action: PointerInteraction['action'] | null,
   target?: PointerInteraction['target'],

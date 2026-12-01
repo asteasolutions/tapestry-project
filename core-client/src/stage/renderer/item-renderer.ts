@@ -17,6 +17,8 @@ import { snapshotRegistry } from '../controller/item-thumbnail-controller'
 import { LiteralColor } from 'tapestry-core/src/lib/string'
 import { debounce } from 'lodash'
 
+export type ButtonState = 'hover' | 'pressed'
+
 export interface ItemRenderState<I extends ItemViewModel> {
   viewModel: I
   isInteractive: boolean
@@ -25,6 +27,7 @@ export interface ItemRenderState<I extends ItemViewModel> {
   dropShadow?: ShadowNineSlice
   thumbnailsInitialized?: boolean
   viewportScale?: number
+  buttonState?: ButtonState | null
 }
 
 type Icons = Record<
@@ -134,7 +137,7 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
   I,
   ItemRenderState<I>
 > {
-  private thumbnail: ThumbnailContainer
+  protected thumbnail: ThumbnailContainer
   // XXX: Here we assume there is a UI component called "dragArea" (see ItemController)
   // Maybe we should generalize this concept in some way as Tapestry viewer applications
   // would not have a "drag" area.
