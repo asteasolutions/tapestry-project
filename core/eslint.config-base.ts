@@ -1,8 +1,13 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import { defineConfig } from 'eslint/config'
+import path from 'node:path'
 
 export const allowDefaultProject = ['eslint.config*.ts', '.prettierrc.cjs']
+
+// The eslint config files are type-checked by the root tsconfig.node.json. The project service
+// doesn't search ancestor tsconfigs, so it uses that tsconfig for the files in allowDefaultProject.
+export const defaultProject = path.join(import.meta.dirname, '../tsconfig.node.json')
 
 export default defineConfig({
   extends: [
@@ -14,6 +19,7 @@ export default defineConfig({
     parserOptions: {
       projectService: {
         allowDefaultProject,
+        defaultProject,
       },
     },
   },

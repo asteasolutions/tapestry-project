@@ -2,7 +2,7 @@ import eslintConfigBase from 'tapestry-core/eslint.config-base.ts'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
-import { Config, defineConfig } from 'eslint/config'
+import { type Config, defineConfig } from 'eslint/config'
 
 export const config: Config = {
   plugins: {
