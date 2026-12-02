@@ -1,4 +1,4 @@
-import eslintConfigBase from 'tapestry-core/eslint.config-base.mts'
+import eslintConfigBase from 'tapestry-core/eslint.config-base.ts'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import { defineConfig } from 'eslint/config'

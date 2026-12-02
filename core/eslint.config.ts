@@ -1,4 +1,4 @@
-import eslintConfigBase from './eslint.config-base.mts'
+import eslintConfigBase from './eslint.config-base.ts'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import { defineConfig } from 'eslint/config'
