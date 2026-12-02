@@ -52,6 +52,9 @@ export const app = express()
 app.set('query parser', (query: string) =>
   qs.parse(query, {
     comma: true,
+    // qs demotes a comma-split value to a plain object with numeric-string keys once it exceeds
+    // this many elements, which breaks `:in`/`:nin` filters on larger ID lists (default is 20).
+    arrayLimit: 10_000,
   }),
 )
 
