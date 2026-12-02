@@ -1,6 +1,5 @@
 import clsx from 'clsx'
-import { useMemo } from 'react'
-import { isBlobURL, isHTTPURL } from 'tapestry-core/src/utils'
+import { escapeRegExp } from 'lodash-es'
 import { useTapestryConfig } from '../../..'
 import { Icon, IconName } from '../../../../../../src/components/lib/icon/index'
 import { Text } from '../../../../../../src/components/lib/text/index'
@@ -9,19 +8,31 @@ import { toggleOutline } from '../../../../../view-model/store-commands/tapestry
 import styles from './styles.module.css'
 
 export interface SearchResultProps {
-  type: 'text' | 'media'
   query: string
+  title?: string
   description: string
-  thumbnail: string
+  icon: IconName
+  thumbnail?: string
   id: string
   onClick: (id: string) => unknown
   highlighted?: boolean
 }
 
+function Highlight({ text, query }: { text: string; query: string }) {
+  if (!query) {
+    return text
+  }
+
+  return text
+    .split(new RegExp(`(${escapeRegExp(query)})`, 'i'))
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+}
+
 export function SearchResult({
-  type,
   query,
+  title,
   description,
+  icon,
   thumbnail,
   id,
   onClick,
@@ -30,7 +41,6 @@ export function SearchResult({
   const { useDispatch } = useTapestryConfig()
 
   const dispatch = useDispatch()
-  const html = useMemo(() => ({ __html: description }), [description])
 
   return (
     <InternalLink
@@ -42,24 +52,18 @@ export function SearchResult({
       onMouseOut={() => dispatch(toggleOutline(id))}
       onClick={() => onClick(id)}
     >
-      <Icon icon={type === 'text' ? 'text_fields' : 'imagesmode'} className={styles.itemTypeIcon} />
-      <div className={styles.resultContentContainer}>
-        <Text variant="bodySm" style={{ fontWeight: 600, lineHeight: '24px' }}>
-          {query && `"${query}"`}
-        </Text>
-        <Text
-          variant="bodyXs"
-          dangerouslySetInnerHTML={html}
-          style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}
-        />
+      <div className={styles.itemTypeIcon}>
+        <Icon icon={icon} filled />
       </div>
-      {type !== 'text' ? (
-        isHTTPURL(thumbnail) || isBlobURL(thumbnail) ? (
-          <img src={thumbnail} className={styles.thumbnail} />
-        ) : (
-          <Icon icon={thumbnail as IconName} className={styles.thumbnail} />
-        )
-      ) : null}
+      <div className={styles.resultContentContainer}>
+        <Text variant="bodySm" ellipsize>
+          {title ? <Highlight text={title} query={query} /> : 'Untitled'}
+        </Text>
+        <Text variant="bodyXs" ellipsize className={styles.description}>
+          <Highlight text={description} query={query} />
+        </Text>
+      </div>
+      <div className={styles.thumbnail}>{thumbnail && <img src={thumbnail} />}</div>
     </InternalLink>
   )
 }

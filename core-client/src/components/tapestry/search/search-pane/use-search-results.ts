@@ -12,24 +12,24 @@ import { getPrimaryThumbnail } from '../../../../view-model/utils'
 import { SearchResultProps } from './search-result'
 
 const itemIcons: Record<ItemType, IconName> = {
-  text: 'abc',
+  text: 'text_fields',
   actionButton: 'dashboard_customize',
-  audio: 'audio_file',
-  book: 'auto_stories',
+  audio: 'volume_up',
+  book: 'menu_book',
   image: 'image',
   iiif: 'pinch_zoom_in',
-  pdf: 'picture_as_pdf',
-  video: 'video_file',
-  webpage: 'iframe',
+  pdf: 'description',
+  video: 'videocam',
+  webpage: 'web',
 }
 
 const itemTypeSynonyms: Partial<Record<ItemType, string[]>> = {
   pdf: ['document', 'paper'],
-  audio: ['sound', 'wav', 'mp3'],
-  book: ['epub'],
-  video: ['clip', 'movie', 'film'],
-  image: ['photo', 'picture', 'jpeg', 'png'],
-  webpage: ['html', 'page', 'site'],
+  audio: ['sound', 'wav', 'mp3', 'music', 'song', 'voice'],
+  book: ['epub', 'ebook'],
+  video: ['clip', 'movie', 'film', 'recording'],
+  image: ['photo', 'picture', 'jpeg', 'png', 'drawing', 'illustration', 'screenshot'],
+  webpage: ['html', 'page', 'site', 'website'],
 }
 
 const WEBPAGE_MEDIA_TYPES: Partial<Record<WebpageType, ItemType>> = {
@@ -61,17 +61,21 @@ function textPreview(query: string, text: string, matchStart: number) {
   const startIndex = nthIndexOf(text, ' ', 4, matchStart - 1, true)
   const endIndex = nthIndexOf(text, ' ', 4, matchEnd)
 
-  return `${text.slice(startIndex, matchStart)}<strong>"${text.slice(matchStart, matchEnd)}"</strong>${text.slice(matchEnd, endIndex)}`
+  return `“${startIndex > 0 ? '…' : ''}${text.slice(startIndex, endIndex + 1).trim()}${endIndex < text.length - 1 ? '…' : ''}”`
+}
+
+function typeLabel(dto: Item) {
+  return dto.type === 'webpage' && dto.webpageType
+    ? WEBPAGE_TYPE_LABELS[dto.webpageType]
+    : startCase(dto.type)
 }
 
 function getMatchDescription(dto: Item, search: string) {
   const query = search.toLowerCase()
+  const label = typeLabel(dto)
 
   if (query === '') {
-    if (dto.type === 'webpage' && dto.webpageType) {
-      return WEBPAGE_TYPE_LABELS[dto.webpageType]
-    }
-    return startCase(dto.type)
+    return label
   }
 
   const mediaItem = isMediaItem(dto)
@@ -84,7 +88,7 @@ function getMatchDescription(dto: Item, search: string) {
     }
   }
   if (dto.title?.toLowerCase().includes(query)) {
-    return `Shown because "${search}" matches the item title.`
+    return label
   }
 
   const matchesType = [dto.type, mediaType(dto)].some(
@@ -100,13 +104,17 @@ function getMatchDescription(dto: Item, search: string) {
     WEBPAGE_TYPE_LABELS[dto.webpageType].toLowerCase().includes(query)
 
   if (matchesType || matchesWebpageLabel) {
-    return `Shown because "${search}" matches the item type.`
+    return label
   }
-  if (dto.notes?.toLowerCase().includes(query)) {
-    return `Shown because "${search}" matches the item notes.`
+  if (dto.notes) {
+    const notes = dto.notes.replaceAll(/\s+/g, ' ')
+    const index = notes.toLowerCase().indexOf(query)
+    if (index !== -1) {
+      return textPreview(query, notes, index)
+    }
   }
   if (mediaItem && dto.source.toLowerCase().includes(query)) {
-    return `Shown because "${search}" matches the item url.`
+    return dto.source
   }
 }
 
@@ -122,18 +130,14 @@ export function useSearchResults(
     return idMapToArray(storeItems).reduce<Record<Tab, SearchResultProps[]>>(
       (acc, { dto }) => {
         const type: Exclude<Tab, 'all'> = isMediaItem(dto) ? 'items' : 'text'
-        const id = dto.id
-        const thumbnail =
-          getPrimaryThumbnail(dto) ??
-          (dto.type === 'image' ? dto.source : itemIcons[mediaType(dto) ?? dto.type])
-
         const description = getMatchDescription(dto, search)
 
         if (description) {
           const result: SearchResultProps = {
-            id,
-            type: type === 'text' ? 'text' : 'media',
-            thumbnail,
+            id: dto.id,
+            icon: itemIcons[mediaType(dto) ?? dto.type],
+            thumbnail: getPrimaryThumbnail(dto) ?? (dto.type === 'image' ? dto.source : undefined),
+            title: dto.title || undefined,
             description,
             query: search,
             onClick: onClickRef.current,
