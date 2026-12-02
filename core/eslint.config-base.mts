@@ -1,9 +1,10 @@
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
+import { defineConfig } from 'eslint/config'
 
 export const allowDefaultProject = ['*.mts', '.prettierrc.cjs']
 
-export default tseslint.config({
+export default defineConfig({
   extends: [
     js.configs.recommended,
     ...tseslint.configs.recommendedTypeChecked,

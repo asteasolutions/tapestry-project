@@ -2,7 +2,7 @@ import eslintConfigBase from 'tapestry-core/eslint.config-base.mts'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import tseslint from 'typescript-eslint'
-import { Config } from 'eslint/config'
+import { Config, defineConfig } from 'eslint/config'
 
 export const config: Config = {
   plugins: {
@@ -33,7 +33,7 @@ export const config: Config = {
   },
 }
 
-export default tseslint.config({
+export default defineConfig({
   extends: [...eslintConfigBase],
   languageOptions: {
     parser: tseslint.parser,
