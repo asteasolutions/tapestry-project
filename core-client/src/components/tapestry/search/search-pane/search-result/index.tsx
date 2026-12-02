@@ -1,13 +1,12 @@
 import clsx from 'clsx'
 import { useMemo } from 'react'
-import { Link } from 'react-router'
 import { isBlobURL, isHTTPURL } from 'tapestry-core/src/utils'
 import { useTapestryConfig } from '../../..'
 import { Icon, IconName } from '../../../../../../src/components/lib/icon/index'
 import { Text } from '../../../../../../src/components/lib/text/index'
+import { InternalLink } from '../../../../../../src/components/tapestry/internal-link'
 import { toggleOutline } from '../../../../../view-model/store-commands/tapestry'
 import styles from './styles.module.css'
-import { InternalNavigationState } from '../../../../../stage/controller/item-controller'
 
 export interface SearchResultProps {
   type: 'text' | 'media'
@@ -34,9 +33,8 @@ export function SearchResult({
   const html = useMemo(() => ({ __html: description }), [description])
 
   return (
-    <Link
+    <InternalLink
       to={{ search: `focus=${id}` }}
-      state={{ timestamp: Date.now() } satisfies InternalNavigationState}
       className={clsx(styles.root, { [styles.highlighted]: highlighted })}
       onFocus={() => dispatch(toggleOutline(id))}
       onMouseOver={() => dispatch(toggleOutline(id))}
@@ -62,6 +60,6 @@ export function SearchResult({
           <Icon icon={thumbnail as IconName} className={styles.thumbnail} />
         )
       ) : null}
-    </Link>
+    </InternalLink>
   )
 }
