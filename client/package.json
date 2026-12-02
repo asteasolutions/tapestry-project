@@ -57,7 +57,7 @@
     "@rolldown/plugin-babel": "^0.3.2",
     "@types/dom-navigation": "^1.0.7",
     "@vitejs/plugin-react": "^6.3.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "stylelint": "^16.19.1",
     "stylelint-config-standard": "^38.0.0",
     "vite": "^8.4.0",

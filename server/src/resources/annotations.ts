@@ -132,7 +132,7 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         select: { type: true, text: true, id: true, tapestryId: true },
       })
       return prisma.$transaction(async (tx) => {
-        let newAnnotation: AnnotationDto | null = null
+        let newAnnotation: AnnotationDto
         if (item.type === 'text') {
           // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (body.annotationType !== 'text') {
