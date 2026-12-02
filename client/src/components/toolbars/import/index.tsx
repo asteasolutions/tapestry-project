@@ -24,6 +24,8 @@ import styles from './styles.module.css'
 
 const dataTransferHandler = new DataTransferHandler()
 
+type ImportSubmenu = 'import-from-link' | 'theme'
+
 interface GlobalMenuProps {
   className?: string
 }
@@ -37,6 +39,7 @@ export function ImportToolbar({ className }: GlobalMenuProps) {
   const [showMediaCaptureDialog, setShowMediaCaptureDialog] = useState(false)
   const [mediaCaptureMinimized, setMediaCaptureMinimized] = useState(false)
   const [isRecording, setIsRecording] = useState(false)
+  const [selectedSubmenu, selectSubmenu, close] = useSingleChoice<ImportSubmenu>()
 
   const openMediaCaptureDialog = () => {
     setMediaCaptureMinimized(false)
@@ -168,8 +171,8 @@ export function ImportToolbar({ className }: GlobalMenuProps) {
       submenu: [<ThemeSelector />],
     },
   ] as const satisfies MenuItems
-
-  const [selectedSubmenu, selectSubmenu, close] = useSingleChoice<SubmenuIds<typeof items>>()
+  // Fails to compile if ImportSubmenu is missing a submenu id from `items`.
+  selectSubmenu satisfies (choice: SubmenuIds<typeof items>) => void
 
   return (
     <>

@@ -16,7 +16,6 @@ export const config: Config = {
     // TODO: fix the violations and enable them one by one.
     'react-hooks/refs': 'off',
     'react-hooks/set-state-in-effect': 'off',
-    'react-hooks/immutability': 'off',
     'react-hooks/purity': 'off',
     'react-hooks/exhaustive-deps': [
       'warn',

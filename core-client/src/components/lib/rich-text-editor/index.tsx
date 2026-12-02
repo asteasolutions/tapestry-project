@@ -1,7 +1,7 @@
 import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
-import { MouseEventHandler, useRef } from 'react'
+import { MouseEventHandler, useImperativeHandle, useRef } from 'react'
 import {
   Controls,
   createSelectionState,
@@ -93,20 +93,18 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
-      onDestroy: () => {
-        if (api) {
-          api.current = undefined
-        }
-      },
     },
     [isEditable, value],
   )
 
-  if (api) {
-    api.current = editor.isDestroyed
-      ? undefined
-      : getRichTextEditorApi(editor, eventsRef.current?.onSelectionChanged)
-  }
+  useImperativeHandle(
+    api,
+    () =>
+      editor.isDestroyed
+        ? undefined
+        : getRichTextEditorApi(editor, (state) => eventsRef.current?.onSelectionChanged?.(state)),
+    [editor],
+  )
 
   return (
     <div style={style} className={clsx(styles.root, className)}>
