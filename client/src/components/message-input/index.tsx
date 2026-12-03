@@ -145,7 +145,7 @@ export function MessageInput({
               className={styles.messageInput}
               value={value ?? ''}
               isEditable={true}
-              api={editorApiRef}
+              apiRef={editorApiRef}
               placeholder={placeholder}
               controls={MESSAGE_CONTROLS_MASK}
               events={{

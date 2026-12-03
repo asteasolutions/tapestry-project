@@ -1,12 +1,11 @@
 import clsx from 'clsx'
 import { escapeRegExp } from 'lodash-es'
-import { Link } from 'react-router'
 import { useTapestryConfig } from '../../..'
 import { Icon, IconName } from '../../../../../../src/components/lib/icon/index'
 import { Text } from '../../../../../../src/components/lib/text/index'
+import { InternalLink } from '../../../../../../src/components/tapestry/internal-link'
 import { toggleOutline } from '../../../../../view-model/store-commands/tapestry'
 import styles from './styles.module.css'
-import { InternalNavigationState } from '../../../../../stage/controller/item-controller'
 
 export interface SearchResultProps {
   query: string
@@ -44,9 +43,8 @@ export function SearchResult({
   const dispatch = useDispatch()
 
   return (
-    <Link
+    <InternalLink
       to={{ search: `focus=${id}` }}
-      state={{ timestamp: Date.now() } satisfies InternalNavigationState}
       className={clsx(styles.root, { [styles.highlighted]: highlighted })}
       onFocus={() => dispatch(toggleOutline(id))}
       onMouseOver={() => dispatch(toggleOutline(id))}
@@ -66,6 +64,6 @@ export function SearchResult({
         </Text>
       </div>
       <div className={styles.thumbnail}>{thumbnail && <img src={thumbnail} />}</div>
-    </Link>
+    </InternalLink>
   )
 }

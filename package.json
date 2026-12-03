@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "sh -c 'cd core && npm run lint' && sh -c 'cd core-client && npm run lint' && sh -c 'cd shared && npm run lint' && sh -c 'cd client && npm run lint' && sh -c 'cd server && npm run lint' && sh -c 'cd viewer && npm run lint'",
+    "lint": "tsc -p tsconfig.node.json && sh -c 'cd core && npm run lint' && sh -c 'cd core-client && npm run lint' && sh -c 'cd shared && npm run lint' && sh -c 'cd client && npm run lint' && sh -c 'cd server && npm run lint' && sh -c 'cd viewer && npm run lint'",
     "db:start": "docker compose -f ./docker-compose.local.yml --env-file ./server/.env up -d --build db",
     "db:logs": "docker compose -f ./docker-compose.local.yml logs -f db",
     "redis:start": "docker compose -f ./docker-compose.local.yml --env-file ./server/.env up -d --build redis",
@@ -29,7 +29,7 @@
     "local": "npm run db:start && npm run redis:start && npm run vault:start"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.1",
+    "@eslint/js": "^10.0.1",
     "@types/color": "^4.2.0",
     "@types/google.accounts": "^0.0.18",
     "@types/ini": "^4.1.1",
@@ -41,8 +41,8 @@
     "@types/react-dom": "^19.2.2",
     "@types/react-modal": "^3.16.3",
     "@types/wavesurfer.js": "^6.0.12",
-    "eslint": "^9.39.5",
-    "globals": "^16.4.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "prettier": "^3.6.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
