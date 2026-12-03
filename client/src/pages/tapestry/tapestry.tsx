@@ -22,6 +22,7 @@ import { OfflineIndicator } from '../../components/offline-indicator'
 import { QuickTips } from '../../components/quick-tips'
 import { SavingIndicator } from '../../components/saving-indicator'
 import { SidePane } from '../../components/side-pane'
+import { ItemCommentsPanel } from '../../components/item-comments-panel'
 import { ImportToolbar } from '../../components/toolbars/import'
 import { UndoToolbar } from '../../components/toolbars/undo'
 import { UserToolbar } from '../../components/toolbars/user'
@@ -135,6 +136,7 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
         <div id="item-picker" />
         <ViewportScrollbars />
       </div>
+      <ItemCommentsPanel />
       <QuickTips />
       {screenshotMode !== 'dashboard' && <MainToolbar className={styles.mainToolbar} />}
       <TapestrySnackbar />

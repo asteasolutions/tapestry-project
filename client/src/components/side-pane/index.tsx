@@ -3,7 +3,7 @@ import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import Gemini from '../../assets/icons/gemini.svg?react'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
 import { AIChat } from '../ai-chat'
-import { ItemCommentsPane } from '../item-comments-pane'
+import { isItemCommentsPaneType } from '../item-comments-panel'
 import { HelpPane } from 'tapestry-core-client/src/components/tapestry/help-pane'
 import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
 import {
@@ -167,9 +167,7 @@ function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
   ])
 
   useEffect(() => {
-    const isItemCommentsPane =
-      sidePaneType === EditorSidePaneType.ItemComments ||
-      sidePaneType === EditorSidePaneType.ItemAnnotations
+    const isItemCommentsPane = isItemCommentsPaneType(sidePaneType)
     if (
       (interactiveElement?.modelType !== 'item' && isItemCommentsPane) ||
       (interactiveElement?.modelType !== 'rel' && sidePaneType === EditorSidePaneType.RelComments)
@@ -187,9 +185,7 @@ function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
 
 const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   discussion: 'Discussion',
-  'item-comments': 'Comments',
   'rel-comments': 'Comments',
-  'item-annotations': 'Comments',
   shortcuts: 'Help',
   guide: 'Help',
   'ai-chat': (
@@ -213,17 +209,11 @@ export function SidePane() {
 
   useSidePaneControl(type ?? null)
 
+  // Item comments are displayed in a panel docked next to the item (see `ItemCommentsPanel`)
+  const isDockedToItem = isItemCommentsPaneType(type)
+
   const content =
-    type === EditorSidePaneType.ItemComments || type === EditorSidePaneType.ItemAnnotations ? (
-      <ItemCommentsPane
-        commentsPaneType={type}
-        annotationId={
-          displaySidePane?.type === EditorSidePaneType.ItemAnnotations
-            ? displaySidePane.data?.annotationId
-            : undefined
-        }
-      />
-    ) : type === EditorSidePaneType.RelComments ? (
+    type === EditorSidePaneType.RelComments ? (
       <RelCommentsPane />
     ) : type === EditorSidePaneType.Discussion ? (
       <DiscussionPane />
@@ -254,7 +244,7 @@ export function SidePane() {
     <BaseSidePane
       heading={type && headerText[type]}
       isMinimized={isMinimized}
-      isShown={!!displaySidePane}
+      isShown={!!displaySidePane && !isDockedToItem}
     >
       {content}
     </BaseSidePane>
