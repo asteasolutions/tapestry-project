@@ -14,7 +14,7 @@ import {
 import { config } from '../config.js'
 import { prisma } from '../db.js'
 import { capitalize, compact, sum } from 'lodash-es'
-import z from 'zod/v4'
+import z from 'zod'
 import { createTapestry } from '../resources/tapestries.js'
 import { ItemCreateInTapestryDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item.js'
 import { UserSecretService } from '../services/user-secret-service.js'

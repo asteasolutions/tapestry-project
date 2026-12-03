@@ -1,6 +1,6 @@
 import { AuthProvider } from './index.js'
 import { config } from '../../config.js'
-import z, { ZodType } from 'zod/v4'
+import z, { ZodType } from 'zod'
 import { InvalidCredentialsError, ServerError } from '../../errors/index.js'
 import { LoginWithIACredentialsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/session.js'
 import { Response } from 'express'

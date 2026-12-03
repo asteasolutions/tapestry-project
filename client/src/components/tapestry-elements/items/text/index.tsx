@@ -128,6 +128,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
 
   const [selection, setSelection] = useState<SelectionState>()
   const [unsavedContent, setUnsavedContent] = useState<string | null>(null)
+  const [showFormatToolbar, setShowFormatToolbar] = useState(false)
 
   const isEditMode = interactionMode === 'edit'
   const isInteractiveElement = id === interactiveElement?.modelId
@@ -165,8 +166,6 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
 
     saveUnsavedContentRef.current()
   }, [interactiveElement, isEditable, dispatch, id, saveUnsavedContentRef])
-
-  const [showFormatToolbar, setShowFormatToolbar] = useState(false)
 
   const extensionsMask = defaults(
     {},
@@ -235,7 +234,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <TextItemViewer
         id={id}
-        api={editorAPI}
+        apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
         placeholder={isEditable ? 'Add your text here...' : undefined}

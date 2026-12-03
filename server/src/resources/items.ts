@@ -121,18 +121,18 @@ async function scheduleConvertToPdf(item: ItemWithAssets) {
 
 async function processCustomThumbnailUpdate(
   item: Item,
-  thumbnailUpdate: ThumbnailUpdate | null | undefined,
+  thumbnailUpdate: ThumbnailUpdate,
   tx?: Tx,
   include?: Prisma.ItemInclude | null,
 ) {
-  if (thumbnailUpdate === undefined) return
+  if (thumbnailUpdate.thumbnail === undefined) return
 
   return await ensureTransaction(tx, async (tx) => {
     if (item.thumbnailId) {
       await tx.imageAsset.delete({ where: { id: item.thumbnailId } })
     }
 
-    if (!thumbnailUpdate?.thumbnail) return
+    if (!thumbnailUpdate.thumbnail) return
 
     const { source: url, size } = thumbnailUpdate.thumbnail
     const source = extractInternallyHostedS3Key(url) ?? url
