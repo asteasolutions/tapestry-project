@@ -1,4 +1,5 @@
-import { memo, useRef, useState } from 'react'
+import { groupBy, omit } from 'lodash-es'
+import { memo, useEffect, useRef, useState } from 'react'
 import { DocumentCallback } from 'react-pdf/src/shared/types.js'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { PdfPageSelector } from 'tapestry-core-client/src/components/tapestry/items/pdf/page-selector'
@@ -6,10 +7,22 @@ import {
   PdfItemViewer,
   PdfViewerApi,
 } from 'tapestry-core-client/src/components/tapestry/items/pdf/viewer'
+import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
+import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { PdfItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { TapestryItemProps } from '..'
 import { useDispatch, useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
 import { updateItem } from '../../../../pages/tapestry/view-model/store-commands/items'
+import {
+  setPendingAnnotation,
+  setSidePane,
+} from '../../../../pages/tapestry/view-model/store-commands/tapestry'
+import { EditorSidePaneType, TapestrySearchParams } from '../../../../pages/tapestry/view-model'
+import { listAll, resource } from '../../../../services/rest-resources'
+import { useSession } from '../../../../layouts/session'
+import { PdfAnnotationLayer, PdfAnnotationRegion } from './pdf-annotation-layer'
+import { PdfAnnotationMenu } from './pdf-annotation-menu'
+import { viewportTop } from './pdf-annotations'
 import { buildToolbarMenu, ItemToolbarMenuItem } from '../../item-toolbar'
 import { PdfShareMenu, shareMenu } from '../../item-toolbar/share-menu'
 import { useItemToolbar } from '../../item-toolbar/use-item-toolbar'
@@ -25,6 +38,73 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const dispatch = useDispatch()
 
   const isEdit = useTapestryData('interactionMode') === 'edit'
+  const { interactiveElement, pendingAnnotation, annotationsVersion } = useTapestryData([
+    'interactiveElement',
+    'pendingAnnotation',
+    'annotationsVersion',
+  ])
+  const isInteractive = interactiveElement?.modelId === id
+  const { user } = useSession()
+
+  const { data: annotations } = useAsync(
+    async ({ signal }) =>
+      isInteractive
+        ? listAll(resource('annotations'), { filter: { 'itemId:eq': id } }, signal)
+        : [],
+    // annotationsVersion changes when annotations are created or deleted, so they are fetched again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [id, isInteractive, annotationsVersion],
+  )
+  // An annotation across several pages has one region per page
+  const regionsByPage: Partial<Record<number, PdfAnnotationRegion[]>> = groupBy(
+    annotations?.flatMap(({ id, pdfRegions }) =>
+      (pdfRegions ?? []).map(({ page, quadPoints }) => ({ id, page, quadPoints })),
+    ),
+    'page',
+  )
+
+  const pendingPdfAnnotation =
+    pendingAnnotation?.itemId === id && pendingAnnotation.annotationType === 'pdf'
+      ? pendingAnnotation
+      : undefined
+
+  const { params, locationState, setNavigationState } = useNavigationState<TapestrySearchParams>()
+  const focusedAnnotationId = params.focus === id ? params.annotationId : undefined
+  const focusedAnnotation = annotations?.find((a) => a.id === focusedAnnotationId)
+
+  useEffect(() => {
+    // Scroll to annotation's start
+    const { page, quadPoints } = focusedAnnotation?.pdfRegions?.[0] ?? {}
+    if (!pdfDocument || !page || !quadPoints) {
+      return
+    }
+    let cancelled = false
+    void pdfDocument.getPage(page).then((pdfPage) => {
+      if (cancelled) {
+        return
+      }
+      const viewport = pdfPage.getViewport({
+        scale: dto.size.width / pdfPage.getViewport({ scale: 1 }).width,
+      })
+      // Leave some space above the passage
+      pdfApi.current?.navigateToPage(page - 1, 'smooth', viewportTop(quadPoints, viewport) - 40)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [focusedAnnotation, pdfDocument, dto.size.width, locationState?.timestamp])
+
+  const onPageClick = (annotationId: string | null) => {
+    if (pendingPdfAnnotation) {
+      dispatch(setPendingAnnotation(null))
+    }
+    if (annotationId) {
+      void setNavigationState({ focus: id, annotationId })
+      dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
+    } else if (params.annotationId) {
+      void setNavigationState(omit(params, 'annotationId'), { state: locationState })
+    }
+  }
 
   const { toolbar } = useItemToolbar(id, {
     items: (ctrls) => {
@@ -79,7 +159,21 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         onPageChanged={setPage}
         onDocumentLoaded={setPDFDocument}
         apiRef={pdfApi}
+        renderPageOverlay={(pageNumber, viewport) => (
+          <PdfAnnotationLayer
+            viewport={viewport}
+            regions={regionsByPage[pageNumber] ?? []}
+            focusedAnnotationId={focusedAnnotationId}
+            pendingQuadPoints={
+              pendingPdfAnnotation?.pdfRegions.find((r) => r.page === pageNumber)?.quadPoints
+            }
+            onPageClick={onPageClick}
+          />
+        )}
       />
+      {isInteractive && user && pdfDocument && (
+        <PdfAnnotationMenu itemId={id} pdfDocument={pdfDocument} />
+      )}
     </TapestryItem>
   )
 })

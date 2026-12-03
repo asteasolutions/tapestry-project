@@ -1,10 +1,12 @@
 import { clamp, times } from 'lodash-es'
 import {
+  ReactNode,
   Ref,
   RefObject,
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -12,7 +14,8 @@ import { Document, Page, pdfjs } from 'react-pdf'
 import { useLocation } from 'react-router'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
-import { DocumentCallback, Options } from 'react-pdf/src/shared/types.js'
+import type { PageViewport } from 'pdfjs-dist'
+import { DocumentCallback, Options, PageCallback } from 'react-pdf/src/shared/types.js'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { PdfItem as PdfItemDto } from 'tapestry-core/src/data-format/schemas/item'
 import { useTapestryConfig } from '../..'
@@ -56,28 +59,91 @@ function usePageHeights(doc: DocumentCallback | undefined, width: number) {
   }, [doc, width])
 }
 
+export type PdfPageOverlayRenderer = (pageNumber: number, viewport: PageViewport) => ReactNode
+
+function useIsSelectingText(ref: RefObject<HTMLElement | null>) {
+  const [pressed, setPressed] = useState(false)
+  const [hasSelection, setHasSelection] = useState(false)
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      if (ref.current?.contains(e.target as Node)) {
+        setPressed(true)
+      }
+    }
+    const onPointerUp = () => setPressed(false)
+    const onSelectionChange = () => {
+      const selection = window.getSelection()
+      setHasSelection(
+        !!selection && !selection.isCollapsed && !!ref.current?.contains(selection.anchorNode),
+      )
+    }
+    document.addEventListener('pointerdown', onPointerDown, true)
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerUp)
+    document.addEventListener('selectionchange', onSelectionChange)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown, true)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerUp)
+      document.removeEventListener('selectionchange', onSelectionChange)
+    }
+  }, [ref])
+
+  return pressed || hasSelection
+}
+
 interface PageWrapperProps {
   viewportRef: RefObject<HTMLDivElement | null>
   pageNumber: number
   width: number
   height: number
+  renderOverlay?: PdfPageOverlayRenderer
+  keepMounted: boolean
 }
 
-function PageWrapper({ pageNumber, viewportRef, width, height }: PageWrapperProps) {
+function PageWrapper({
+  pageNumber,
+  viewportRef,
+  width,
+  height,
+  renderOverlay,
+  keepMounted,
+}: PageWrapperProps) {
   const ref = useRef<HTMLDivElement>(null)
   const visible = useIsIntersecting({ viewportRef, targetRef: ref })
+  const [mounted, setMounted] = useState(false)
+  const shouldMount = visible || (keepMounted && mounted)
+  if (shouldMount !== mounted) {
+    setMounted(shouldMount)
+  }
+  const [page, setPage] = useState<PageCallback>()
+  const viewport = useMemo(
+    () => page?.getViewport({ scale: width / page.originalWidth }),
+    [page, width],
+  )
 
   return (
     <div ref={ref} style={{ height: `${height}px`, backgroundColor: 'white' }}>
       {/* TODO: devicePixelRatio seems to counter the pixelization due to the tapestry zoom level.
         We should probably bind its value to it in some way. */}
-      {visible && <Page pageNumber={pageNumber} scale={1} width={width} devicePixelRatio={4} />}
+      {shouldMount && (
+        <Page
+          pageNumber={pageNumber}
+          scale={1}
+          width={width}
+          devicePixelRatio={4}
+          onLoadSuccess={renderOverlay && setPage}
+        >
+          {viewport && renderOverlay?.(pageNumber, viewport)}
+        </Page>
+      )}
     </div>
   )
 }
 
 export interface PdfViewerApi {
-  navigateToPage(page: number, behavior?: ScrollOptions['behavior']): void
+  navigateToPage(page: number, behavior?: ScrollOptions['behavior'], offset?: number): void
 }
 
 export interface PdfViewerProps {
@@ -85,9 +151,16 @@ export interface PdfViewerProps {
   onDocumentLoaded?: (document: DocumentCallback) => unknown
   onPageChanged?: (page: number) => unknown
   apiRef?: Ref<PdfViewerApi>
+  renderPageOverlay?: PdfPageOverlayRenderer
 }
 
-export function PdfItemViewer({ id, onDocumentLoaded, onPageChanged, apiRef }: PdfViewerProps) {
+export function PdfItemViewer({
+  id,
+  onDocumentLoaded,
+  onPageChanged,
+  apiRef,
+  renderPageOverlay,
+}: PdfViewerProps) {
   const [pdfDocument, setPDFDocument] = useState<DocumentCallback>()
   const documentRef = useRef<HTMLDivElement>(null)
   const { useStoreData } = useTapestryConfig()
@@ -95,6 +168,7 @@ export function PdfItemViewer({ id, onDocumentLoaded, onPageChanged, apiRef }: P
   const isInteractive = useStoreData('interactiveElement')?.modelId === id
   const hasBeenActive = useStoreData(`items.${id}.hasBeenActive`)
   const [scrollTop, setScrollTop] = useState(0)
+  const isSelectingText = useIsSelectingText(documentRef)
   const startPage = useStartPage(id)
   const [initialPage] = useState(startPage ?? (dto.defaultPage ?? 1) - 1)
   const { timestamp } = (useLocation().state as InternalNavigationState | null) ?? {}
@@ -111,14 +185,15 @@ export function PdfItemViewer({ id, onDocumentLoaded, onPageChanged, apiRef }: P
 
   const pdfLoaded = pages && pdfDocument
   const navigateToPage = useCallback(
-    (page: number, behavior: ScrollOptions['behavior'] = 'smooth') =>
+    (page: number, behavior: ScrollOptions['behavior'] = 'smooth', offset = 0) =>
       pdfLoaded &&
       documentRef.current?.scrollTo({
-        top: (
-          documentRef.current.children[
-            clamp(page, 0, documentRef.current.children.length - 1)
-          ] as HTMLElement
-        ).offsetTop,
+        top:
+          (
+            documentRef.current.children[
+              clamp(page, 0, documentRef.current.children.length - 1)
+            ] as HTMLElement
+          ).offsetTop + offset,
         behavior,
       }),
     [pdfLoaded],
@@ -159,6 +234,8 @@ export function PdfItemViewer({ id, onDocumentLoaded, onPageChanged, apiRef }: P
               width={width}
               viewportRef={documentRef}
               height={height}
+              renderOverlay={renderPageOverlay}
+              keepMounted={isSelectingText}
             />
           ))}
           {isInteractive && scrollTop !== 0 && (

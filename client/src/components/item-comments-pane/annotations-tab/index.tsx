@@ -13,6 +13,7 @@ import { setSidePane } from '../../../pages/tapestry/view-model/store-commands/t
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { sortByPdfPosition } from '../../tapestry-elements/items/pdf/pdf-annotations'
 
 const domParser = new DOMParser()
 
@@ -62,6 +63,12 @@ export function AnnotationsTab({
           ),
         )
         return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
+      }
+      if (itemDto.type === 'pdf') {
+        return sortByPdfPosition(annotations.filter((a) => a.pdfRegions?.length)).map((data) => ({
+          id: data.id,
+          data,
+        }))
       }
       return []
     },

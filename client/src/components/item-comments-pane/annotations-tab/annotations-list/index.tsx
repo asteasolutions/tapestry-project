@@ -13,9 +13,11 @@ import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/us
 import { useSession } from '../../../../layouts/session'
 import { resource } from '../../../../services/rest-resources'
 import {
+  useDispatch,
   useTapestryData,
   useTapestryDataSyncCommands,
 } from '../../../../pages/tapestry/tapestry-providers'
+import { bumpAnnotationsVersion } from '../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
@@ -43,6 +45,7 @@ export function AnnotationsList({
   const { user } = useSession()
   const [pendingDeletionId, setPendingDeletionId] = useState<string>()
 
+  const dispatch = useDispatch()
   const { reload: tapestryReload } = useTapestryDataSyncCommands()
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
     async ({ signal }, annotationId: string) => {
@@ -52,6 +55,7 @@ export function AnnotationsList({
           tapestryReload({ items: [itemDto.id] }, undefined, () => res(true)),
         )
       }
+      dispatch(bumpAnnotationsVersion())
       onDelete()
     },
   )

@@ -139,7 +139,10 @@ function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
         void navigationControlsRef.current.setNavigationState(omit(params, 'annotationId'), {
           state: navigationControlsRef.current.locationState,
         })
-      } else {
+      } else if (params.focus === interactiveElement?.modelId) {
+        // Open the pane only once the focused item is active. Before that (e.g. while a pasted link
+        // is still focusing the item) the effect below would close it again and the two would
+        // keep reopening and closing it.
         dispatch(
           setSidePane({
             type: EditorSidePaneType.ItemAnnotations,
