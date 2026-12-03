@@ -54,7 +54,7 @@ export type RichTextEditorEvents<C extends Controls = Controls> = {
 export interface RichTextEditorProps<C extends Controls = Controls> extends PropsWithStyle {
   value: string
   isEditable: boolean
-  api?: React.RefObject<RichTextEditorApi | undefined>
+  apiRef?: React.RefObject<RichTextEditorApi | undefined>
   placeholder?: string
   events?: RichTextEditorEvents<C>
   controls?: C
@@ -64,7 +64,7 @@ export function RichTextEditor({
   value,
   isEditable,
   style,
-  api,
+  apiRef,
   placeholder,
   events,
   className,
@@ -93,12 +93,20 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
+      // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
+      // new editor reaches it only on the next render. Clear the API right away, so the effects
+      // of parent components never use a destroyed editor.
+      onDestroy: () => {
+        if (apiRef) {
+          apiRef.current = undefined
+        }
+      },
     },
     [isEditable, value],
   )
 
   useImperativeHandle(
-    api,
+    apiRef,
     () =>
       editor.isDestroyed
         ? undefined
