@@ -14,6 +14,7 @@ import { TapestryDto } from 'tapestry-shared/src/data-transfer/resources/dtos/ta
 import { PresentationStepDto } from 'tapestry-shared/src/data-transfer/resources/dtos/presentation-step'
 import { listAll, resource } from './rest-resources'
 import { generateItemThumbnailRenditionName } from 'tapestry-shared/src/utils'
+import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 
 const FILE_PATH_HEADER = 'File-Path-Header'
 
@@ -105,6 +106,9 @@ export class TapestryExporter {
     for (const item of draft.items ?? []) {
       if (isMediaItem(item) && item.internallyHosted) {
         item.source = addToDownloads(item.source, item.id, 'items/')
+      }
+      if (item.type === 'text') {
+        item.text = removeAllHTMLAnnotations(item.text)
       }
       if (item.thumbnail) {
         // Make sure export is fault tolerant and doesn't fail in case of duplicate renditions
