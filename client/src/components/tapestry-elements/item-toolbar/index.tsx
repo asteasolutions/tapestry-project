@@ -60,7 +60,7 @@ export type ItemToolbarMenu = ItemToolbarMenuItem[]
 
 export type ItemToolbarProps = Omit<
   EditorElementToolbarProps,
-  'onCloseSubmenu' | 'selectedSubmenu' | 'isOpen' | 'viewportScale' | 'items' | 'elementBounds'
+  'onSubmenuFocusOut' | 'selectedSubmenu' | 'isOpen' | 'viewportScale' | 'items' | 'elementBounds'
 > & {
   items?: ItemToolbarMenuItem[]
   moreMenuItems?: MenuItem[]
@@ -128,7 +128,7 @@ export function ItemToolbar({
       <EditorElementToolbar
         isOpen
         items={finalItems}
-        onCloseSubmenu={() => onSelectSubmenu('')}
+        onSubmenuFocusOut={() => onSelectSubmenu('')}
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}

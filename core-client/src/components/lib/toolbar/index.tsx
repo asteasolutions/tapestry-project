@@ -117,7 +117,7 @@ export interface ToolbarProps {
   direction?: Direction
   style?: CSSProperties
   // Called on a click/drag outside the toolbar, Escape or a press on a non-submenu button inside it
-  onCloseSubmenu?: (source: HTMLElement, target: HTMLElement) => void
+  onSubmenuFocusOut?: (source: HTMLElement, target: HTMLElement) => void
   wrapperRef?: Ref<HTMLDivElement | null>
 }
 
@@ -128,10 +128,10 @@ export function Toolbar({
   direction = 'row',
   selectedSubmenu,
   style,
-  onCloseSubmenu,
+  onSubmenuFocusOut,
   wrapperRef,
 }: ToolbarProps) {
-  const ref = useOutsideClick<HTMLDivElement>(onCloseSubmenu)
+  const ref = useOutsideClick<HTMLDivElement>(onSubmenuFocusOut)
 
   if (!isOpen) {
     return null
@@ -148,7 +148,7 @@ export function Toolbar({
         // Close the open submenu when another button of the same toolbar is pressed
         const target = event.target as HTMLElement
         if (openSubmenu?.[0] && !target.closest('.submenu-item')) {
-          onCloseSubmenu?.(event.currentTarget, target)
+          onSubmenuFocusOut?.(event.currentTarget, target)
         }
       }}
     >

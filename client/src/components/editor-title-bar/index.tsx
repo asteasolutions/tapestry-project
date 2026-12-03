@@ -195,7 +195,7 @@ export function EditorTitleBar() {
       <Toolbar
         isOpen
         selectedSubmenu={selectedSubmenu}
-        onCloseSubmenu={closeSubmenu}
+        onSubmenuFocusOut={closeSubmenu}
         items={items}
       />
       <div id="titlebar-action-buttons">

@@ -105,7 +105,7 @@ export function MultiselectMenu({ selectionBounds, selectedGroup }: MultiselectM
       elementBounds={selectionBounds}
       selectedSubmenu={selectedSubmenu}
       items={toolbarItems}
-      onCloseSubmenu={() => close()}
+      onSubmenuFocusOut={() => close()}
       isOpen
     />
   )
