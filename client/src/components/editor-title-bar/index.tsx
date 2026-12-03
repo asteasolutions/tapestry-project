@@ -192,7 +192,12 @@ export function EditorTitleBar() {
 
   return (
     <div className={styles.root} ref={obstruction.ref}>
-      <Toolbar isOpen selectedSubmenu={selectedSubmenu} onFocusOut={closeSubmenu} items={items} />
+      <Toolbar
+        isOpen
+        selectedSubmenu={selectedSubmenu}
+        onCloseSubmenu={closeSubmenu}
+        items={items}
+      />
       <div id="titlebar-action-buttons">
         {!!presentationOrderState && (
           <Button

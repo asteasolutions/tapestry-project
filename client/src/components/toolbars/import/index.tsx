@@ -178,7 +178,7 @@ export function ImportToolbar({ className }: GlobalMenuProps) {
         isOpen
         className={className}
         selectedSubmenu={selectedSubmenu}
-        onFocusOut={close}
+        onCloseSubmenu={close}
         items={items}
         direction="column"
       />

@@ -197,7 +197,7 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
       <EditorElementToolbar
         isOpen
         selectedSubmenu={selectedSubmenu}
-        onFocusOut={close}
+        onCloseSubmenu={close}
         items={menuItems}
         elementBounds={relBounds}
       />
