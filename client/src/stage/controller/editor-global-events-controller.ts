@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { throttle } from 'lodash-es'
 import { createEventRegistry } from 'tapestry-core-client/src/lib/events/event-registry'
 import { TapestryStage } from 'tapestry-core-client/src/stage'

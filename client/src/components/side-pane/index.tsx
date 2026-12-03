@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import Gemini from '../../assets/icons/gemini.svg?react'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
@@ -125,39 +125,43 @@ function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
   const navigationControlsRef = usePropRef(navigationControls)
 
   const params = navigationControls.params
-  const timestamp = navigationControls.locationState?.timestamp
-  const oldTimestampRef = useRef(timestamp)
+  const oldSidePaneTypeRef = usePropRef(sidePaneType)
 
   useEffect(() => {
-    const isOwnItemAnnotationPaneOpen =
-      sidePaneType === EditorSidePaneType.ItemAnnotations &&
-      params.focus &&
-      params.focus === interactiveElement?.modelId
+    const { locationState, setNavigationState } = navigationControlsRef.current
 
-    if (params.annotationId && !isOwnItemAnnotationPaneOpen) {
-      if (timestamp && oldTimestampRef.current === timestamp) {
-        void navigationControlsRef.current.setNavigationState(omit(params, 'annotationId'), {
-          state: navigationControlsRef.current.locationState,
-        })
-      } else if (params.focus === interactiveElement?.modelId) {
-        // Open the pane only once the focused item is active. Before that (e.g. while a pasted link
-        // is still focusing the item) the effect below would close it again and the two would
-        // keep reopening and closing it.
-        dispatch(
-          setSidePane({
-            type: EditorSidePaneType.ItemAnnotations,
-            data: { annotationId: params.annotationId },
-          }),
-        )
-      }
+    if (
+      params.annotationId &&
+      oldSidePaneTypeRef.current === EditorSidePaneType.ItemAnnotations &&
+      (sidePaneType !== EditorSidePaneType.ItemAnnotations ||
+        params.focus !== interactiveElement?.modelId)
+    ) {
+      // closing the side panel or opening the general comments tab removes the annotation focus
+      void setNavigationState(omit(params, 'annotationId'), {
+        state: locationState,
+      })
     }
-    oldTimestampRef.current = timestamp
+    if (
+      (params.focus ?? '') === interactiveElement?.modelId &&
+      params.annotationId &&
+      oldSidePaneTypeRef.current !== EditorSidePaneType.ItemAnnotations
+    ) {
+      // this is for the case when a user navigates from an annotation link or opens a tapestry with such
+      dispatch(
+        setSidePane({
+          type: EditorSidePaneType.ItemAnnotations,
+          data: { annotationId: params.annotationId },
+        }),
+      )
+      oldSidePaneTypeRef.current = EditorSidePaneType.ItemAnnotations
+    }
+
+    oldSidePaneTypeRef.current = sidePaneType
   }, [
     sidePaneType,
     interactiveElement,
-    timestamp,
     params,
-    oldTimestampRef,
+    oldSidePaneTypeRef,
     navigationControlsRef,
     dispatch,
   ])

@@ -17,6 +17,7 @@ ADD shared/ /app/shared
 ADD client/ /app/client
 ADD server/ /app/server
 ADD viewer/ /app/viewer
+ADD tsconfig.json tsconfig.node.json /app/
 
 RUN cd /app/server && npm run prisma:generate
 

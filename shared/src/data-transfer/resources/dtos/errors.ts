@@ -9,7 +9,7 @@ import {
   ErrorResponseSchema,
   UserDoesNotExistErrorResponseSchema,
 } from '../schemas/errors.js'
-import z from 'zod/v4'
+import z from 'zod'
 
 export type ErrorName = z.infer<typeof ErrorNameSchema>
 

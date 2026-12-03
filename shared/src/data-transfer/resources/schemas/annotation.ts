@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema } from './common'
 import { ItemSchema } from './item'
 import { baseResourcePropsMask } from '../types'

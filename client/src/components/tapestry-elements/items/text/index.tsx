@@ -16,8 +16,11 @@ import { TapestryItem } from '../tapestry-item'
 import { ToggleFormatButton, tooltip } from './toggle-format-button'
 import { richTextEditorToolbar } from './toolbar'
 import { useTextboxLink } from '../../../../hooks/use-textbox-link'
-import { TEXT_ITEM_EXTENSIONS_MASK } from 'tapestry-shared/src/utils'
-import { createSelectionState, SelectionState } from 'tapestry-core/src/tiptap'
+import {
+  createSelectionState,
+  SelectionState,
+  TEXT_ITEM_EXTENSIONS_MASK,
+} from 'tapestry-core/src/tiptap'
 import { AnnotationBubbleMenu, PENDING_ANNOTATION_DECORATION_KEY } from './annotation-bubble-menu'
 import { useSession } from '../../../../layouts/session'
 import {
@@ -125,6 +128,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
 
   const [selection, setSelection] = useState<SelectionState>()
   const [unsavedContent, setUnsavedContent] = useState<string | null>(null)
+  const [showFormatToolbar, setShowFormatToolbar] = useState(false)
 
   const isEditMode = interactionMode === 'edit'
   const isInteractiveElement = id === interactiveElement?.modelId
@@ -162,8 +166,6 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
 
     saveUnsavedContentRef.current()
   }, [interactiveElement, isEditable, dispatch, id, saveUnsavedContentRef])
-
-  const [showFormatToolbar, setShowFormatToolbar] = useState(false)
 
   const extensionsMask = defaults(
     {},
@@ -232,7 +234,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <TextItemViewer
         id={id}
-        api={editorAPI}
+        apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
         placeholder={isEditable ? 'Add your text here...' : undefined}

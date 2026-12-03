@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { SizeSchema } from 'tapestry-core/src/data-format/schemas/common.js'
 import { GOOGLE_DRIVE_WEBPAGE_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 

@@ -1,26 +1,20 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon/index'
 import { Input } from 'tapestry-core-client/src/components/lib/input/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
+import { InternalLink } from 'tapestry-core-client/src/components/tapestry/internal-link'
 import { elementIdFromLink } from 'tapestry-core-client/src/components/tapestry/items/text/viewer'
 import { isHTTPURL } from 'tapestry-core/src/utils'
 import { useTapestryData } from '../../../../../pages/tapestry/tapestry-providers'
 import styles from './styles.module.css'
-import { InternalNavigationState } from 'tapestry-core-client/src/stage/controller/item-controller'
 
 function LinkElement({ link }: { link: string }) {
   const { items, groups } = useTapestryData(['items', 'groups'])
   const id = elementIdFromLink(link, items, groups)
 
   return id ? (
-    <Link
-      to={{ search: new URL(link).search.slice(1) }}
-      state={{ timestamp: Date.now() } satisfies InternalNavigationState}
-    >
-      {link}
-    </Link>
+    <InternalLink to={{ search: new URL(link).search.slice(1) }}>{link}</InternalLink>
   ) : (
     <a target="_blank" href={link}>
       {link}

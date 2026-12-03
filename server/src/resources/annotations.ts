@@ -5,33 +5,18 @@ import { canViewItem } from './items'
 import { prisma } from '../db'
 import { serialize } from '../transformers'
 import { BadRequestError } from '../errors'
-import { TEXT_ITEM_EXTENSIONS_MASK } from 'tapestry-shared/src/utils'
-import { TiptapEditorService } from '../services/tiptap-editor-service'
-import { AnnotationExtension } from 'tapestry-core/src/tiptap/annotation-extension'
 import { parseIncludes, parseListFilter } from './utils'
 import { ListParamsOutputDto } from 'tapestry-shared/src/data-transfer/resources/dtos/common'
 import { ownsTapestry } from './tapestries'
 import { partition } from 'lodash-es'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
+import {
+  removeHTMLAnnotation,
+  setHTMLAnnotation,
+} from 'tapestry-core/src/tiptap/tiptap-editor-service'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
-
-function setHTMLAnnotation(html: string, from: number, to: number, annotationId: string) {
-  return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
-    .setMark(AnnotationExtension.name, from, to, {
-      id: annotationId,
-    })
-    .toHTML()
-}
-
-function removeHTMLAnnotation(html: string, annotationId: string) {
-  return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
-    .unsetMark(AnnotationExtension.name, {
-      id: annotationId,
-    })
-    .toHTML()
-}
 
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
@@ -132,7 +117,7 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         select: { type: true, text: true, id: true, tapestryId: true },
       })
       return prisma.$transaction(async (tx) => {
-        let newAnnotation: Prisma.ItemAnnotationGetPayload<null> | null = null
+        let newAnnotation: Prisma.ItemAnnotationGetPayload<null>
         if (item.type === 'text') {
           if (body.annotationType !== 'text') {
             throw new BadRequestError('Invalid annotation type')

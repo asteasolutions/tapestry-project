@@ -68,11 +68,11 @@ export function TextItemViewer({
   style,
   className,
   preventInternalLinkHandling,
-  api,
+  apiRef,
   ...rteProps
 }: TextItemViewerProps) {
   const ownEditorAPIRef = useRef<RichTextEditorApi>(undefined)
-  const editorAPI = api ?? ownEditorAPIRef
+  const editorAPI = apiRef ?? ownEditorAPIRef
 
   const { useStoreData } = useTapestryConfig()
   const dto = useStoreData(`items.${id}.dto`) as TextItem
@@ -140,7 +140,7 @@ export function TextItemViewer({
   return (
     <>
       <RichTextEditor
-        api={editorAPI}
+        apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={dto.text}
         isEditable={false}
