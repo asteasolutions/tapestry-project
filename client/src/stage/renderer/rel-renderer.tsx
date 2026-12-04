@@ -124,7 +124,11 @@ export class EditorRelRenderer extends RelRenderer<EditableRelViewModel> {
       this.commentsIndicator.visible = false
     } else {
       if (!this.commentsIndicator) {
-        this.commentsIndicator = new CommentsIndicatorContainer(indicatorState, 'center')
+        this.commentsIndicator = new CommentsIndicatorContainer(
+          indicatorState,
+          'center',
+          state.viewModel,
+        )
         this.pixiContainer.addChild(this.commentsIndicator)
       } else {
         this.commentsIndicator.visible = true

@@ -110,12 +110,17 @@ export interface SelectionResizeState {
   readonly minSize: Size
 }
 
+interface ItemCommentThread extends CommentThread {
+  inlineCommentsCount: number
+}
+
 export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends ItemViewModel<I> {
-  readonly commentThread?: CommentThread
+  readonly commentThread?: ItemCommentThread
 
   readonly dragState?: ItemDragState | null
   readonly resizeState?: ItemResizeState | null
   readonly previewBounds?: Rectangle | null
+  readonly inlineCommentsVisible?: boolean
 }
 
 export interface RelDragState {

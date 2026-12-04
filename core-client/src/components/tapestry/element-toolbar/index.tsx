@@ -7,7 +7,7 @@ import { Viewport } from '../../../view-model'
 import { positionAtViewport } from '../../../view-model/utils'
 import { useTapestryConfig, ZOrder } from '..'
 
-const TOOLBAR_OFFSET = 30
+const TOOLBAR_OFFSET = 40
 const TOOLBAR_MARGIN = 10
 
 function useElementToolbarTransform(
@@ -15,6 +15,7 @@ function useElementToolbarTransform(
   viewport: Viewport,
   elementBounds: Rectangle,
   shouldLockOffsets?: boolean,
+  toolbarOffset?: number,
 ) {
   const {
     transform: { scale },
@@ -53,7 +54,7 @@ function useElementToolbarTransform(
 
   const [lockedOffsets, setLockedOffsets] = useState<{ vertical: number; horizontal: number }>()
 
-  const baseVerticalOffset = -TOOLBAR_OFFSET / Math.max(scale, 1)
+  const baseVerticalOffset = -(toolbarOffset ?? TOOLBAR_OFFSET) / scale
 
   const verticalOffset = clamp(
     viewerRect.top - toolbarRect.top,
@@ -98,11 +99,13 @@ function useElementToolbarTransform(
 export interface ElementToolbarProps extends ToolbarProps {
   elementBounds: Rectangle
   lockOffsets?: boolean
+  toolbarOffset?: number
 }
 
 export function ElementToolbar({
   elementBounds,
   lockOffsets,
+  toolbarOffset,
   style,
   ...props
 }: ElementToolbarProps) {
@@ -114,6 +117,7 @@ export function ElementToolbar({
     viewport,
     elementBounds,
     lockOffsets,
+    toolbarOffset,
   )
 
   return (
