@@ -159,6 +159,7 @@ const ICONS = [
   'videocam_off',
   'view_sidebar',
   'visibility',
+  'visibility_off',
   'volume_off',
   'volume_up',
   'wallpaper',
