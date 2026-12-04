@@ -4,7 +4,7 @@ import { DESIGN_SYSTEM } from 'tapestry-core-client/src/theme/design-system'
 import { Theme } from 'tapestry-core-client/src/theme/themes'
 import Color from 'color'
 
-const HEIGHT = 32
+export const COMMENT_INDICATOR_HEIGHT = 32
 const HORIZONTAL_PADDING = 8
 const BORDER_RADIUS = 8
 const ICON_GAP = 2
@@ -39,7 +39,8 @@ export class CommentsIndicatorContainer extends Container {
     this.state = state
     this.anchor = anchor
 
-    this.commentsIndicatorBackground.y = this.textContainer.y = this.anchorOffset * HEIGHT
+    this.commentsIndicatorBackground.y = this.textContainer.y =
+      this.anchorOffset * COMMENT_INDICATOR_HEIGHT
     this.addChild(this.commentsIndicatorBackground)
     this.addChild(this.textContainer)
 
@@ -57,7 +58,7 @@ export class CommentsIndicatorContainer extends Container {
         fontSize: '16px',
       },
       x: HORIZONTAL_PADDING,
-      y: HEIGHT / 2 + 3,
+      y: COMMENT_INDICATOR_HEIGHT / 2 + 3,
     })
     this.textContainer.addChild(this.chatIcon)
 
@@ -74,7 +75,7 @@ export class CommentsIndicatorContainer extends Container {
         fontSize,
       },
       x: HORIZONTAL_PADDING + this.chatIcon.width + ICON_GAP,
-      y: HEIGHT / 2,
+      y: COMMENT_INDICATOR_HEIGHT / 2,
     })
     this.textContainer.addChild(this.commentsCountText)
 
@@ -133,11 +134,11 @@ export class CommentsIndicatorContainer extends Container {
 
     this.commentsIndicatorBackground.clear()
     this.commentsIndicatorBackground
-      .roundRect(0, 0, calculatedWidth, HEIGHT, BORDER_RADIUS)
+      .roundRect(0, 0, calculatedWidth, COMMENT_INDICATOR_HEIGHT, BORDER_RADIUS)
       .fill({ color: 'white' })
       .stroke({ width: 1, color: '#b6bcc3' })
 
     const { x, y } = this.commentsIndicatorBackground.position
-    this.hitArea = new Rectangle(x, y, calculatedWidth, HEIGHT)
+    this.hitArea = new Rectangle(x, y, calculatedWidth, COMMENT_INDICATOR_HEIGHT)
   }
 }

@@ -15,9 +15,10 @@ export interface TapestryItemProps {
   id: string
   children: ReactNode
   halo: ReactNode
+  overlay?: ReactNode
 }
 
-export function TapestryItem({ id, children, halo }: TapestryItemProps) {
+export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
   const resizeState = useTapestryData(`items.${id}.resizeState`)
   const { interactiveElement, interactionMode } = useTapestryData([
@@ -52,6 +53,7 @@ export function TapestryItem({ id, children, halo }: TapestryItemProps) {
               maxSize={resizeState.maxSize}
             />
           )}
+          {overlay}
         </>
       }
     >

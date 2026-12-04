@@ -48,6 +48,13 @@ import { EditorElementToolbar, EditorElementToolbarProps } from '../editor-eleme
 import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail-button'
 import styles from './styles.module.css'
 import { EditorSidePaneType } from '../../../pages/tapestry/view-model'
+import { useSession } from '../../../layouts/session'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
+import { COMMENT_INDICATOR_HEIGHT } from '../../../stage/renderer/comments-indicator-container'
+import {
+  COMMENTS_INDICATOR_OFFSET,
+  getCommentIndicatorScale,
+} from '../../../stage/renderer/item-renderer'
 
 const TITLE_SUBMENU_ID = 'title_submenu'
 export type TitleSubmenu = typeof TITLE_SUBMENU_ID
@@ -88,6 +95,8 @@ export function ItemToolbar({
   const dto = useTapestryData(`items.${id}.dto`)!
   const commentThread = useTapestryData(`items.${id}.commentThread`)
   const isEdit = useTapestryData('interactionMode') === 'edit'
+  const viewportScale = useTapestryData('viewport.transform.scale')
+  const { user } = useSession()
 
   const moreMenu = useEditMoreMenu({
     dto,
@@ -126,6 +135,14 @@ export function ItemToolbar({
     }
   })
 
+  const isMedia = MEDIA_ANNOTATION_ITEM_TYPES.includes(dto.type)
+  const showsCommentsIndicator = !!commentThread?.size || (isMedia && !!user)
+  const indicatorScale = isMedia ? 1 / viewportScale : getCommentIndicatorScale(viewportScale)
+  const offsetScale = isMedia ? indicatorScale : 1
+  const minOffset = showsCommentsIndicator
+    ? 2 * COMMENTS_INDICATOR_OFFSET * offsetScale + COMMENT_INDICATOR_HEIGHT * indicatorScale
+    : undefined
+
   return (
     <>
       <EditorElementToolbar
@@ -135,6 +152,7 @@ export function ItemToolbar({
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}
+        minOffset={minOffset}
         {...props}
       />
       {ui}

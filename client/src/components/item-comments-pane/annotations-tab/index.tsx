@@ -13,6 +13,8 @@ import { setSidePane } from '../../../pages/tapestry/view-model/store-commands/t
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { useMediaAnnotations } from '../../../hooks/media-annotations/use-media-annotations'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
 
 const domParser = new DOMParser()
 
@@ -32,13 +34,18 @@ export function AnnotationsTab({
 }: AnnotationsTabProps) {
   const dispatch = useDispatch()
   const focusElement = useFocusElement()
+  const isMedia = MEDIA_ANNOTATION_ITEM_TYPES.includes(itemDto.type)
+  const mediaAnnotations = useMediaAnnotations(itemDto.id, isMedia)
 
   const {
-    data: annotations,
-    loading,
-    reload,
+    data: textAnnotations,
+    loading: loadingText,
+    reload: reloadText,
   } = useAsync(
     async ({ signal }) => {
+      if (itemDto.type !== 'text') {
+        return []
+      }
       const annotations = await listAll(
         resource('annotations'),
         {
@@ -51,26 +58,28 @@ export function AnnotationsTab({
         signal,
       )
       const annotationsMap = arrayToIdMap(annotations)
-      if (itemDto.type === 'text') {
-        const annotationAttributeValues = uniq(
-          compact(
-            [
-              ...domParser
-                .parseFromString(itemDto.text, 'text/html')
-                .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`),
-            ].map((el) => el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)),
-          ),
-        )
-        return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
-      }
-      return []
+      const annotationAttributeValues = uniq(
+        compact(
+          [
+            ...domParser
+              .parseFromString(itemDto.text, 'text/html')
+              .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`),
+          ].map((el) => el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)),
+        ),
+      )
+      return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
     },
     [itemDto],
   )
 
-  const onCommentsChangedRef = usePropRef(() => reload(noop))
+  const reload = () => (isMedia ? mediaAnnotations.reload(noop) : reloadText(noop))
+  const onCommentsChangedRef = usePropRef(reload)
 
-  if (loading || !annotations) {
+  const annotations: AnnotationsListItem[] | undefined = isMedia
+    ? mediaAnnotations.annotations?.map((data) => ({ id: data.id, data }))
+    : textAnnotations
+
+  if ((!isMedia && loadingText) || !annotations) {
     return <LoadingLogoIcon />
   }
 
@@ -95,7 +104,7 @@ export function AnnotationsTab({
       itemDto={itemDto}
       onOpenComments={openAnnotationComments}
       onAnnotationFocus={focusAnnotation}
-      onDelete={() => reload(noop)}
+      onDelete={reload}
     />
   )
 }

@@ -4,6 +4,7 @@ import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
 import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
+import { PinEntry } from '../pin-entry'
 
 interface AnnotationCommentsListProps {
   annotationId: string
@@ -27,7 +28,8 @@ export function AnnotationCommentsList({
     [annotations, annotationId],
   )
 
-  if (annotationIndex < 0 || !annotations[annotationIndex].data) {
+  const annotation = annotations[annotationIndex]?.data
+  if (!annotation) {
     return 'MISSING ANNOTATION'
   }
 
@@ -58,15 +60,26 @@ export function AnnotationCommentsList({
           </Button>
         )}
       </div>
-      <CommentsList
-        contextType="itemAnnotation"
-        contextId={annotationId}
-        className={styles.commentsList}
-        /* TODO: Think of a better way to update the comments in the annotation list
+      {annotation.isHighlight ? (
+        // Pins and highlights can't have replies fo now
+        <PinEntry
+          pin={annotation}
+          onDelete={() => {
+            onCommentsChanged.current()
+            onViewAll()
+          }}
+        />
+      ) : (
+        <CommentsList
+          contextType="itemAnnotation"
+          contextId={annotationId}
+          className={styles.commentsList}
+          /* TODO: Think of a better way to update the comments in the annotation list
          - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
-        onCommentsModified={onCommentsChanged}
-      />
+          onCommentsModified={onCommentsChanged}
+        />
+      )}
     </div>
   )
 }
