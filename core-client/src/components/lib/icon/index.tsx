@@ -84,6 +84,7 @@ const ICONS = [
   'image',
   'imagesmode',
   'info',
+  'keep',
   'keyboard',
   'keyboard_arrow_down',
   'keyboard_arrow_left',

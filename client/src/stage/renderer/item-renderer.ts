@@ -13,14 +13,19 @@ import { Point } from 'tapestry-core/src/lib/geometry'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
 import { clamp } from 'lodash'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
 
 const DEFAULT_ITEM_Z_INDEX = 1
 
 export const ITEM_BORDER_RADIUS = 8
 
-const COMMENTS_INDICATOR_OFFSET = 4
+export const COMMENTS_INDICATOR_OFFSET = 4
 const MIN_COMMENT_INDICATOR_SCALE = 1
 const MAX_COMMENT_INDICATOR_SCALE = 3
+
+export function getCommentIndicatorScale(viewportScale = 1) {
+  return clamp(1 / viewportScale, MIN_COMMENT_INDICATOR_SCALE, MAX_COMMENT_INDICATOR_SCALE)
+}
 
 export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRenderer<T> {
   private preview = new Graphics({ label: 'preview', zIndex: 0 })
@@ -79,7 +84,10 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
   private updateCommentIndicator(state: ItemRenderState<T>) {
     const indicatorState = this.obtainCommentIndicatorContainerState(state)
 
-    if (indicatorState.commentsCount === 0 || this.screenshotMode) {
+    const isShownByMediaAnnotations =
+      state.isInteractive && MEDIA_ANNOTATION_ITEM_TYPES.includes(state.viewModel.dto.type)
+
+    if (indicatorState.commentsCount === 0 || this.screenshotMode || isShownByMediaAnnotations) {
       if (!this.commentsIndicator) {
         return
       }
@@ -93,13 +101,7 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
         this.commentsIndicator.update(indicatorState)
       }
       this.commentsIndicator.position = indicatorState.position
-      this.commentsIndicator.scale.set(
-        clamp(
-          1 / (state.viewportScale ?? 1),
-          MIN_COMMENT_INDICATOR_SCALE,
-          MAX_COMMENT_INDICATOR_SCALE,
-        ),
-      )
+      this.commentsIndicator.scale.set(getCommentIndicatorScale(state.viewportScale))
     }
   }
 

@@ -25,7 +25,10 @@ import { PublicUserProfileDto } from 'tapestry-shared/src/data-transfer/resource
 import { IdMap } from 'tapestry-core/src/utils'
 import { RequiredFields } from 'tapestry-core/src/type-utils'
 import { ViewportLimits } from 'tapestry-core-client/src/view-model/utils'
-import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
+import {
+  AnnotationCreateDto,
+  AnnotationDto,
+} from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export type TapestrySearchParams = {
   focus?: string
@@ -112,6 +115,7 @@ export interface SelectionResizeState {
 
 export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends ItemViewModel<I> {
   readonly commentThread?: CommentThread
+  readonly annotations?: AnnotationDto[]
 
   readonly dragState?: ItemDragState | null
   readonly resizeState?: ItemResizeState | null

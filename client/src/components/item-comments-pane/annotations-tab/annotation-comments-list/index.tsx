@@ -4,6 +4,7 @@ import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
 import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
+import { PinEntry } from '../pin-entry'
 
 interface AnnotationCommentsListProps {
   annotationId: string
@@ -27,7 +28,8 @@ export function AnnotationCommentsList({
     [annotations, annotationId],
   )
 
-  if (annotationIndex < 0 || !annotations[annotationIndex].data) {
+  const annotation = annotations[annotationIndex]?.data
+  if (!annotation) {
     return 'MISSING ANNOTATION'
   }
 
@@ -58,6 +60,15 @@ export function AnnotationCommentsList({
           </Button>
         )}
       </div>
+      {annotation.isHighlight && (
+        <PinEntry
+          pin={annotation}
+          onDelete={() => {
+            onCommentsChanged.current()
+            onViewAll()
+          }}
+        />
+      )}
       <CommentsList
         contextType="itemAnnotation"
         contextId={annotationId}

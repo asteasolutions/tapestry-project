@@ -19,6 +19,7 @@ import {
 import { idMapToArray } from 'tapestry-core/src/utils'
 import { COLLABORATOR_COLORS } from 'tapestry-core-client/src/theme'
 import { PublicUserProfileDto } from 'tapestry-shared/src/data-transfer/resources/dtos/user'
+import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import * as baseCommands from 'tapestry-core-client/src/view-model/store-commands/tapestry'
 
 export const addViewportObstruction = convertCommand(baseCommands.addViewportObstruction)
@@ -151,6 +152,18 @@ export function setPendingAnnotation(
 ): StoreMutationCommand<EditableTapestryViewModel> {
   return (model) => {
     model.pendingAnnotation = annotation
+  }
+}
+
+export function setItemAnnotations(
+  itemId: string,
+  annotations: AnnotationDto[],
+): StoreMutationCommand<EditableTapestryViewModel> {
+  return (model) => {
+    const item = model.items[itemId]
+    if (item) {
+      item.annotations = annotations
+    }
   }
 }
 

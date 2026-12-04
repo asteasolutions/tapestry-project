@@ -50,6 +50,8 @@ import { Rel } from 'tapestry-core/src/data-format/schemas/rel.js'
 import { Easing } from '@tweenjs/tween.js'
 import { CONTINUOUS_ZOOM_SPEED } from './store-commands/viewport.js'
 
+export const MEDIA_ANNOTATION_ITEM_TYPES: ItemType[] = ['video', 'audio']
+
 const CONTENT_FIT_PADDING = 16
 export type ViewportLimits = Pick<Viewport, 'minZoomContentRatio' | 'maxTranslationRatio'>
 export const DEFAULT_VIEWPORT_LIMITS: ViewportLimits = {

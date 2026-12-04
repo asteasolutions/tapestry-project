@@ -15,6 +15,7 @@ function useElementToolbarTransform(
   viewport: Viewport,
   elementBounds: Rectangle,
   shouldLockOffsets?: boolean,
+  minOffset = 0,
 ) {
   const {
     transform: { scale },
@@ -53,7 +54,7 @@ function useElementToolbarTransform(
 
   const [lockedOffsets, setLockedOffsets] = useState<{ vertical: number; horizontal: number }>()
 
-  const baseVerticalOffset = -TOOLBAR_OFFSET / Math.max(scale, 1)
+  const baseVerticalOffset = -Math.max(TOOLBAR_OFFSET / Math.max(scale, 1), minOffset)
 
   const verticalOffset = clamp(
     viewerRect.top - toolbarRect.top,
@@ -98,11 +99,13 @@ function useElementToolbarTransform(
 export interface ElementToolbarProps extends ToolbarProps {
   elementBounds: Rectangle
   lockOffsets?: boolean
+  minOffset?: number
 }
 
 export function ElementToolbar({
   elementBounds,
   lockOffsets,
+  minOffset,
   style,
   ...props
 }: ElementToolbarProps) {
@@ -114,6 +117,7 @@ export function ElementToolbar({
     viewport,
     elementBounds,
     lockOffsets,
+    minOffset,
   )
 
   return (

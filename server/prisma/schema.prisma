@@ -474,6 +474,7 @@ model ItemAnnotation {
   author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId    String
   isHighlight Boolean   @default(false)
+  startTime   Int?
   comments    Comment[]
 
   @@index(itemId)
