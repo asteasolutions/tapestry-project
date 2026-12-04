@@ -11,6 +11,7 @@ import {
 import { setSidePane } from '../../pages/tapestry/view-model/store-commands/tapestry'
 import { ItemCommentsPane } from '../item-comments-pane'
 import styles from './styles.module.css'
+import { useItemCommentsPaneSync } from './use-item-comments-pane-sync'
 
 const PANEL_WIDTH = 440
 const PANEL_HEIGHT = 580
@@ -32,7 +33,12 @@ export function ItemCommentsPanel() {
   const hasItem = !!useTapestryData(`items.${itemId ?? 'no-id'}`)
 
   const type = displaySidePane?.type
-  if (!isItemCommentsPaneType(type) || !itemId || !hasItem) {
+  const isItemCommentsPane = isItemCommentsPaneType(type)
+
+  // This component is always mounted, so it also takes care of opening and closing the panel
+  useItemCommentsPaneSync(isItemCommentsPane, itemId)
+
+  if (!isItemCommentsPane || !itemId || !hasItem) {
     return null
   }
 

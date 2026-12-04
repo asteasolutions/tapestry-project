@@ -8,7 +8,6 @@ import { HelpPane } from 'tapestry-core-client/src/components/tapestry/help-pane
 import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
 import {
   hideEditControls,
-  setPendingAnnotation,
   setSidePane,
   setSnackbar,
 } from '../../pages/tapestry/view-model/store-commands/tapestry'
@@ -18,7 +17,7 @@ import {
   DEFAULT_GUIDE,
   GuideSection,
 } from 'tapestry-core-client/src/components/tapestry/help-pane/guide-pane'
-import { omit, thru } from 'lodash-es'
+import { thru } from 'lodash-es'
 import {
   Action,
   ActionsSection,
@@ -26,11 +25,9 @@ import {
   DEFAULT_ACTIONS,
 } from 'tapestry-core-client/src/components/tapestry/help-pane/shortcuts-pane'
 import { deepFreeze } from 'tapestry-core/src/utils'
-import { EditorSidePaneType, TapestrySearchParams } from '../../pages/tapestry/view-model'
+import { EditorSidePaneType } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
-import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
-import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -112,77 +109,6 @@ const EDITOR_ACTIONS: ActionsSection[] = thru(structuredClone(DEFAULT_ACTIONS), 
   return actions
 })
 
-function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
-  const { interactiveElement, pendingAnnotation } = useTapestryData([
-    'interactiveElement',
-    'pendingAnnotation',
-  ])
-
-  const dispatch = useDispatch()
-
-  // annotation search param controls
-  const navigationControls = useNavigationState<TapestrySearchParams>()
-  const navigationControlsRef = usePropRef(navigationControls)
-
-  const params = navigationControls.params
-  const oldSidePaneTypeRef = usePropRef(sidePaneType)
-
-  useEffect(() => {
-    const { locationState, setNavigationState } = navigationControlsRef.current
-
-    if (
-      params.annotationId &&
-      oldSidePaneTypeRef.current === EditorSidePaneType.ItemAnnotations &&
-      (sidePaneType !== EditorSidePaneType.ItemAnnotations ||
-        params.focus !== interactiveElement?.modelId)
-    ) {
-      // closing the side panel or opening the general comments tab removes the annotation focus
-      void setNavigationState(omit(params, 'annotationId'), {
-        state: locationState,
-      })
-    }
-    if (
-      (params.focus ?? '') === interactiveElement?.modelId &&
-      params.annotationId &&
-      oldSidePaneTypeRef.current !== EditorSidePaneType.ItemAnnotations
-    ) {
-      // this is for the case when a user navigates from an annotation link or opens a tapestry with such
-      dispatch(
-        setSidePane({
-          type: EditorSidePaneType.ItemAnnotations,
-          data: { annotationId: params.annotationId },
-        }),
-      )
-      oldSidePaneTypeRef.current = EditorSidePaneType.ItemAnnotations
-    }
-
-    oldSidePaneTypeRef.current = sidePaneType
-  }, [
-    sidePaneType,
-    interactiveElement,
-    params,
-    oldSidePaneTypeRef,
-    navigationControlsRef,
-    dispatch,
-  ])
-
-  useEffect(() => {
-    const isItemCommentsPane = isItemCommentsPaneType(sidePaneType)
-    if (
-      (interactiveElement?.modelType !== 'item' && isItemCommentsPane) ||
-      (interactiveElement?.modelType !== 'rel' && sidePaneType === EditorSidePaneType.RelComments)
-    ) {
-      dispatch(setSidePane(null))
-    }
-    if (
-      pendingAnnotation &&
-      (pendingAnnotation.itemId !== interactiveElement?.modelId || !isItemCommentsPane)
-    ) {
-      dispatch(setPendingAnnotation(null))
-    }
-  }, [sidePaneType, pendingAnnotation, interactiveElement, dispatch])
-}
-
 const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   discussion: 'Discussion',
   'rel-comments': 'Comments',
@@ -201,13 +127,21 @@ export function SidePane() {
     id: tapestryId,
     displaySidePane,
     interactionMode,
-  } = useTapestryData(['id', 'displaySidePane', 'interactionMode'])
+    interactiveElement,
+  } = useTapestryData(['id', 'displaySidePane', 'interactionMode', 'interactiveElement'])
   const [isMinimized, setIsMinimized] = useState(false)
   const dispatch = useDispatch()
 
   const type = displaySidePane?.type
 
-  useSidePaneControl(type ?? null)
+  // The rel comments pane shows the comments of the selected rel, so close it when no rel is
+  // selected. Item comments are synced with the selection by `ItemCommentsPanel`.
+  const isRelSelected = interactiveElement?.modelType === 'rel'
+  useEffect(() => {
+    if (type === EditorSidePaneType.RelComments && !isRelSelected) {
+      dispatch(setSidePane(null))
+    }
+  }, [type, isRelSelected, dispatch])
 
   // Item comments are displayed in a panel docked next to the item (see `ItemCommentsPanel`)
   const isDockedToItem = isItemCommentsPaneType(type)
