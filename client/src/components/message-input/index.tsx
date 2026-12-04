@@ -35,6 +35,7 @@ export interface MessageInputProps {
   startAdornment?: ReactNode
   endAdornment?: ReactNode
   autoFocus?: boolean
+  onCancel?: () => void
 }
 
 const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
@@ -49,6 +50,7 @@ export function MessageInput({
   startAdornment,
   endAdornment,
   autoFocus,
+  onCancel,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
   const [joinPopup, setJoinPopup] = useState(false)
@@ -178,6 +180,10 @@ export function MessageInput({
                   if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
                     e.preventDefault()
                     void submitMessage()
+                  } else if (e.key === 'Escape' && onCancel) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onCancel()
                   }
                 },
               }}

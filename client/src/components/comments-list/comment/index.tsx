@@ -64,6 +64,7 @@ interface CommentProps {
   setEditing: (value: boolean) => void
   onDelete?: () => void
   onEdit?: (newComment: CommentDto) => void
+  isReply?: boolean
 }
 
 function CommentContent({ createdAt, updatedAt, deletedAt, text }: CommentDto) {
@@ -104,6 +105,7 @@ export function Comment({
   setEditing,
   onDelete,
   onEdit,
+  isReply,
 }: CommentProps) {
   const { user } = useSession()
 
@@ -132,6 +134,8 @@ export function Comment({
   })
 
   const showingEditControls = (showEditControls || isEditing) && canModify
+  const noun = isReply ? 'reply' : 'comment'
+  const replyCount = comment.contextType === 'comment' ? 0 : (comment.replies?.length ?? 0)
 
   return (
     <div
@@ -149,7 +153,7 @@ export function Comment({
               <IconButton
                 size="small"
                 icon="edit"
-                aria-label="Edit comment"
+                aria-label={`Edit ${noun}`}
                 onClick={() => setEditing(!isEditing)}
                 tooltip={{ side: 'bottom', children: 'Edit' }}
               />
@@ -157,7 +161,7 @@ export function Comment({
             <IconButton
               size="small"
               icon="delete"
-              aria-label="Delete comment"
+              aria-label={`Delete ${noun}`}
               onClick={() => setDeleting(true)}
               tooltip={{ side: 'bottom', children: 'Delete' }}
             />
@@ -175,7 +179,7 @@ export function Comment({
       </div>
       {isEditing ? (
         <MessageInput
-          placeholder="Add comment"
+          placeholder={isReply ? 'Reply' : 'Add comment'}
           onSubmit={editComment}
           className={styles.editComment}
           value={comment.text}
@@ -185,7 +189,7 @@ export function Comment({
       )}
       {deleting && (
         <SimpleModal
-          title="Delete comment"
+          title={`Delete ${noun}`}
           cancel={{ onClick: () => setDeleting(false) }}
           confirm={{
             text: 'Delete',
@@ -194,7 +198,11 @@ export function Comment({
             onClick: deleteComment,
           }}
         >
-          <Text>Are you sure you want to delete this comment?</Text>
+          <Text>
+            Are you sure you want to delete this {noun}?
+            {replyCount > 0 &&
+              ` Its ${replyCount === 1 ? 'reply' : `${replyCount} replies`} will stay under a deleted placeholder.`}
+          </Text>
         </SimpleModal>
       )}
     </div>
