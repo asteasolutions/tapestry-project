@@ -1,4 +1,7 @@
-import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
+import {
+  AnnotationDto,
+  PdfRegionDto,
+} from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { Prisma } from '../../prisma/generated/prisma/client'
 
 //eslint-disable-next-line @typescript-eslint/require-await
@@ -12,5 +15,7 @@ export async function itemAnnotationDbToDto(
     isHighlight: dbAnnotation.isHighlight,
     itemId: dbAnnotation.itemId,
     authorId: dbAnnotation.authorId,
+    pdfRegions: dbAnnotation.pdfRegions as PdfRegionDto[] | null,
+    quote: dbAnnotation.quote,
   }
 }

@@ -7,7 +7,10 @@ import {
   useTapestryDataSyncCommands,
 } from '../../../pages/tapestry/tapestry-providers'
 import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
-import { setPendingAnnotation } from '../../../pages/tapestry/view-model/store-commands/tapestry'
+import {
+  bumpAnnotationsVersion,
+  setPendingAnnotation,
+} from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 
@@ -36,11 +39,12 @@ export function AnnotationCommentInput({
           },
         )
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         if (pendingAnnotation.annotationType === 'text') {
           await new Promise((res) =>
             reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
           )
+        } else {
+          dispatch(bumpAnnotationsVersion())
         }
 
         onCreate(newAnnotation.id)

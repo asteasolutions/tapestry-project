@@ -117,9 +117,8 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         select: { type: true, text: true, id: true, tapestryId: true },
       })
       return prisma.$transaction(async (tx) => {
-        let newAnnotation: AnnotationDto
+        let newAnnotation: Prisma.ItemAnnotationGetPayload<null>
         if (item.type === 'text') {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
           if (body.annotationType !== 'text') {
             throw new BadRequestError('Invalid annotation type')
           }
@@ -132,6 +131,19 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
 
           newAnnotation = await tx.itemAnnotation.create({
             data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
+          })
+        } else if (item.type === 'pdf') {
+          if (body.annotationType !== 'pdf') {
+            throw new BadRequestError('Invalid annotation type')
+          }
+
+          newAnnotation = await tx.itemAnnotation.create({
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              pdfRegions: body.pdfRegions.map(({ page, quadPoints }) => ({ page, quadPoints })),
+              quote: body.quote,
+            },
           })
         } else {
           throw new BadRequestError('Annotations not implemented for this item type')
@@ -167,6 +179,8 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
           await tx.itemAnnotation.delete({ where: { id } })
         })
+      } else if (item.type === 'pdf') {
+        await prisma.itemAnnotation.delete({ where: { id } })
       } else {
         throw new BadRequestError('Annotations not implemented for this item type')
       }

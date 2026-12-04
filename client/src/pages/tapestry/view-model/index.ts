@@ -248,6 +248,7 @@ export interface EditableTapestryViewModel
   readonly collaborators: Readonly<IdMap<Collaborator>>
   readonly displaySidePane: EditorSidePaneDisplay
   readonly pendingAnnotation?: AnnotationCreateDto | null
+  readonly annotationsVersion?: number
 }
 
 export type TapestryEditorStore = Store<EditableTapestryViewModel, { base: TapestryViewModel }>

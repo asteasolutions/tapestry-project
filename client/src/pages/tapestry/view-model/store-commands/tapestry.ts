@@ -154,6 +154,12 @@ export function setPendingAnnotation(
   }
 }
 
+export function bumpAnnotationsVersion(): StoreMutationCommand<EditableTapestryViewModel> {
+  return (model) => {
+    model.annotationsVersion = (model.annotationsVersion ?? 0) + 1
+  }
+}
+
 export function setSidePane(
   sidePaneDisplay: EditorSidePaneDisplay,
   options?: baseCommands.SidePaneOptions,
