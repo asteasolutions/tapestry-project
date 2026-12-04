@@ -1,7 +1,7 @@
 .root {
   position: absolute;
   right: calc(var(--active-border-width) + var(--indicator-offset));
-  bottom: calc(100% - var(--active-border-width) + var(--indicator-offset));
+  bottom: calc(100% + var(--indicator-offset));
   display: flex;
   align-items: stretch;
   gap: 8px;

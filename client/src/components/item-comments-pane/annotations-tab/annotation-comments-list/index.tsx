@@ -60,8 +60,7 @@ export function AnnotationCommentsList({
           </Button>
         )}
       </div>
-      {annotation.isHighlight ? (
-        // Pins and highlights can't have replies fo now
+      {annotation.isHighlight && (
         <PinEntry
           pin={annotation}
           onDelete={() => {
@@ -69,17 +68,16 @@ export function AnnotationCommentsList({
             onViewAll()
           }}
         />
-      ) : (
-        <CommentsList
-          contextType="itemAnnotation"
-          contextId={annotationId}
-          className={styles.commentsList}
-          /* TODO: Think of a better way to update the comments in the annotation list
+      )}
+      <CommentsList
+        contextType="itemAnnotation"
+        contextId={annotationId}
+        className={styles.commentsList}
+        /* TODO: Think of a better way to update the comments in the annotation list
          - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
-          onCommentsModified={onCommentsChanged}
-        />
-      )}
+        onCommentsModified={onCommentsChanged}
+      />
     </div>
   )
 }

@@ -1,5 +1,4 @@
 import clsx from 'clsx'
-import { sumBy, uniqBy } from 'lodash-es'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
@@ -15,7 +14,6 @@ import styles from './styles.module.css'
 
 interface AnnotationItemProps {
   annotation: AnnotationDto
-  allAnnotations: AnnotationDto[]
   itemDto: ItemDto
   isActive: boolean
   isDeleting: boolean
@@ -26,7 +24,6 @@ interface AnnotationItemProps {
 
 export function AnnotationItem({
   annotation,
-  allAnnotations,
   itemDto,
   isActive,
   isDeleting,
@@ -40,15 +37,6 @@ export function AnnotationItem({
   const { id, isHighlight, startTime, author, authorId, commentThread } = annotation
   const hasMoment = startTime !== null
   const canDelete = !!user && (authorId === user.id || tapestryOwnerId === user.id)
-
-  const threadComments = isHighlight
-    ? allAnnotations.filter((a) => !a.isHighlight && hasMoment && a.startTime === startTime)
-    : [annotation]
-  const threadAuthors = uniqBy(
-    threadComments.flatMap((c) => c.commentThread?.authors ?? []),
-    'id',
-  )
-  const threadSize = sumBy(threadComments, (c) => c.commentThread?.size ?? 0)
 
   const deleteButton = canDelete && (
     <Button
@@ -106,19 +94,19 @@ export function AnnotationItem({
             <CommentTextContent text={commentThread?.firstComment.text ?? ''} />
           ))}
 
-        {threadComments.length > 0 && (
+        {commentThread && (
           <div className={styles.thread}>
-            {threadAuthors.map((threadAuthor) => (
+            {commentThread.authors.map((threadAuthor) => (
               <Avatar user={threadAuthor} size="small" key={threadAuthor.id} />
             ))}
             <Button
               className={styles.commentsCount}
               typography="bodyXs"
               variant="tertiary"
-              onClick={() => onOpenComments(threadComments[0].id)}
+              onClick={() => onOpenComments(id)}
             >
               <Icon icon="chat_bubble" size={12} />
-              {threadSize} comment{threadSize === 1 ? '' : 's'}
+              {commentThread.size} comment{commentThread.size === 1 ? '' : 's'}
             </Button>
             {!isHighlight && deleteButton}
           </div>

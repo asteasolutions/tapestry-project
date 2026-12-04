@@ -11,7 +11,6 @@ import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
-import { compact } from 'lodash-es'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
 
 export interface AnnotationsListProps {
@@ -49,7 +48,6 @@ export function AnnotationsList({
   )
 
   const itemId = itemDto.id
-  const allAnnotations = compact(annotations.map((a) => a.data))
 
   return (
     <>
@@ -68,7 +66,6 @@ export function AnnotationsList({
           data ? (
             <AnnotationItem
               annotation={data}
-              allAnnotations={allAnnotations}
               itemDto={itemDto}
               isActive={annotationId === id}
               isDeleting={deletingAnnotation}
