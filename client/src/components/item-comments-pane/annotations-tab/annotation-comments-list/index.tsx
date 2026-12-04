@@ -72,6 +72,8 @@ export function AnnotationCommentsList({
          - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
         onCommentsModified={onCommentsChanged}
+        // the highlight above the list already counts as the first entry of the thread
+        hideEmptyPlaceholder={annotation.data.isHighlight}
       />
     </div>
   )

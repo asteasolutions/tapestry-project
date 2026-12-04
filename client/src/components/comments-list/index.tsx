@@ -19,10 +19,17 @@ export interface CommentsListProps {
   contextId: string
   className?: string
   onCommentsModified?: React.RefObject<() => void>
+  hideEmptyPlaceholder?: boolean
 }
 
 export const CommentsList = memo(
-  ({ contextType, contextId, className, onCommentsModified }: CommentsListProps) => {
+  ({
+    contextType,
+    contextId,
+    className,
+    onCommentsModified,
+    hideEmptyPlaceholder,
+  }: CommentsListProps) => {
     const { id: tapestryId, ownerId } = useTapestryData(['id', 'ownerId'])
     const { reloadCommentThreads } = useTapestryDataSyncCommands()
     const [commentsLoader, setCommentsLoader] = useState<LazyListLoader<CommentDto> | null>()
@@ -73,11 +80,13 @@ export const CommentsList = memo(
             />
           )}
           emptyPlaceholder={
-            <div className={styles.emptyPlaceholder}>
-              <Text component="p" variant="bodySm">
-                Be the first to write a comment!
-              </Text>
-            </div>
+            hideEmptyPlaceholder ? null : (
+              <div className={styles.emptyPlaceholder}>
+                <Text component="p" variant="bodySm">
+                  Be the first to write a comment!
+                </Text>
+              </div>
+            )
           }
           loadingIndicator={<LoadingLogoIcon className={styles.loadingIndicator} />}
           autoScrollFirstElements
