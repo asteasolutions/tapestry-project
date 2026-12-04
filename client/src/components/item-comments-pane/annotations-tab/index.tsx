@@ -4,7 +4,7 @@ import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { listAll, resource } from '../../../services/rest-resources'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
-import { compact, noop, uniq } from 'lodash-es'
+import { noop } from 'lodash-es'
 import { LoadingLogoIcon } from '../../loading-logo-icon'
 import { AnnotationsList } from './annotations-list'
 import { AnnotationCommentsList } from './annotation-comments-list'
@@ -18,6 +18,7 @@ const domParser = new DOMParser()
 
 export interface AnnotationsListItem {
   id: string
+  text: string
   data?: AnnotationDto
 }
 
@@ -52,16 +53,18 @@ export function AnnotationsTab({
       )
       const annotationsMap = arrayToIdMap(annotations)
       if (itemDto.type === 'text') {
-        const annotationAttributeValues = uniq(
-          compact(
-            [
-              ...domParser
-                .parseFromString(itemDto.text, 'text/html')
-                .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`),
-            ].map((el) => el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)),
-          ),
-        )
-        return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
+        // An annotation can be split into several elements, so we join their texts
+        const annotationTexts = new Map<string, string>()
+        domParser
+          .parseFromString(itemDto.text, 'text/html')
+          .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`)
+          .forEach((el) => {
+            const id = el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)
+            if (id) {
+              annotationTexts.set(id, (annotationTexts.get(id) ?? '') + el.textContent)
+            }
+          })
+        return [...annotationTexts].map(([id, text]) => ({ id, text, data: annotationsMap[id] }))
       }
       return []
     },

@@ -131,7 +131,12 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
 
           newAnnotation = await tx.itemAnnotation.create({
-            data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              id: newAnnotationId,
+              isHighlight: body.isHighlight,
+            },
           })
         } else {
           throw new BadRequestError('Annotations not implemented for this item type')

@@ -4,6 +4,7 @@ import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
 import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
+import { HighlightHeader } from './highlight-header'
 
 interface AnnotationCommentsListProps {
   annotationId: string
@@ -27,7 +28,9 @@ export function AnnotationCommentsList({
     [annotations, annotationId],
   )
 
-  if (annotationIndex < 0 || !annotations[annotationIndex].data) {
+  const annotation = annotations[annotationIndex] as AnnotationsListItem | undefined
+
+  if (!annotation?.data) {
     return 'MISSING ANNOTATION'
   }
 
@@ -58,6 +61,9 @@ export function AnnotationCommentsList({
           </Button>
         )}
       </div>
+      {annotation.data.isHighlight && (
+        <HighlightHeader annotation={annotation.data} text={annotation.text} />
+      )}
       <CommentsList
         contextType="itemAnnotation"
         contextId={annotationId}

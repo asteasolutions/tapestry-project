@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import Gemini from '../../assets/icons/gemini.svg?react'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
@@ -125,7 +125,7 @@ function useSidePaneControl(sidePaneType: EditorSidePaneType | null) {
   const navigationControlsRef = usePropRef(navigationControls)
 
   const params = navigationControls.params
-  const oldSidePaneTypeRef = usePropRef(sidePaneType)
+  const oldSidePaneTypeRef = useRef(sidePaneType)
 
   useEffect(() => {
     const { locationState, setNavigationState } = navigationControlsRef.current

@@ -25,11 +25,22 @@
     .annotation-preview {
       padding: 10px 20px 15px;
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
 
       :global(.tiptap) {
         padding: 0;
+      }
+
+      .highlight-preview {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .highlight-quote {
+          flex: 1;
+        }
       }
 
       .comment-thread-preview {

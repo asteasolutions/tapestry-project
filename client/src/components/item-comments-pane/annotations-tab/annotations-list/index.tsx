@@ -19,6 +19,8 @@ import {
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
+import { HighlightQuote } from '../../highlight-quote'
+import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -58,6 +60,19 @@ export function AnnotationsList({
 
   const itemId = itemDto.id
 
+  const renderDeleteButton = (annotation: AnnotationDto) =>
+    (annotation.authorId === user?.id || tapestryOwnerId === user?.id) && (
+      <Button
+        disabled={deletingAnnotation}
+        size="small"
+        icon="delete"
+        variant="tertiary-negative"
+        aria-label="Delete annotation"
+        onClick={() => setPendingDeletionId(annotation.id)}
+        tooltip={{ side: 'bottom', children: 'Delete' }}
+      />
+    )
+
   return (
     <>
       <LazyList<AnnotationsListItem>
@@ -71,7 +86,7 @@ export function AnnotationsList({
             skip,
           })
         }
-        renderItem={({ data, id }) => (
+        renderItem={({ data, id, text }) => (
           <div
             className={clsx(styles.annotationCard, { [styles.active]: annotationId === id })}
             tabIndex={0}
@@ -85,38 +100,41 @@ export function AnnotationsList({
             {data ? (
               <>
                 <div className={styles.annotationPreview}>
-                  {data.commentThread?.firstComment.deletedAt ? (
+                  {data.isHighlight ? (
+                    <div className={styles.highlightPreview}>
+                      <HighlightQuote text={text} className={styles.highlightQuote} />
+                      {data.author && <Avatar user={data.author} size="small" />}
+                      {renderDeleteButton(data)}
+                    </div>
+                  ) : data.commentThread?.firstComment.deletedAt ? (
                     <Text component="div" variant="bodySm">
                       <em>[Deleted]</em>
                     </Text>
                   ) : (
                     <CommentTextContent text={data.commentThread?.firstComment.text ?? ''} />
                   )}
-                  <div className={styles.commentThreadPreview}>
-                    {(data.commentThread?.authors ?? []).map((author) => (
-                      <Avatar user={author} size="small" key={author.id} />
-                    ))}
-                    <Button
-                      className={styles.commentsCount}
-                      typography="bodyXs"
-                      variant="tertiary"
-                      onClick={() => onOpenComments(data.id)}
-                    >
-                      <Icon icon="chat_bubble" size={12} />
-                      {data.commentThread?.size} comment{data.commentThread?.size === 1 ? '' : 's'}
-                    </Button>
-                    {(data.authorId === user?.id || tapestryOwnerId === user?.id) && (
-                      <Button
-                        disabled={deletingAnnotation}
-                        size="small"
-                        icon="delete"
-                        variant="tertiary-negative"
-                        aria-label="Delete annotation"
-                        onClick={() => setPendingDeletionId(data.id)}
-                        tooltip={{ side: 'bottom', children: 'Delete' }}
-                      />
-                    )}
-                  </div>
+                  {(!data.isHighlight || !!data.commentThread?.size) && (
+                    <div className={styles.commentThreadPreview}>
+                      {!!data.commentThread?.size && (
+                        <>
+                          {data.commentThread.authors.map((author) => (
+                            <Avatar user={author} size="small" key={author.id} />
+                          ))}
+                          <Button
+                            className={styles.commentsCount}
+                            typography="bodyXs"
+                            variant="tertiary"
+                            onClick={() => onOpenComments(data.id)}
+                          >
+                            <Icon icon="chat_bubble" size={12} />
+                            {data.commentThread.size} comment
+                            {data.commentThread.size === 1 ? '' : 's'}
+                          </Button>
+                        </>
+                      )}
+                      {!data.isHighlight && renderDeleteButton(data)}
+                    </div>
+                  )}
                 </div>
                 <Button
                   className={styles.commentsArrowButton}
