@@ -130,7 +130,7 @@ export function RichTextEditor({
       <EditorContent
         editor={editor}
         className="content"
-        onKeyDown={(e) => {
+        onKeyDownCapture={(e) => {
           events?.onKeyDown?.(e)
           e.stopPropagation()
         }}
