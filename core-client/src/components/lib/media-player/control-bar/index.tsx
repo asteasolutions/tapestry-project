@@ -109,7 +109,7 @@ export function ControlBar({
   const volumeSubmenuRef = useRef<HTMLInputElement>(null)
   const playbackRateSubmenuRef = useRef<HTMLDivElement>(null)
 
-  const onFocusOut = (_source: HTMLElement, target: HTMLElement) => {
+  const onSubmenuFocusOut = (_source: HTMLElement, target: HTMLElement) => {
     if (
       volumeSubmenuRef.current?.contains(target) ||
       playbackRateSubmenuRef.current?.contains(target)
@@ -235,7 +235,7 @@ export function ControlBar({
     <Toolbar
       isOpen={isOpen}
       className={clsx(className, styles.root)}
-      onFocusOut={onFocusOut}
+      onSubmenuFocusOut={onSubmenuFocusOut}
       selectedSubmenu={selectedSubmenu}
       items={items}
     />
