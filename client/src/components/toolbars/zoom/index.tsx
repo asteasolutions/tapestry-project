@@ -82,7 +82,7 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
       wrapperRef={obstruction.ref}
       isOpen
       className={clsx(className, styles.root)}
-      onFocusOut={closeSubmenu}
+      onSubmenuFocusOut={closeSubmenu}
       selectedSubmenu={selectedSubmenu}
       items={items}
     />
