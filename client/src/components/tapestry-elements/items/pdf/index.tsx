@@ -7,6 +7,7 @@ import {
   PdfItemViewer,
   PdfViewerApi,
 } from 'tapestry-core-client/src/components/tapestry/items/pdf/viewer'
+import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { PdfItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
@@ -22,7 +23,7 @@ import { listAll, resource } from '../../../../services/rest-resources'
 import { useSession } from '../../../../layouts/session'
 import { PdfAnnotationLayer, PdfAnnotationRegion } from './pdf-annotation-layer'
 import { PdfAnnotationMenu } from './pdf-annotation-menu'
-import { viewportTop } from './pdf-annotations'
+import { PDF_PAGE_SELECTOR, viewportTop } from './pdf-annotations'
 import { buildToolbarMenu, ItemToolbarMenuItem } from '../../item-toolbar'
 import { PdfShareMenu, shareMenu } from '../../item-toolbar/share-menu'
 import { useItemToolbar } from '../../item-toolbar/use-item-toolbar'
@@ -94,7 +95,8 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
     }
   }, [focusedAnnotation, pdfDocument, dto.size.width, locationState?.timestamp])
 
-  const onPageClick = (annotationId: string | null) => {
+  // Called on a click on a page that doesn't select text. `annotationId` is the clicked highlight, if any.
+  const onPageClickRef = usePropRef((annotationId: string | null) => {
     if (pendingPdfAnnotation) {
       dispatch(setPendingAnnotation(null))
     }
@@ -104,7 +106,33 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
     } else if (params.annotationId) {
       void setNavigationState(omit(params, 'annotationId'), { state: locationState })
     }
-  }
+  })
+
+  // The highlight layers don't capture pointer events, so the text below stays selectable. Clicks on
+  // highlights are detected by hit-testing instead.
+  useEffect(() => {
+    const element = document.querySelector<HTMLElement>(`[data-model-id="${id}"]`)
+    if (!element) {
+      return
+    }
+    const onClick = (e: MouseEvent) => {
+      if (
+        !(e.target as Element).closest(PDF_PAGE_SELECTOR) ||
+        !window.getSelection()?.isCollapsed
+      ) {
+        return
+      }
+      const hit = [...element.querySelectorAll<HTMLElement>('[data-annotation-id]')].find((el) => {
+        const r = el.getBoundingClientRect()
+        return (
+          e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+        )
+      })
+      onPageClickRef.current(hit?.dataset.annotationId ?? null)
+    }
+    element.addEventListener('click', onClick)
+    return () => element.removeEventListener('click', onClick)
+  }, [id, onPageClickRef])
 
   const { toolbar } = useItemToolbar(id, {
     items: (ctrls) => {
@@ -159,15 +187,13 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         onPageChanged={setPage}
         onDocumentLoaded={setPDFDocument}
         apiRef={pdfApi}
-        renderPageOverlay={(pageNumber, viewport) => (
+        renderPageOverlay={(pageNumber) => (
           <PdfAnnotationLayer
-            viewport={viewport}
             regions={regionsByPage[pageNumber] ?? []}
             focusedAnnotationId={focusedAnnotationId}
             pendingQuadPoints={
               pendingPdfAnnotation?.pdfRegions.find((r) => r.page === pageNumber)?.quadPoints
             }
-            onPageClick={onPageClick}
           />
         )}
       />

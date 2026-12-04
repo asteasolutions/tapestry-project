@@ -96,8 +96,10 @@ export function RichTextEditor({
       // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
       // new editor reaches it only on the next render. Clear the API right away, so the effects
       // of parent components never use a destroyed editor.
-      onDestroy: () => {
-        if (apiRef) {
+      // Only clear it if it still holds this editor: in Strict Mode, tiptap destroys a discarded
+      // extra instance shortly after the API already points to the live one.
+      onDestroy(this: Editor) {
+        if (apiRef?.current?.editor() === this) {
           apiRef.current = undefined
         }
       },

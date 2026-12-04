@@ -65,10 +65,7 @@ export function AnnotationsTab({
         return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
       }
       if (itemDto.type === 'pdf') {
-        return sortByPdfPosition(annotations.filter((a) => a.pdfRegions?.length)).map((data) => ({
-          id: data.id,
-          data,
-        }))
+        return sortByPdfPosition(annotations).map((data) => ({ id: data.id, data }))
       }
       return []
     },

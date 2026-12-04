@@ -17,7 +17,7 @@ export interface ViewportRect {
   height: number
 }
 
-interface Box {
+export interface Box {
   left: number
   top: number
   right: number
@@ -65,10 +65,7 @@ export function sortByPdfPosition<T extends { pdfRegions?: PdfRegionDto[] | null
   return sortBy(annotations, [
     (a) => a.pdfRegions?.[0]?.page ?? Number.MAX_SAFE_INTEGER,
     // PDF y grows upward, so a higher y means closer to the top of the page
-    (a) =>
-      -Math.max(
-        ...chunkQuads(a.pdfRegions?.[0]?.quadPoints ?? []).flatMap((q) => [q[1], q[3], q[5], q[7]]),
-      ),
+    (a) => -Math.max(...(a.pdfRegions?.[0]?.quadPoints ?? []).filter((_, i) => i % 2 === 1)),
   ])
 }
 
@@ -116,11 +113,11 @@ function textNodesInRange(range: Range) {
  * A PDF annotation lives on exactly one page, so a selection across pages becomes one region per page.
  */
 export async function selectionToPdfAnchor(
-  range: Range,
+  selection: Selection,
   pdfDocument: PDFDocumentProxy,
 ): Promise<PdfAnchor | null> {
+  const range = selection.getRangeAt(0)
   const boxesByPage = new Map<HTMLElement, Box[]>()
-  const pieces: { text: string; top: number; height: number }[] = []
 
   for (const node of textNodesInRange(range)) {
     const pageElement = node.parentElement
@@ -144,32 +141,14 @@ export async function selectionToPdfAnchor(
       continue
     }
 
-    // The canvas zoom is a CSS transform, so client rects are scaled. Bring them back to the
-    // page's own (unscaled) pixels, which is what the PDF viewport works with.
-    const pageRect = pageElement.getBoundingClientRect()
-    const zoom = pageRect.width / pageElement.offsetWidth
-    const nodeBoxes = rects.map((r) => ({
-      left: (r.left - pageRect.left) / zoom,
-      top: (r.top - pageRect.top) / zoom,
-      right: (r.right - pageRect.left) / zoom,
-      bottom: (r.bottom - pageRect.top) / zoom,
-    }))
     const boxes = boxesByPage.get(pageElement) ?? []
     boxesByPage.set(pageElement, boxes)
-    boxes.push(...nodeBoxes)
-    pieces.push({
-      text: node.data.slice(start, end),
-      top: rects[0].top,
-      height: rects[0].height,
-    })
+    boxes.push(...rects.map((r) => toLocalBox(r, pageElement)))
   }
 
   const pdfRegions: PdfRegionDto[] = []
   for (const [pageElement, boxes] of boxesByPage) {
     const pageNumber = Number(pageElement.dataset.pageNumber)
-    if (!pageNumber) {
-      continue
-    }
     const page = await pdfDocument.getPage(pageNumber)
     const viewport = page.getViewport({
       scale: pageElement.offsetWidth / page.getViewport({ scale: 1 }).width,
@@ -190,15 +169,22 @@ export async function selectionToPdfAnchor(
     return null
   }
 
-  const quote = pieces
-    .map(({ text, top, height }, i) =>
-      i > 0 && Math.abs(top - pieces[i - 1].top) > height / 2 ? ` ${text}` : text,
-    )
-    .join('')
-    .replace(/\s+/g, ' ')
-    .trim()
+  const quote = selection.toString().replace(/\s+/g, ' ').trim()
 
-  return { pdfRegions: sortBy(pdfRegions, 'page'), quote }
+  return { pdfRegions, quote }
+}
+
+// The canvas zoom is a CSS transform, so client rects are scaled. Brings one back to the element's
+// own (unscaled) pixels, which is what the PDF viewport and absolutely positioned children work with.
+export function toLocalBox(rect: DOMRect, element: HTMLElement): Box {
+  const elementRect = element.getBoundingClientRect()
+  const zoom = elementRect.width / element.offsetWidth
+  return {
+    left: (rect.left - elementRect.left) / zoom,
+    top: (rect.top - elementRect.top) / zoom,
+    right: (rect.right - elementRect.left) / zoom,
+    bottom: (rect.bottom - elementRect.top) / zoom,
+  }
 }
 
 // The topmost viewport offset of an annotation on its page, used to scroll it into view.

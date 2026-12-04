@@ -54,8 +54,9 @@ export function AnnotationsList({
         await new Promise((res) =>
           tapestryReload({ items: [itemDto.id] }, undefined, () => res(true)),
         )
+      } else {
+        dispatch(bumpAnnotationsVersion())
       }
-      dispatch(bumpAnnotationsVersion())
       onDelete()
     },
   )

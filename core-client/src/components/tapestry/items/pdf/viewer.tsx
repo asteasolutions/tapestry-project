@@ -6,7 +6,6 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
-  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -14,8 +13,7 @@ import { Document, Page, pdfjs } from 'react-pdf'
 import { useLocation } from 'react-router'
 import 'react-pdf/dist/Page/AnnotationLayer.css'
 import 'react-pdf/dist/Page/TextLayer.css'
-import type { PageViewport } from 'pdfjs-dist'
-import { DocumentCallback, Options, PageCallback } from 'react-pdf/src/shared/types.js'
+import { DocumentCallback, Options } from 'react-pdf/src/shared/types.js'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { PdfItem as PdfItemDto } from 'tapestry-core/src/data-format/schemas/item'
 import { useTapestryConfig } from '../..'
@@ -59,38 +57,24 @@ function usePageHeights(doc: DocumentCallback | undefined, width: number) {
   }, [doc, width])
 }
 
-export type PdfPageOverlayRenderer = (pageNumber: number, viewport: PageViewport) => ReactNode
+// Rendered inside each react-pdf <Page>, so it can read the page through usePageContext()
+export type PdfPageOverlayRenderer = (pageNumber: number) => ReactNode
 
 function useIsSelectingText(ref: RefObject<HTMLElement | null>) {
-  const [pressed, setPressed] = useState(false)
   const [hasSelection, setHasSelection] = useState(false)
 
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
-      if (ref.current?.contains(e.target as Node)) {
-        setPressed(true)
-      }
-    }
-    const onPointerUp = () => setPressed(false)
     const onSelectionChange = () => {
       const selection = window.getSelection()
       setHasSelection(
         !!selection && !selection.isCollapsed && !!ref.current?.contains(selection.anchorNode),
       )
     }
-    document.addEventListener('pointerdown', onPointerDown, true)
-    window.addEventListener('pointerup', onPointerUp)
-    window.addEventListener('pointercancel', onPointerUp)
     document.addEventListener('selectionchange', onSelectionChange)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown, true)
-      window.removeEventListener('pointerup', onPointerUp)
-      window.removeEventListener('pointercancel', onPointerUp)
-      document.removeEventListener('selectionchange', onSelectionChange)
-    }
+    return () => document.removeEventListener('selectionchange', onSelectionChange)
   }, [ref])
 
-  return pressed || hasSelection
+  return hasSelection
 }
 
 interface PageWrapperProps {
@@ -117,25 +101,14 @@ function PageWrapper({
   if (shouldMount !== mounted) {
     setMounted(shouldMount)
   }
-  const [page, setPage] = useState<PageCallback>()
-  const viewport = useMemo(
-    () => page?.getViewport({ scale: width / page.originalWidth }),
-    [page, width],
-  )
 
   return (
     <div ref={ref} style={{ height: `${height}px`, backgroundColor: 'white' }}>
       {/* TODO: devicePixelRatio seems to counter the pixelization due to the tapestry zoom level.
         We should probably bind its value to it in some way. */}
       {shouldMount && (
-        <Page
-          pageNumber={pageNumber}
-          scale={1}
-          width={width}
-          devicePixelRatio={4}
-          onLoadSuccess={renderOverlay && setPage}
-        >
-          {viewport && renderOverlay?.(pageNumber, viewport)}
+        <Page pageNumber={pageNumber} scale={1} width={width} devicePixelRatio={4}>
+          {renderOverlay?.(pageNumber)}
         </Page>
       )}
     </div>

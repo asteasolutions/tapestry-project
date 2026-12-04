@@ -43,8 +43,9 @@ export function AnnotationCommentInput({
           await new Promise((res) =>
             reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
           )
+        } else {
+          dispatch(bumpAnnotationsVersion())
         }
-        dispatch(bumpAnnotationsVersion())
 
         onCreate(newAnnotation.id)
       } catch (err) {

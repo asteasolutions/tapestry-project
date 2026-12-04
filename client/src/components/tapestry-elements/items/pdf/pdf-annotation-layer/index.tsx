@@ -1,7 +1,5 @@
 import clsx from 'clsx'
-import type { PageViewport } from 'pdfjs-dist'
-import { useEffect, useRef } from 'react'
-import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { usePageContext } from 'react-pdf'
 import { quadPointsToViewportRects } from '../pdf-annotations'
 import styles from './styles.module.css'
 
@@ -12,54 +10,27 @@ export interface PdfAnnotationRegion {
 }
 
 export interface PdfAnnotationLayerProps {
-  viewport: PageViewport
   regions: PdfAnnotationRegion[]
   focusedAnnotationId?: string
   pendingQuadPoints?: number[]
-  // Called on a click on the page that doesn't select text. `annotationId` is the clicked highlight, if any.
-  onPageClick: (annotationId: string | null) => void
 }
 
-// Draws the highlights of one PDF page.
-
+// Draws the highlights of one PDF page. It must be rendered inside a react-pdf <Page>.
+// The layer doesn't capture pointer events, so the text below stays selectable.
 export function PdfAnnotationLayer({
-  viewport,
   regions,
   focusedAnnotationId,
   pendingQuadPoints,
-  onPageClick,
 }: PdfAnnotationLayerProps) {
-  const ref = useRef<HTMLDivElement>(null)
-  const onPageClickRef = usePropRef(onPageClick)
-
-  // The layer doesn't capture pointer events, so the text below stays selectable. Clicks on
-  // highlights are detected by hit-testing on the page instead.
-  useEffect(() => {
-    const layer = ref.current
-    const page = layer?.parentElement
-    if (!layer || !page) {
-      return
-    }
-
-    const onClick = (e: MouseEvent) => {
-      if (!window.getSelection()?.isCollapsed) {
-        return
-      }
-      const hit = [...layer.querySelectorAll<HTMLElement>('[data-annotation-id]')].find((el) => {
-        const r = el.getBoundingClientRect()
-        return (
-          e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-        )
-      })
-      onPageClickRef.current(hit?.dataset.annotationId ?? null)
-    }
-
-    page.addEventListener('click', onClick)
-    return () => page.removeEventListener('click', onClick)
-  }, [onPageClickRef])
+  const pageContext = usePageContext()
+  if (!pageContext?.page) {
+    return null
+  }
+  const { page, scale, rotate } = pageContext
+  const viewport = page.getViewport({ scale, rotation: rotate })
 
   return (
-    <div ref={ref} className={styles.root}>
+    <div className={styles.root}>
       {regions.flatMap(({ id, quadPoints }) =>
         quadPointsToViewportRects(quadPoints, viewport).map((rect, i) => (
           <div

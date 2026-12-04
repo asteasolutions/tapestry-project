@@ -9,7 +9,7 @@ import {
   setSidePane,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { focusItems } from '../../../../../pages/tapestry/view-model/store-commands/viewport'
-import { selectionEndRect, selectionToPdfAnchor } from '../pdf-annotations'
+import { selectionEndRect, selectionToPdfAnchor, toLocalBox } from '../pdf-annotations'
 import styles from './styles.module.css'
 
 interface MenuPosition {
@@ -58,14 +58,8 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
         setPosition(null)
         return
       }
-      // Positions inside the item are in unscaled pixels, while client rects include the canvas zoom
-      const itemRect = element.getBoundingClientRect()
-      const zoom = itemRect.width / element.offsetWidth
-      const end = selectionEndRect(range)
-      setPosition({
-        left: (end.right - itemRect.left) / zoom,
-        top: (end.bottom - itemRect.top) / zoom,
-      })
+      const end = toLocalBox(selectionEndRect(range), element)
+      setPosition({ left: end.right, top: end.bottom })
     }
 
     document.addEventListener('selectionchange', update)
@@ -95,8 +89,9 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
         variant="tertiary"
         className={styles.addCommentButton}
         onClick={async () => {
-          const range = rangeRef.current
-          const anchor = range && (await selectionToPdfAnchor(range, pdfDocument))
+          const selection = window.getSelection()
+          const anchor =
+            selection && rangeRef.current && (await selectionToPdfAnchor(selection, pdfDocument))
           if (!anchor) {
             return
           }
