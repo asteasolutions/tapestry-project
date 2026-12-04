@@ -34,6 +34,7 @@ export interface MessageInputProps {
   className?: string
   startAdornment?: ReactNode
   endAdornment?: ReactNode
+  autoFocus?: boolean
 }
 
 const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
@@ -47,6 +48,7 @@ export function MessageInput({
   className,
   startAdornment,
   endAdornment,
+  autoFocus,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
   const [joinPopup, setJoinPopup] = useState(false)
@@ -145,11 +147,17 @@ export function MessageInput({
               className={styles.messageInput}
               value={value ?? ''}
               isEditable={true}
-              api={editorApiRef}
+              apiRef={editorApiRef}
               placeholder={placeholder}
               controls={MESSAGE_CONTROLS_MASK}
               events={{
-                onCreate: () => setIsEditorReady(true),
+                onCreate: (editor) => {
+                  setIsEditorReady(true)
+                  if (autoFocus && !editor.isDestroyed) {
+                    // Don't scroll: the input may be in a panel that is still being moved into view
+                    editor.commands.focus('end', { scrollIntoView: false })
+                  }
+                },
                 onChange: setInput,
                 onSelectionChanged: (state) => {
                   setSelectionState(state)

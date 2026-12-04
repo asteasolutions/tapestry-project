@@ -1,7 +1,7 @@
 import clsx from 'clsx'
 import { Toolbar } from '../../../../src/components/lib/toolbar/index'
 import { useViewportObstruction } from '../hooks/use-viewport-obstruction'
-import { useZoomToolbarItems } from '../hooks/use-zoom-toolbar-items'
+import { useZoomToolbarItems, useZoomToolbarSubmenu } from '../hooks/use-zoom-toolbar-items'
 import styles from './styles.module.css'
 import { useTapestryConfig } from '..'
 
@@ -15,9 +15,12 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
   const { useStoreData } = useTapestryConfig()
   const screenshotMode = useStoreData('screenshotMode')
 
-  const { items, closeSubmenu, selectedSubmenu } = useZoomToolbarItems(
+  const submenu = useZoomToolbarSubmenu()
+  const [selectedSubmenu, , closeSubmenu] = submenu
+  const items = useZoomToolbarItems(
     ['zoom-out', 'zoom-in', 'zoom-to-fit'],
     ['guide', 'shortcuts', 'separator', 'start-presentation', 'fullscreen'],
+    submenu,
   )
 
   if (screenshotMode === 'dashboard') {
@@ -29,7 +32,7 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
       wrapperRef={obstruction.ref}
       isOpen
       className={clsx(className, styles.root)}
-      onFocusOut={closeSubmenu}
+      onSubmenuFocusOut={closeSubmenu}
       selectedSubmenu={selectedSubmenu}
       items={items}
     />

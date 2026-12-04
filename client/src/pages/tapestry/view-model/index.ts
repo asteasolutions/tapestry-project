@@ -212,6 +212,12 @@ export enum EditorSidePaneType {
   AIChat = 'ai-chat',
 }
 
+export const FLOATING_SIDE_PANE_TYPES = [
+  EditorSidePaneType.ItemComments,
+  EditorSidePaneType.ItemAnnotations,
+] as const
+export type FloatingSidePaneType = (typeof FLOATING_SIDE_PANE_TYPES)[number]
+
 export type EditorSidePaneDisplay =
   | { type: Exclude<EditorSidePaneType, EditorSidePaneType.ItemAnnotations> }
   | {

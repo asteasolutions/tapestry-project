@@ -1,13 +1,5 @@
 import { isEqual } from 'lodash-es'
-import {
-  useRef,
-  useState,
-  CSSProperties,
-  useMemo,
-  useEffect,
-  RefObject,
-  useImperativeHandle,
-} from 'react'
+import { useRef, useState, CSSProperties, useEffect, RefObject, useImperativeHandle } from 'react'
 import { usePropRef } from '../hooks/use-prop-ref'
 import styles from './styles.module.css'
 import { CONTROL_BAR_WIDTH, ControlBar, MediaMarker } from './control-bar'
@@ -100,6 +92,8 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
 
   const [isMoving, setIsMoving] = useState<boolean>(false)
   const [isHovering, setIsHovering] = useState<boolean>(false)
+
+  const mouseMoveTimer = useRef<number>(undefined)
 
   if (!isEqual(currentPlaybackInterval, { startTime, stopTime })) {
     setCurrentPlaybackInterval({ startTime, stopTime })
@@ -194,17 +188,6 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
     },
   }))
 
-  const handleMouseMove = useMemo(() => {
-    let timer: number
-    return () => {
-      setIsMoving(true)
-      clearTimeout(timer)
-      timer = window.setTimeout(() => {
-        setIsMoving(false)
-      }, 3000)
-    }
-  }, [])
-
   const onVolumeChange = (newVolume: number) => {
     if (mediaRef.current) {
       mediaRef.current.volume = newVolume
@@ -264,15 +247,16 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
     <div
       className={clsx(styles.root, { [styles.audioOnly]: isAudio })}
       style={style}
-      onMouseMove={handleMouseMove}
+      onMouseMove={() => {
+        setIsMoving(true)
+        clearTimeout(mouseMoveTimer.current)
+        mouseMoveTimer.current = window.setTimeout(() => {
+          setIsMoving(false)
+        }, 3000)
+      }}
     >
       {isAudio ? (
-        <audio
-          ref={mediaRef as React.RefObject<HTMLAudioElement>}
-          {...mediaProps}
-          src={options.src}
-          style={{ display: 'none' }}
-        />
+        <audio ref={mediaRef} {...mediaProps} src={options.src} style={{ display: 'none' }} />
       ) : (
         <video
           ref={mediaRef as React.RefObject<HTMLVideoElement>}

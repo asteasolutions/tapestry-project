@@ -12,6 +12,7 @@
     "jsx": "react-jsx",
     "allowSyntheticDefaultImports": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable", "ESNext.Collection"],
+    "types": ["google.accounts"],
 
     /* Linting */
     "strict": true,

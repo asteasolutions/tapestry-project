@@ -22,6 +22,7 @@ import { OfflineIndicator } from '../../components/offline-indicator'
 import { QuickTips } from '../../components/quick-tips'
 import { SavingIndicator } from '../../components/saving-indicator'
 import { SidePane } from '../../components/side-pane'
+import { ItemCommentsPanel } from '../../components/item-comments-panel'
 import { ImportToolbar } from '../../components/toolbars/import'
 import { UndoToolbar } from '../../components/toolbars/undo'
 import { UserToolbar } from '../../components/toolbars/user'
@@ -38,7 +39,7 @@ import {
   useTapestryDataSyncCommands,
   useTapestryStore,
 } from './tapestry-providers'
-import { setInteractionMode, setSnackbar } from './view-model/store-commands/tapestry'
+import { setInteractionMode, deselectAll, setSnackbar } from './view-model/store-commands/tapestry'
 import { ViewportDebugData } from './viewport-debug-data'
 import { createPixiApp } from 'tapestry-core-client/src/stage'
 import { PropsWithStyle } from 'tapestry-core-client/src/components/lib'
@@ -135,12 +136,13 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
         <div id="item-picker" />
         <ViewportScrollbars />
       </div>
+      <ItemCommentsPanel />
       <QuickTips />
       {screenshotMode !== 'dashboard' && <MainToolbar className={styles.mainToolbar} />}
       <TapestrySnackbar />
       {!hideEditControls && (
         <>
-          <div className={styles.usersData}>
+          <div className={styles.usersData} onPointerDownCapture={() => dispatch(deselectAll())}>
             <SavingIndicator />
             <CollaboratorIndicators />
             {screenshotMode !== 'dashboard' && <UserToolbar />}
@@ -167,13 +169,14 @@ const MainToolbar = memo(function MainToolbar({ className, style }: PropsWithSty
     'presentationOrderState',
     'hideEditControls',
   ])
+  const dispatch = useDispatch()
 
   if (interactionMode === 'view') {
     return <ViewerTitleBar className={className} style={style} />
   }
 
   return (
-    <div className={className} style={style}>
+    <div className={className} style={style} onPointerDownCapture={() => dispatch(deselectAll())}>
       <EditorTitleBar />
       <div className={styles.leftToolbar}>
         {!hideEditControls && <ImportToolbar />}

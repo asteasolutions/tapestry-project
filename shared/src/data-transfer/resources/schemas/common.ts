@@ -1,5 +1,5 @@
 import { set } from 'lodash-es'
-import z, { ZodType } from 'zod/v4'
+import z, { ZodType } from 'zod'
 import { FilterOp } from '../dtos/common.js'
 import { IdentifiableSchema } from 'tapestry-core/src/data-format/schemas/common.js'
 

@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema } from './common.js'
 import { baseResourcePropsMask } from '../types.js'
 import { GroupSchema as BaseGroupSchema } from 'tapestry-core/src/data-format/schemas/group.js'
