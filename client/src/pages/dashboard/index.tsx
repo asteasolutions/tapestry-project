@@ -18,7 +18,6 @@ import {
 import { userSettings } from '../../services/user-settings'
 import { DropArea } from 'tapestry-core-client/src/components/lib/drop-area'
 import { Breakpoint, useResponsive } from '../../providers/responsive-provider'
-import { DashboardHeader } from './header'
 import { TapestryListControls } from './tapestry-list-controls'
 import { dashboardPath } from '../../utils/paths'
 import { CreateTapestryDialog } from '../../components/create-tapestry-dialog'
@@ -150,14 +149,6 @@ export function Dashboard() {
     )
   }
 
-  const header = (
-    <DashboardHeader
-      onNewTapestry={() => setCreatingTapestry(true)}
-      onImport={(files) => backgroundTasks.importTapestries(files)}
-      section={section}
-    />
-  )
-
   const tapestryListControls = (
     <TapestryListControls
       section={section}
@@ -178,8 +169,6 @@ export function Dashboard() {
 
   return (
     <div className={styles.root}>
-      {!smOrLess && header}
-
       <DropArea
         allowDrop={(items) => items.some((i) => i.type === TYPE)}
         classes={{ root: styles.dropArea }}
@@ -207,14 +196,7 @@ export function Dashboard() {
           banner={
             showBanner && <WeavingCircleBannerCard onRemindLater={weavingCircleBanner.hide} />
           }
-          header={
-            smOrLess && (
-              <>
-                {header}
-                {tapestryListControls}
-              </>
-            )
-          }
+          header={smOrLess && tapestryListControls}
         />
       </DropArea>
       {creatingTapestry && <CreateTapestryDialog onCancel={() => setCreatingTapestry(false)} />}
