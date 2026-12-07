@@ -24,6 +24,7 @@ export const ItemCommentThreadSchema = BaseCommentThreadSchema.extend({
     ItemCommentSchema,
     ItemAnnotationCommentSchema,
   ]),
+  inlineCommentsCount: z.number(),
 })
 
 export const RelCommentThreadSchema = BaseCommentThreadSchema.extend({
