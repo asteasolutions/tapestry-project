@@ -60,7 +60,7 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
     const {
       commentThread,
       dto: { size, position },
-      inlineCommentsVisible,
+      inlineCommentsHidden,
     } = state.viewModel
 
     const bgColor = THEMES[state.theme].color('background.primary')
@@ -73,9 +73,9 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
       bgColor,
       fgColor: CommentsIndicatorContainer.getDefaultFgColor(bgColor, THEMES[state.theme]),
       commentsCount: commentThread?.size ?? 0,
-      inlineCommentsVisibile:
+      inlineCommentsVisible:
         (commentThread?.inlineCommentsCount ?? 0) > 0 && state.isInteractive
-          ? !!inlineCommentsVisible
+          ? !inlineCommentsHidden
           : null,
     }
   }

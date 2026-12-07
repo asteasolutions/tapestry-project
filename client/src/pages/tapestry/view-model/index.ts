@@ -53,6 +53,7 @@ export const ITEM_UI_COMPONENTS = [
   'createRelAnchorBottom',
   'createRelAnchorLeft',
   'commentsIndicator',
+  'commentsVsibilityToggle',
 ] as const
 export type ItemUIComponent = (typeof ITEM_UI_COMPONENTS)[number]
 
@@ -120,7 +121,7 @@ export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends Item
   readonly dragState?: ItemDragState | null
   readonly resizeState?: ItemResizeState | null
   readonly previewBounds?: Rectangle | null
-  readonly inlineCommentsVisible?: boolean
+  readonly inlineCommentsHidden?: boolean
 }
 
 export interface RelDragState {

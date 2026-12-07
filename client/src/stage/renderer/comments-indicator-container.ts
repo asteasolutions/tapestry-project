@@ -34,7 +34,8 @@ export interface CommentsIndicatorContainerState {
   bgColor: LiteralColor
   fgColor: LiteralColor
   commentsCount: number
-  inlineCommentsVisibile?: boolean | null
+  // null means there are no inline comments so we shouldn't show the button
+  inlineCommentsVisible?: boolean | null
 }
 
 type CommentsIndicatorAnchor = 'bottom-right' | 'center'
@@ -111,7 +112,7 @@ export class CommentsIndicatorContainer extends ViewContainer {
     this.visibilityButtonContainer.addChild(this.visibilityOffIcon)
     this.textContainer.addChild(this.visibilityButtonContainer)
 
-    this.updateVisibilityButton(state.inlineCommentsVisibile)
+    this.updateVisibilityButton(state.inlineCommentsVisible)
     this.renderCommentIndicator(state.commentsCount)
     this.updateFgColor()
     this.updateBgColor()
@@ -122,7 +123,7 @@ export class CommentsIndicatorContainer extends ViewContainer {
       commentsCount,
       bgColor,
       fgColor,
-      inlineCommentsVisibile: commentsVisibilityToggle,
+      inlineCommentsVisible: commentsVisibilityToggle,
     } = newState
 
     // TODO: use some function here which recieves the callbacks and calls them on prop change
@@ -141,7 +142,7 @@ export class CommentsIndicatorContainer extends ViewContainer {
       this.updateFgColor(fgColor)
     }
 
-    if (commentsVisibilityToggle !== oldState.inlineCommentsVisibile) {
+    if (commentsVisibilityToggle !== oldState.inlineCommentsVisible) {
       this.updateVisibilityButton(commentsVisibilityToggle)
     }
   }
@@ -168,8 +169,8 @@ export class CommentsIndicatorContainer extends ViewContainer {
   private updateVisibilityButton(visibility?: boolean | null) {
     this.separator.visible = this.visibilityButtonContainer.visible =
       typeof visibility === 'boolean'
-    this.visibilityOnIcon.visible = !visibility
-    this.visibilityOffIcon.visible = !!visibility
+    this.visibilityOnIcon.visible = !!visibility
+    this.visibilityOffIcon.visible = !visibility
     this.renderCommentIndicator()
   }
 

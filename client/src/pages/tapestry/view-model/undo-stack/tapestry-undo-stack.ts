@@ -14,7 +14,7 @@ function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewMo
       draft.dragState = undefined
       draft.previewBounds = undefined
       draft.resizeState = undefined
-      draft.inlineCommentsVisible = undefined
+      draft.inlineCommentsHidden = undefined
 
       if (draft.dto.type === 'text') {
         draft.dto.text = removeAllHTMLAnnotations(draft.dto.text)

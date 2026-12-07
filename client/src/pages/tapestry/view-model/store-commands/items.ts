@@ -366,7 +366,7 @@ export function reorderItems(
   }
 }
 
-export function toggleInlineCommentsVisiblity(
+export function toggleInlineCommentsVisibility(
   itemId: string,
 ): StoreMutationCommand<EditableTapestryViewModel> {
   return (model) => {
@@ -376,6 +376,6 @@ export function toggleInlineCommentsVisiblity(
       return
     }
 
-    item.inlineCommentsVisible = !item.inlineCommentsVisible
+    item.inlineCommentsHidden = !item.inlineCommentsHidden
   }
 }

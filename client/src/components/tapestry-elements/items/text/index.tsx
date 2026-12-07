@@ -103,7 +103,7 @@ export const FOREGROUND_COLORS = omit(BACKGROUND_COLORS, TRANSPARENT)
 export const TextItem = memo(({ id }: TapestryItemProps) => {
   const editorAPI = useRef<RichTextEditorApi>(undefined)
   const dto = useTapestryData(`items.${id}.dto`) as TextItemDto
-  const annotationsVisibility = useTapestryData(`items.${id}.inlineCommentsVisible`)
+  const annotationsHidden = useTapestryData(`items.${id}.inlineCommentsHidden`)
   const {
     id: tapestryId,
     interactionMode,
@@ -236,7 +236,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <TextItemViewer
         id={id}
-        className={clsx(styles.root, { [styles.hideAnnotations]: annotationsVisibility })}
+        className={clsx(styles.root, { [styles.hideAnnotations]: annotationsHidden })}
         apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}

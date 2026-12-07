@@ -36,7 +36,7 @@ import {
   TapestryEditorStore,
 } from '../../pages/tapestry/view-model'
 import {
-  toggleInlineCommentsVisiblity,
+  toggleInlineCommentsVisibility,
   updateSelectionDragState,
   updateSelectionItems,
 } from '../../pages/tapestry/view-model/store-commands/items'
@@ -193,7 +193,7 @@ export class EditorItemController extends ItemController {
       isHoveredItem(hoverTarget) &&
       hoverTarget.uiComponent === 'commentsVisibilityToggle'
     ) {
-      this.editorStore.dispatch(toggleInlineCommentsVisiblity(hoverTarget.modelId))
+      this.editorStore.dispatch(toggleInlineCommentsVisibility(hoverTarget.modelId))
     } else {
       super.onClickItem(event)
     }
