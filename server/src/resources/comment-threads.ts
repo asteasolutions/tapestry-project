@@ -42,6 +42,17 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
     where,
   })
 
+  const inlineCommentsCount: Record<string, number | undefined> = {}
+
+  if (contextType === 'item') {
+    const inlineCommentsCountsResult = await prisma.comment.groupBy({
+      by: ['itemId'],
+      _count: true,
+      where: { AND: [where, { contextType: 'itemAnnotation' }] },
+    })
+    inlineCommentsCountsResult.forEach((c) => (inlineCommentsCount[c.itemId ?? ''] = c._count))
+  }
+
   return await Promise.all(
     initialComments.map(
       async (firstComment) =>
@@ -53,6 +64,10 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
           size: threadSizes.find((t) => t[idField] === firstComment[idField])!._count,
           contextType,
           contextId: firstComment[idField]!,
+          inlineCommentsCount:
+            contextType === 'item'
+              ? (inlineCommentsCount[firstComment.itemId ?? ''] ?? 0)
+              : undefined,
         }) as CommentThreadDto & { contextType: T },
     ),
   )

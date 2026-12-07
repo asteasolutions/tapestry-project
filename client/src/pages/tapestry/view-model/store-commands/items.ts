@@ -365,3 +365,17 @@ export function reorderItems(
     store.dispatch(...allItems.map((item, layer) => updateItem(item.dto.id, { dto: { layer } })))
   }
 }
+
+export function toggleInlineCommentsVisibility(
+  itemId: string,
+): StoreMutationCommand<EditableTapestryViewModel> {
+  return (model) => {
+    const item = model.items[itemId]
+
+    if (!item) {
+      return
+    }
+
+    item.inlineCommentsHidden = !item.inlineCommentsHidden
+  }
+}

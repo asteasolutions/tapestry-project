@@ -16,6 +16,7 @@ import {
 import {
   isHoveredElement,
   isHoveredGroup,
+  isHoveredItem,
   isHoveredMultiselection,
   obtainHoverTarget,
 } from 'tapestry-core-client/src/stage/utils'
@@ -29,11 +30,13 @@ import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { translate, vector } from 'tapestry-core/src/lib/geometry'
 import { router } from '../../main'
 import {
+  EditableItemViewModel,
   EditorSidePaneType,
   InteractionMode,
   TapestryEditorStore,
 } from '../../pages/tapestry/view-model'
 import {
+  toggleInlineCommentsVisibility,
   updateSelectionDragState,
   updateSelectionItems,
 } from '../../pages/tapestry/view-model/store-commands/items'
@@ -56,6 +59,7 @@ import {
 } from '../utils'
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from '../../components/item-comments-pane'
 
 type EventTypesMap = {
   resizeHandler: EventTypes<DomDragHandler>
@@ -77,6 +81,17 @@ function getDraggedItem(event: DragEvent<HoveredDragTarget> | DragStartEvent<Hov
   ) {
     return draggedElement
   }
+}
+
+function determineItemCommentsPanel(item?: EditableItemViewModel) {
+  if (
+    item &&
+    SUPPORTING_ANNOTATION_ITEM_TYPES.includes(item.dto.type) &&
+    ((item.commentThread?.inlineCommentsCount ?? 0) > 0 || (item.commentThread?.size ?? 0) === 0)
+  ) {
+    return EditorSidePaneType.ItemAnnotations
+  }
+  return EditorSidePaneType.ItemComments
 }
 
 export class EditorItemController extends ItemController {
@@ -168,12 +183,17 @@ export class EditorItemController extends ItemController {
     if (isHoveredElement(hoverTarget) && hoverTarget.uiComponent === 'commentsIndicator') {
       this.editorStore.dispatch(
         setInteractiveElement({ modelType: hoverTarget.type, modelId: hoverTarget.modelId }),
-        setSidePane(
-          hoverTarget.type === 'item'
-            ? EditorSidePaneType.ItemComments
-            : EditorSidePaneType.RelComments,
-        ),
+        hoverTarget.type === 'item'
+          ? setSidePane(
+              determineItemCommentsPanel(this.editorStore.get(`items.${hoverTarget.modelId}`)),
+            )
+          : setSidePane(EditorSidePaneType.RelComments),
       )
+    } else if (
+      isHoveredItem(hoverTarget) &&
+      hoverTarget.uiComponent === 'commentsVisibilityToggle'
+    ) {
+      this.editorStore.dispatch(toggleInlineCommentsVisibility(hoverTarget.modelId))
     } else {
       super.onClickItem(event)
     }
