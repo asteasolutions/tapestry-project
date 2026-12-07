@@ -219,6 +219,24 @@ export async function ownsTapestry(userId: string | null, tapestryId: string) {
   )
 }
 
+async function withBookmarkFlags(
+  tapestries: TapestryDto[],
+  userId: string | null,
+): Promise<TapestryDto[]> {
+  const bookmarkedIds = new Set(
+    userId
+      ? (
+          await prisma.tapestryBookmark.findMany({
+            where: { userId, tapestryId: { in: tapestries.map((t) => t.id) } },
+            select: { tapestryId: true },
+          })
+        ).map((b) => b.tapestryId)
+      : [],
+  )
+
+  return tapestries.map((t) => ({ ...t, isBookmarked: bookmarkedIds.has(t.id) }))
+}
+
 function createTapestriesListFilter(userId: string | null): Prisma.TapestryWhereInput {
   return {
     OR: [
@@ -411,8 +429,12 @@ export const tapestries: RESTResourceImpl<Resources['tapestries'], Prisma.Tapest
         tapestries = await prisma.tapestry.findMany(tapestryFindManyArgs)
       }
 
+      const data = await serialize('Tapestry', tapestries)
+
       return {
-        data: await serialize('Tapestry', tapestries),
+        data: query.include?.includes('isBookmarked')
+          ? await withBookmarkFlags(data, userId)
+          : data,
         total,
         skip,
       }
