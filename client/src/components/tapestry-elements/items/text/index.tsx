@@ -119,7 +119,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
   const { focusAnnotation, unfocusAnnotation } = useFocusedAnnotation(id, editorAPI)
 
   const hasPendingAnnotation =
-    pendingAnnotation?.itemId === dto.id ? !!pendingAnnotation : undefined
+    pendingAnnotation?.itemId === dto.id && pendingAnnotation.annotationType === 'text'
 
   const { user } = useSession()
 
@@ -260,7 +260,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
               setSelection(createSelectionState(editor))
               /* This is for the case when a user edits the text box -> creates pending annotation ->
                  the text gets saved and the editor gets recreated*/
-              if (hasPendingAnnotation && pendingAnnotation?.annotationType === 'text') {
+              if (hasPendingAnnotation) {
                 editor.commands.addDecorationToMap(PENDING_ANNOTATION_DECORATION_KEY, {
                   from: pendingAnnotation.from,
                   to: pendingAnnotation.to,

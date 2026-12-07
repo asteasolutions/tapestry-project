@@ -9,7 +9,7 @@ import {
   setSidePane,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { focusItems } from '../../../../../pages/tapestry/view-model/store-commands/viewport'
-import { selectionEndRect, selectionToPdfAnchor, toLocalBox } from '../pdf-annotations'
+import { selectionEndRect, selectionToPdfAnchor, toLocalRect } from '../pdf-annotations'
 import styles from './styles.module.css'
 
 interface MenuPosition {
@@ -58,7 +58,7 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
         setPosition(null)
         return
       }
-      const end = toLocalBox(selectionEndRect(range), element)
+      const end = toLocalRect(selectionEndRect(range), element)
       setPosition({ left: end.right, top: end.bottom })
     }
 

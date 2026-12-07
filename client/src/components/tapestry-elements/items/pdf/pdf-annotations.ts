@@ -1,5 +1,6 @@
 import type { PageViewport, PDFDocumentProxy } from 'pdfjs-dist'
 import { minBy, sortBy } from 'lodash-es'
+import { Rectangle } from 'tapestry-core/src/lib/geometry'
 import { PdfRegionDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export const PDF_PAGE_SELECTOR = '.react-pdf__Page'
@@ -8,20 +9,6 @@ const PDF_TEXT_LAYER_SELECTOR = '.textLayer'
 export interface PdfAnchor {
   pdfRegions: PdfRegionDto[]
   quote: string
-}
-
-export interface ViewportRect {
-  left: number
-  top: number
-  width: number
-  height: number
-}
-
-export interface Box {
-  left: number
-  top: number
-  right: number
-  bottom: number
 }
 
 const round = (n: number) => Math.round(n * 100) / 100
@@ -38,24 +25,15 @@ function chunkQuads(quadPoints: number[]) {
 export function quadPointsToViewportRects(
   quadPoints: number[],
   viewport: PageViewport,
-): ViewportRect[] {
-  return chunkQuads(quadPoints).map((quad) => {
-    const xs = [quad[0], quad[2], quad[4], quad[6]]
-    const ys = [quad[1], quad[3], quad[5], quad[7]]
-    const [x1, y1, x2, y2] = viewport.convertToViewportRectangle([
-      Math.min(...xs),
-      Math.min(...ys),
-      Math.max(...xs),
-      Math.max(...ys),
-    ]) as [number, number, number, number]
-
-    return {
-      left: Math.min(x1, x2),
-      top: Math.min(y1, y2),
-      width: Math.abs(x2 - x1),
-      height: Math.abs(y2 - y1),
-    }
-  })
+): Rectangle[] {
+  return chunkQuads(quadPoints).map((quad) =>
+    Rectangle.bounding(
+      [0, 2, 4, 6].map((i) => {
+        const [x, y] = viewport.convertToViewportPoint(quad[i], quad[i + 1]) as [number, number]
+        return { x, y }
+      }),
+    ),
+  )
 }
 
 // Orders PDF annotations by where they start: page first, then from the top of the page down.
@@ -70,20 +48,17 @@ export function sortByPdfPosition<T extends { pdfRegions?: PdfRegionDto[] | null
 }
 
 // Merges boxes that sit on the same line, so that each line of the selection becomes one quad.
-function mergeLines(boxes: Box[]) {
-  const lines: Box[] = []
+function mergeLines(boxes: Rectangle[]) {
+  const lines: Rectangle[] = []
   for (const box of sortBy(boxes, ['top', 'left'])) {
-    const line = lines.find((l) => {
+    const index = lines.findIndex((l) => {
       const overlap = Math.min(l.bottom, box.bottom) - Math.max(l.top, box.top)
-      return overlap >= Math.min(l.bottom - l.top, box.bottom - box.top) / 2
+      return overlap >= Math.min(l.height, box.height) / 2
     })
-    if (line) {
-      line.left = Math.min(line.left, box.left)
-      line.top = Math.min(line.top, box.top)
-      line.right = Math.max(line.right, box.right)
-      line.bottom = Math.max(line.bottom, box.bottom)
+    if (index >= 0) {
+      lines[index] = Rectangle.bounding([lines[index], box])
     } else {
-      lines.push({ ...box })
+      lines.push(box)
     }
   }
   return lines
@@ -117,7 +92,7 @@ export async function selectionToPdfAnchor(
   pdfDocument: PDFDocumentProxy,
 ): Promise<PdfAnchor | null> {
   const range = selection.getRangeAt(0)
-  const boxesByPage = new Map<HTMLElement, Box[]>()
+  const boxesByPage = new Map<HTMLElement, Rectangle[]>()
 
   for (const node of textNodesInRange(range)) {
     const pageElement = node.parentElement
@@ -143,7 +118,7 @@ export async function selectionToPdfAnchor(
 
     const boxes = boxesByPage.get(pageElement) ?? []
     boxesByPage.set(pageElement, boxes)
-    boxes.push(...rects.map((r) => toLocalBox(r, pageElement)))
+    boxes.push(...rects.map((r) => toLocalRect(r, pageElement)))
   }
 
   const pdfRegions: PdfRegionDto[] = []
@@ -176,15 +151,15 @@ export async function selectionToPdfAnchor(
 
 // The canvas zoom is a CSS transform, so client rects are scaled. Brings one back to the element's
 // own (unscaled) pixels, which is what the PDF viewport and absolutely positioned children work with.
-export function toLocalBox(rect: DOMRect, element: HTMLElement): Box {
+export function toLocalRect(rect: DOMRect, element: HTMLElement) {
   const elementRect = element.getBoundingClientRect()
   const zoom = elementRect.width / element.offsetWidth
-  return {
-    left: (rect.left - elementRect.left) / zoom,
-    top: (rect.top - elementRect.top) / zoom,
-    right: (rect.right - elementRect.left) / zoom,
-    bottom: (rect.bottom - elementRect.top) / zoom,
-  }
+  return new Rectangle(
+    (rect.left - elementRect.left) / zoom,
+    (rect.top - elementRect.top) / zoom,
+    rect.width / zoom,
+    rect.height / zoom,
+  )
 }
 
 // The topmost viewport offset of an annotation on its page, used to scroll it into view.

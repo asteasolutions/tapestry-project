@@ -37,13 +37,17 @@ export function PdfAnnotationLayer({
             key={`${id}-${i}`}
             data-annotation-id={id}
             className={clsx(styles.highlight, { [styles.focused]: id === focusedAnnotationId })}
-            style={rect}
+            style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
           />
         )),
       )}
       {pendingQuadPoints &&
         quadPointsToViewportRects(pendingQuadPoints, viewport).map((rect, i) => (
-          <div key={i} className={styles.pending} style={rect} />
+          <div
+            key={i}
+            className={styles.pending}
+            style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
+          />
         ))}
     </div>
   )
