@@ -1,7 +1,7 @@
 import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
-import { MouseEventHandler, useImperativeHandle, useRef } from 'react'
+import { MouseEventHandler, useEffect, useImperativeHandle, useRef } from 'react'
 import {
   Controls,
   createSelectionState,
@@ -93,16 +93,6 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
-      // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
-      // new editor reaches it only on the next render. Clear the API right away, so the effects
-      // of parent components never use a destroyed editor.
-      // Only clear it if it still holds this editor: in Strict Mode, tiptap destroys a discarded
-      // extra instance shortly after the API already points to the live one.
-      onDestroy(this: Editor) {
-        if (apiRef?.current?.editor() === this) {
-          apiRef.current = undefined
-        }
-      },
     },
     [isEditable, value],
   )
@@ -115,6 +105,25 @@ export function RichTextEditor({
         : getRichTextEditorApi(editor, (state) => eventsRef.current?.onSelectionChanged?.(state)),
     [editor],
   )
+
+  // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
+  // new editor reaches it only on the next render. Clear the API right away, so the effects
+  // of parent components never use a destroyed editor.
+  // The listener is attached to this particular editor rather than passed as the `onDestroy`
+  // option: useEditor routes the options' callbacks of all editors it creates to the latest
+  // options, so in StrictMode the destruction of the discarded editor from the double-invoked
+  // initializer would otherwise clear the API of the live one.
+  useEffect(() => {
+    if (!apiRef) return
+
+    const clearApi = () => {
+      apiRef.current = undefined
+    }
+    editor.on('destroy', clearApi)
+    return () => {
+      editor.off('destroy', clearApi)
+    }
+  }, [editor, apiRef])
 
   return (
     <div style={style} className={clsx(styles.root, className)}>
