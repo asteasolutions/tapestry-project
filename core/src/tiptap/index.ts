@@ -1,4 +1,4 @@
-import { Editor, Extension, Extensions, Mark, Node } from '@tiptap/core'
+import { Editor, Extension, Extensions, Mark, MarkViewRenderer, Node } from '@tiptap/core'
 import { ColorOptions } from '@tiptap/extension-color'
 import FontFamily, { FontFamilyOptions } from '@tiptap/extension-font-family'
 import Highlight, { HighlightOptions } from '@tiptap/extension-highlight'
@@ -133,12 +133,14 @@ interface ExtensionOptions {
   placeholder?: string
   onCreateLink: () => boolean
   controls?: Controls
+  linkMarkView?: MarkViewRenderer
 }
 
 export function getExtensions({
   placeholder,
   onCreateLink,
   controls = { format: true },
+  linkMarkView,
 }: ExtensionOptions): Extensions {
   return compact([
     ...(controls.format === true
@@ -159,6 +161,7 @@ export function getExtensions({
           addKeyboardShortcuts: () => ({
             'Mod-k': onCreateLink,
           }),
+          ...(linkMarkView && { addMarkView: () => linkMarkView }),
         })
       : controls.link,
     ...(controls.color === true
