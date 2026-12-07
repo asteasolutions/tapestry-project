@@ -1,7 +1,7 @@
 import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
-import { MouseEventHandler, useEffect, useImperativeHandle, useRef } from 'react'
+import { MouseEventHandler, useEffect, useRef } from 'react'
 import {
   Controls,
   createSelectionState,
@@ -93,18 +93,23 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
+      // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
+      // new editor reaches it only on the next render. Clear the API right away, so the effects
+      // of parent components never use a destroyed editor.
+      onDestroy: () => {
+        if (apiRef) {
+          apiRef.current = undefined
+        }
+      },
     },
     [isEditable, value],
   )
 
-  useImperativeHandle(
-    apiRef,
-    () =>
-      editor.isDestroyed
-        ? undefined
-        : getRichTextEditorApi(editor, (state) => eventsRef.current?.onSelectionChanged?.(state)),
-    [editor],
-  )
+  if (apiRef && !editor.isDestroyed) {
+    apiRef.current = getRichTextEditorApi(editor, (state) =>
+      eventsRef.current?.onSelectionChanged?.(state),
+    )
+  }
 
   // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
   // new editor reaches it only on the next render. Clear the API right away, so the effects
