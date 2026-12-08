@@ -134,6 +134,7 @@ export function TextItemViewer({
           onClick: events?.onClick,
           onCreateLink: events?.onCreateLink,
           onKeyDown: events?.onKeyDown,
+          onBlur: events?.onBlur,
         }}
         {...rteProps}
       />

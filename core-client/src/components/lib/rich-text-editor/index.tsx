@@ -45,6 +45,7 @@ function getRichTextEditorApi(
 
 export type RichTextEditorEvents<C extends Controls = Controls> = {
   onChange?: (value: string) => unknown
+  onBlur?: () => unknown
   onCreate?: (editor: Editor) => unknown
   onSelectionChanged?: (state: SelectionState) => unknown
   onClick?: MouseEventHandler<HTMLDivElement>
@@ -96,9 +97,16 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
+      onBlur: () => eventsRef.current?.onBlur?.(),
     },
-    [isEditable, value],
+    [isEditable],
   )
+
+  useEffect(() => {
+    if (!editor.isDestroyed && value !== editor.getHTML()) {
+      editor.commands.setContent(value, { emitUpdate: false })
+    }
+  }, [editor, value])
 
   useImperativeHandle(
     apiRef,

@@ -248,6 +248,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
           onChange: (value) => {
             setUnsavedContent(value)
           },
+          onBlur: () => saveUnsavedContentRef.current(),
           onCreate: (editor) => {
             if (isEditable) {
               if (editorAPI.current?.text().trim()) {
@@ -315,11 +316,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
         }}
       />
       {extensionsMask.annotation && user && (
-        <AnnotationBubbleMenu
-          editorAPI={editorAPI}
-          itemId={id}
-          onPendingAnnotation={() => saveUnsavedContentRef.current()}
-        />
+        <AnnotationBubbleMenu editorAPI={editorAPI} itemId={id} />
       )}
       {linkModalUi}
     </TapestryItem>
