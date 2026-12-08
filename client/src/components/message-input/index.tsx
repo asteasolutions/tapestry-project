@@ -1,5 +1,5 @@
 import { useSession } from '../../layouts/session'
-import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
+import { Button, IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import styles from './styles.module.css'
 import { ReactNode, useRef, useState } from 'react'
@@ -131,8 +131,16 @@ export function MessageInput({
             {isEditorReady && (
               <div className={styles.editorToolbar}>
                 <Toolbar isOpen={true} items={menuItems} />
-                <div>
+                <div className={styles.toolbarActions}>
                   {endAdornment}
+                  {onCancel && (
+                    <IconButton
+                      icon="close"
+                      aria-label="Cancel"
+                      tooltip={{ side: 'bottom', children: 'Cancel' }}
+                      onClick={onCancel}
+                    />
+                  )}
                   <Button
                     variant="primary"
                     icon={{ name: 'send', fill: true }}
