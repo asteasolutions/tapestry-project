@@ -318,7 +318,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
         <AnnotationBubbleMenu
           editorAPI={editorAPI}
           itemId={id}
-          onPendingAnnotation={() => saveUnsavedContentRef.current()}
+          onAction={() => saveUnsavedContentRef.current()}
         />
       )}
       {linkModalUi}

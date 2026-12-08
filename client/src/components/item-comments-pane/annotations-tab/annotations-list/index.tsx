@@ -21,6 +21,7 @@ import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
 import { HighlightQuote } from '../../highlight-quote'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
+import { AnnotationNotFound } from '../annotation-comments-list/annotation-not-found'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -144,7 +145,7 @@ export function AnnotationsList({
                 />
               </>
             ) : (
-              <Text>MISSING ANNOTATION</Text>
+              <AnnotationNotFound />
             )}
           </div>
         )}

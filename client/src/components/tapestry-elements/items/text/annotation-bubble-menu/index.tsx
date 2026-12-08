@@ -46,14 +46,10 @@ async function waitForPendingRequests(store: Store<EditableTapestryViewModel>) {
 export interface AnnotationBubbleMenuProps {
   editorAPI: React.RefObject<RichTextEditorApi | undefined>
   itemId: string
-  onPendingAnnotation: () => void
+  onAction: (action: 'highlight' | 'comment', selection: { from: number; to: number }) => void
 }
 
-export function AnnotationBubbleMenu({
-  editorAPI,
-  itemId,
-  onPendingAnnotation,
-}: AnnotationBubbleMenuProps) {
+export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: AnnotationBubbleMenuProps) {
   const [wasAdding, setWasAdding] = useState(false)
   const dispatch = useDispatch()
   const pendingAnnotation = useTapestryData('pendingAnnotation')
@@ -124,6 +120,20 @@ export function AnnotationBubbleMenu({
     return
   }
 
+  const getEditorSelection = (decorationKey: string) => {
+    const editor = editorAPI.current?.editor()
+    if (!editor) return
+
+    editor.commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
+    editor.commands.addSelectionToDecorationsMap(decorationKey, {
+      class: editorStyles.pendingAnnotation,
+    })
+    window.getSelection()?.removeAllRanges()
+
+    const { from, to } = editor.state.selection
+    return { from, to }
+  }
+
   return (
     <BubbleMenu
       editor={editor}
@@ -148,18 +158,11 @@ export function AnnotationBubbleMenu({
         className={styles.menuButton}
         disabled={creatingHighlight}
         onClick={() => {
-          const editor = editorAPI.current?.editor()
-          if (!editor) return
+          const selection = getEditorSelection(HIGHLIGHT_DECORATION_KEY)
+          if (!selection) return
 
-          editor.commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
-          editor.commands.addSelectionToDecorationsMap(HIGHLIGHT_DECORATION_KEY, {
-            class: editorStyles.pendingAnnotation,
-          })
-          window.getSelection()?.removeAllRanges()
-
-          const { from, to } = editor.state.selection
-          onPendingAnnotation()
-          void createHighlight(from, to)
+          onAction('highlight', selection)
+          void createHighlight(selection.from, selection.to)
         }}
         tooltip={{ children: 'Highlight selection', side: 'bottom' }}
       >
@@ -171,30 +174,19 @@ export function AnnotationBubbleMenu({
         variant="tertiary"
         className={styles.menuButton}
         onClick={() => {
-          const editor = editorAPI.current?.editor()
+          const selection = getEditorSelection(PENDING_ANNOTATION_DECORATION_KEY)
+          if (!selection) return
 
-          // this hides the bubble menu explicitly, because it doesn't disappear on its own
-          editor?.commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
-
-          // adds color to the annotated text so it remains visible
-          editor?.commands.addSelectionToDecorationsMap(PENDING_ANNOTATION_DECORATION_KEY, {
-            class: editorStyles.pendingAnnotation,
-          })
-          window.getSelection()?.removeAllRanges()
-
-          const selection = editor?.state.selection
           dispatch(
-            selection &&
-              setPendingAnnotation({
-                itemId,
-                from: selection.from,
-                to: selection.to,
-                annotationType: 'text',
-                isHighlight: false,
-              }),
+            setPendingAnnotation({
+              itemId,
+              ...selection,
+              annotationType: 'text',
+              isHighlight: false,
+            }),
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
-          onPendingAnnotation()
+          onAction('comment', selection)
         }}
         tooltip={{ children: 'Annotate selection', side: 'bottom' }}
       >

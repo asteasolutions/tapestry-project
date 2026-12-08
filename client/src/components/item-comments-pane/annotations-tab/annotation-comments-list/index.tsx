@@ -2,9 +2,9 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import styles from './styles.module.css'
 import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
-import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
 import { HighlightHeader } from './highlight-header'
+import { AnnotationNotFound } from './annotation-not-found'
 
 interface AnnotationCommentsListProps {
   annotationId: string
@@ -23,15 +23,12 @@ export function AnnotationCommentsList({
   onNext,
   onCommentsChanged,
 }: AnnotationCommentsListProps) {
-  const annotationIndex = useMemo(
-    () => annotations.findIndex((a) => a.id === annotationId),
-    [annotations, annotationId],
-  )
-
-  const annotation = annotations[annotationIndex] as AnnotationsListItem | undefined
+  const [annotationIndex, annotation] = Array.from(annotations.entries()).find(
+    ([, a]) => a.id === annotationId,
+  ) ?? [-1, undefined]
 
   if (!annotation?.data) {
-    return 'MISSING ANNOTATION'
+    return <AnnotationNotFound />
   }
 
   return (
