@@ -70,11 +70,11 @@ export function AnnotationCommentsList({
         className={styles.commentsList}
         repliesExpandedByDefault
         /* TODO: Think of a better way to update the comments in the annotation list
-         - for example polling the comment thread resource for annotations when the panel is open 
+         - for example polling the comment thread resource for annotations when the panel is open
           and having the comment thread resource support annotation comments */
         onCommentsModified={onCommentsChanged}
         // the highlight above the list already counts as the first entry of the thread
-        hideEmptyPlaceholder={annotation.data.isHighlight}
+        emptyPlaceholder={annotation.data.isHighlight ? false : undefined}
       />
     </div>
   )
