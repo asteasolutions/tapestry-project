@@ -1,4 +1,4 @@
-import { z } from 'zod/v4'
+import { z } from 'zod'
 
 const BaseRTCSignalingMessageSchema = z.object({
   senderId: z.string(),

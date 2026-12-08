@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import {
   ItemAnnotationCommentSchema,
   ItemCommentSchema,
@@ -24,6 +24,7 @@ export const ItemCommentThreadSchema = BaseCommentThreadSchema.extend({
     ItemCommentSchema,
     ItemAnnotationCommentSchema,
   ]),
+  inlineCommentsCount: z.number(),
 })
 
 export const RelCommentThreadSchema = BaseCommentThreadSchema.extend({

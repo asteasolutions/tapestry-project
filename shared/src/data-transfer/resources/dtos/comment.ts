@@ -15,26 +15,31 @@ interface BaseCommentDto extends BaseResourceDto {
   deletedAt?: Date | null
 }
 
-export interface TapestryCommentDto extends BaseCommentDto {
-  contextType: 'tapestry'
-}
-
-export interface ItemCommentDto extends BaseCommentDto {
-  contextType: 'item'
-  item?: ItemDto | null
-}
-
-export interface RelCommentDto extends BaseCommentDto {
-  contextType: 'rel'
-  rel?: RelDto | null
-}
-
 export interface ReplyDto extends BaseCommentDto {
   contextType: 'comment'
   parentComment?: CommentDto | null
 }
 
-export interface ItemAnnotationCommentDto extends BaseCommentDto {
+// Only top-level comments can have replies, i.e. replies are a single level deep.
+interface RepliableCommentDto extends BaseCommentDto {
+  replies?: ReplyDto[] | null
+}
+
+export interface TapestryCommentDto extends RepliableCommentDto {
+  contextType: 'tapestry'
+}
+
+export interface ItemCommentDto extends RepliableCommentDto {
+  contextType: 'item'
+  item?: ItemDto | null
+}
+
+export interface RelCommentDto extends RepliableCommentDto {
+  contextType: 'rel'
+  rel?: RelDto | null
+}
+
+export interface ItemAnnotationCommentDto extends RepliableCommentDto {
   contextType: 'itemAnnotation'
   itemAnnotation?: AnnotationDto | null
 }
@@ -49,11 +54,11 @@ export type CommentDto =
 type CommentCreateOmitProps = keyof BaseResourceDto | 'author' | 'authorId'
 
 export type CommentCreateDto =
-  | Omit<TapestryCommentDto, CommentCreateOmitProps | 'tapestry'>
-  | Omit<ItemCommentDto, CommentCreateOmitProps | 'item'>
-  | Omit<RelCommentDto, CommentCreateOmitProps | 'rel'>
+  | Omit<TapestryCommentDto, CommentCreateOmitProps | 'tapestry' | 'replies'>
+  | Omit<ItemCommentDto, CommentCreateOmitProps | 'item' | 'replies'>
+  | Omit<RelCommentDto, CommentCreateOmitProps | 'rel' | 'replies'>
   | Omit<ReplyDto, CommentCreateOmitProps | 'parentComment'>
-  | Omit<ItemAnnotationCommentDto, CommentCreateOmitProps | 'itemAnnotation'>
+  | Omit<ItemAnnotationCommentDto, CommentCreateOmitProps | 'itemAnnotation' | 'replies'>
 
 export interface CommentUpdateDto {
   text: BaseCommentDto['text']

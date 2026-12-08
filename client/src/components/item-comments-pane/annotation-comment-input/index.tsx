@@ -68,6 +68,7 @@ export function AnnotationCommentInput({
         onSubmit={createAnnotation}
         disabled={loading}
         className={styles.commentInput}
+        autoFocus
       />
     </div>
   )

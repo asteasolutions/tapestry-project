@@ -12,7 +12,6 @@ import {
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { EditorSidePaneType } from '../../../../../pages/tapestry/view-model'
 import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
-import { focusItems } from '../../../../../pages/tapestry/view-model/store-commands/viewport'
 
 export const BUBBLE_MENU_PLUGIN_KEY = 'bubbleMenu'
 export const PENDING_ANNOTATION_DECORATION_KEY = 'pendingAnnotation'
@@ -118,9 +117,6 @@ export function AnnotationBubbleMenu({
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
           onPendingAnnotation()
-          /* We use set timeout so that the new viewport obstructions from the side pane can be calculated
-             TODO: see if it can be removed when we implement the docked comments pane */
-          window.setTimeout(() => dispatch(focusItems([itemId])))
         }}
         tooltip={{ children: 'Annotate selection', side: 'bottom' }}
       >

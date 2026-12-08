@@ -117,7 +117,7 @@ export const ActionButtonItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <ActionButtonItemViewer
         id={id}
-        api={editorAPI}
+        apiRef={editorAPI}
         controls={controls}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}

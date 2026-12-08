@@ -12,13 +12,9 @@ export class ActionButtonRenderer<I extends ItemViewModel> extends ItemRenderer<
     this.pixiContainer.addChild(this.interactionOverlay)
   }
 
-  protected obtainRenderState(
-    viewModel: I,
-    store: Store<TapestryViewModel>,
-    stage: TapestryStage,
-  ): ItemRenderState<I> {
+  protected obtainRenderState(viewModel: I, store: Store<TapestryViewModel>): ItemRenderState<I> {
     return {
-      ...super.obtainRenderState(viewModel, store, stage),
+      ...super.obtainRenderState(viewModel, store),
       buttonState: obtainButtonState(store, viewModel.dto.id),
     }
   }

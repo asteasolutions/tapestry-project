@@ -166,6 +166,12 @@ export class EditorTapestryRenderer extends TapestryRenderer<EditableTapestryEle
         ) {
           cursor = 'grab'
         }
+        if (
+          pointerInteraction.target?.uiComponent === 'commentsIndicator' ||
+          pointerInteraction.target?.uiComponent === 'commentsVisibilityToggle'
+        ) {
+          cursor = 'pointer'
+        }
       } else if (pointerInteraction?.action === 'resize' && selectionResizeState) {
         cursor = getResizeCursor(selectionResizeState.direction)
       }

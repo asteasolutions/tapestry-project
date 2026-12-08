@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema } from './common.js'
 import { baseResourcePropsMask } from '../types.js'
 import { PublicUserProfileSchema } from './user.js'
@@ -16,25 +16,30 @@ const BaseCommentSchema = BaseResourceSchema.extend({
   deletedAt: z.coerce.date<Date>().nullish(),
 })
 
-export const TapestryCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('tapestry'),
-})
-
-export const ItemCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('item'),
-  item: ItemSchema.nullish(),
-})
-
-export const RelCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('rel'),
-  rel: RelSchema.nullish(),
-})
-
 export const ReplySchema = BaseCommentSchema.extend({
   contextType: z.literal('comment'),
 })
 
-export const ItemAnnotationCommentSchema = BaseCommentSchema.extend({
+// Only top-level comments can have replies, i.e. replies are a single level deep.
+const RepliableCommentSchema = BaseCommentSchema.extend({
+  replies: ReplySchema.array().nullish(),
+})
+
+export const TapestryCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('tapestry'),
+})
+
+export const ItemCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('item'),
+  item: ItemSchema.nullish(),
+})
+
+export const RelCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('rel'),
+  rel: RelSchema.nullish(),
+})
+
+export const ItemAnnotationCommentSchema = RepliableCommentSchema.extend({
   contextType: z.literal('itemAnnotation'),
 })
 
@@ -53,11 +58,11 @@ const commentCreateOmitPropsMask = {
 } as const
 
 export const CommentCreateSchema = z.discriminatedUnion('contextType', [
-  TapestryCommentSchema.omit({ ...commentCreateOmitPropsMask, tapestry: true }),
-  ItemCommentSchema.omit({ ...commentCreateOmitPropsMask, item: true }),
-  RelCommentSchema.omit({ ...commentCreateOmitPropsMask, rel: true }),
+  TapestryCommentSchema.omit({ ...commentCreateOmitPropsMask, tapestry: true, replies: true }),
+  ItemCommentSchema.omit({ ...commentCreateOmitPropsMask, item: true, replies: true }),
+  RelCommentSchema.omit({ ...commentCreateOmitPropsMask, rel: true, replies: true }),
   ReplySchema.omit(commentCreateOmitPropsMask),
-  ItemAnnotationCommentSchema.omit(commentCreateOmitPropsMask),
+  ItemAnnotationCommentSchema.omit({ ...commentCreateOmitPropsMask, replies: true }),
 ])
 
 export const CommentUpdateSchema = z.object({

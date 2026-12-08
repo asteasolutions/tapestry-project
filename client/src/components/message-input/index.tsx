@@ -1,5 +1,5 @@
 import { useSession } from '../../layouts/session'
-import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
+import { Button, IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import styles from './styles.module.css'
 import { ReactNode, useRef, useState } from 'react'
@@ -34,6 +34,8 @@ export interface MessageInputProps {
   className?: string
   startAdornment?: ReactNode
   endAdornment?: ReactNode
+  autoFocus?: boolean
+  onCancel?: () => void
 }
 
 const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
@@ -47,6 +49,8 @@ export function MessageInput({
   className,
   startAdornment,
   endAdornment,
+  autoFocus,
+  onCancel,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
   const [joinPopup, setJoinPopup] = useState(false)
@@ -127,8 +131,16 @@ export function MessageInput({
             {isEditorReady && (
               <div className={styles.editorToolbar}>
                 <Toolbar isOpen={true} items={menuItems} />
-                <div>
+                <div className={styles.toolbarActions}>
                   {endAdornment}
+                  {onCancel && (
+                    <IconButton
+                      icon="close"
+                      aria-label="Cancel"
+                      tooltip={{ side: 'bottom', children: 'Cancel' }}
+                      onClick={onCancel}
+                    />
+                  )}
                   <Button
                     variant="primary"
                     icon={{ name: 'send', fill: true }}
@@ -145,11 +157,17 @@ export function MessageInput({
               className={styles.messageInput}
               value={value ?? ''}
               isEditable={true}
-              api={editorApiRef}
+              apiRef={editorApiRef}
               placeholder={placeholder}
               controls={MESSAGE_CONTROLS_MASK}
               events={{
-                onCreate: () => setIsEditorReady(true),
+                onCreate: (editor) => {
+                  setIsEditorReady(true)
+                  if (autoFocus && !editor.isDestroyed) {
+                    // Don't scroll: the input may be in a panel that is still being moved into view
+                    editor.commands.focus('end', { scrollIntoView: false })
+                  }
+                },
                 onChange: setInput,
                 onSelectionChanged: (state) => {
                   setSelectionState(state)
@@ -170,6 +188,10 @@ export function MessageInput({
                   if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
                     e.preventDefault()
                     void submitMessage()
+                  } else if (e.key === 'Escape' && onCancel) {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onCancel()
                   }
                 },
               }}

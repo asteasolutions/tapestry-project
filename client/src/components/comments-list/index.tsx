@@ -12,6 +12,7 @@ import {
   useTapestryDataSyncCommands,
 } from '../../pages/tapestry/tapestry-providers'
 import { Comment } from './comment'
+import { CommentReplies } from './comment-replies'
 import { LoadingLogoIcon } from '../loading-logo-icon'
 
 export interface CommentsListProps {
@@ -19,14 +20,22 @@ export interface CommentsListProps {
   contextId: string
   className?: string
   onCommentsModified?: React.RefObject<() => void>
+  repliesExpandedByDefault?: boolean
 }
 
 export const CommentsList = memo(
-  ({ contextType, contextId, className, onCommentsModified }: CommentsListProps) => {
+  ({
+    contextType,
+    contextId,
+    className,
+    onCommentsModified,
+    repliesExpandedByDefault,
+  }: CommentsListProps) => {
     const { id: tapestryId, ownerId } = useTapestryData(['id', 'ownerId'])
     const { reloadCommentThreads } = useTapestryDataSyncCommands()
     const [commentsLoader, setCommentsLoader] = useState<LazyListLoader<CommentDto> | null>()
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
+    const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null)
 
     const loadComments = useCallback<LazyListRequestItems<CommentDto>>(
       (skip, limit, signal) =>
@@ -38,7 +47,7 @@ export const CommentsList = memo(
               [`${contextType}Id:eq`]: contextId,
             },
             orderBy: '-createdAt',
-            include: ['author'],
+            include: ['author', 'replies'],
             skip,
             limit,
           },
@@ -55,22 +64,36 @@ export const CommentsList = memo(
           onLoaderInitialized={setCommentsLoader}
           requestItems={loadComments}
           renderItem={(comment) => (
-            <Comment
-              comment={comment}
-              tapestryAuthorId={ownerId}
-              isEditing={editingCommentId === comment.id}
-              setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
-              onDelete={() => {
-                void commentsLoader?.reload()
-                reloadCommentThreads()
-                if (editingCommentId === comment.id) setEditingCommentId(null)
-                onCommentsModified?.current()
-              }}
-              onEdit={async () => {
-                await commentsLoader?.reload()
-                onCommentsModified?.current()
-              }}
-            />
+            <>
+              <Comment
+                comment={comment}
+                tapestryAuthorId={ownerId}
+                isEditing={editingCommentId === comment.id}
+                setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
+                onDelete={() => {
+                  void commentsLoader?.reload()
+                  reloadCommentThreads()
+                  if (editingCommentId === comment.id) setEditingCommentId(null)
+                  onCommentsModified?.current()
+                }}
+                onEdit={async () => {
+                  await commentsLoader?.reload()
+                  onCommentsModified?.current()
+                }}
+              />
+              <CommentReplies
+                comment={comment}
+                tapestryAuthorId={ownerId}
+                defaultExpanded={repliesExpandedByDefault}
+                replying={replyingToCommentId === comment.id}
+                setReplying={(value) =>
+                  setReplyingToCommentId((current) =>
+                    value ? comment.id : current === comment.id ? null : current,
+                  )
+                }
+                onRepliesChanged={() => commentsLoader?.reload()}
+              />
+            </>
           )}
           emptyPlaceholder={
             <div className={styles.emptyPlaceholder}>

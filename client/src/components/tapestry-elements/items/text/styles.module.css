@@ -1,11 +1,26 @@
-.focused-annotation {
-  background-color: var(--color-warning-400);
-  text-decoration: underline solid 2px var(--theme-background-brand);
-  text-underline-offset: 4px;
-}
+.root {
+  &.hide-annotations {
+    :global(.content) {
+      :global(.tiptap) {
+        :global(span[data-annotation-id]) {
+          background-color: unset;
+          cursor: unset;
+        }
+      }
+    }
+  }
 
-.pending-annotation {
-  background-color: var(--color-primary-100);
+  &:not(.hide-annotations) {
+    .focused-annotation {
+      background-color: var(--color-warning-400);
+      text-decoration: underline solid 2px var(--theme-background-brand);
+      text-underline-offset: 4px;
+    }
+  }
+
+  .pending-annotation {
+    background-color: var(--color-primary-100);
+  }
 }
 
 .empty-outline {

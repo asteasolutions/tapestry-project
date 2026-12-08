@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { UserSchema } from './user.js'
 import { trimString } from './common.js'
 

@@ -23,15 +23,11 @@ export class EditorActionButtonRenderer<
     this.pixiContainer.addChild(this.interactionOverlay)
   }
 
-  protected obtainRenderState(
-    viewModel: T,
-    store: Store<TapestryViewModel>,
-    stage: TapestryStage,
-  ): ItemRenderState<T> {
+  protected obtainRenderState(viewModel: T, store: Store<TapestryViewModel>): ItemRenderState<T> {
     // In edit mode the button is edited like any other item, so it doesn't react to the pointer
     const isEditMode = this.editorStore.get('interactionMode') === 'edit'
     return {
-      ...super.obtainRenderState(viewModel, store, stage),
+      ...super.obtainRenderState(viewModel, store),
       buttonState: isEditMode ? null : obtainButtonState(store, viewModel.dto.id),
     }
   }

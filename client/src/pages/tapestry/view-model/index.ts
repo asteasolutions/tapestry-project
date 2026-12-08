@@ -53,6 +53,7 @@ export const ITEM_UI_COMPONENTS = [
   'createRelAnchorBottom',
   'createRelAnchorLeft',
   'commentsIndicator',
+  'commentsVsibilityToggle',
 ] as const
 export type ItemUIComponent = (typeof ITEM_UI_COMPONENTS)[number]
 
@@ -110,12 +111,17 @@ export interface SelectionResizeState {
   readonly minSize: Size
 }
 
+interface ItemCommentThread extends CommentThread {
+  inlineCommentsCount: number
+}
+
 export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends ItemViewModel<I> {
-  readonly commentThread?: CommentThread
+  readonly commentThread?: ItemCommentThread
 
   readonly dragState?: ItemDragState | null
   readonly resizeState?: ItemResizeState | null
   readonly previewBounds?: Rectangle | null
+  readonly inlineCommentsHidden?: boolean
 }
 
 export interface RelDragState {
@@ -207,6 +213,12 @@ export enum EditorSidePaneType {
   ItemAnnotations = 'item-annotations',
   AIChat = 'ai-chat',
 }
+
+export const FLOATING_SIDE_PANE_TYPES = [
+  EditorSidePaneType.ItemComments,
+  EditorSidePaneType.ItemAnnotations,
+] as const
+export type FloatingSidePaneType = (typeof FLOATING_SIDE_PANE_TYPES)[number]
 
 export type EditorSidePaneDisplay =
   | { type: Exclude<EditorSidePaneType, EditorSidePaneType.ItemAnnotations> }

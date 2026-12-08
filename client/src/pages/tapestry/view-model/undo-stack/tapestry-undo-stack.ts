@@ -6,6 +6,7 @@ import { GroupViewModel } from 'tapestry-core-client/src/view-model'
 import { EditableTapestryElementViewModel, EditableTapestryViewModel } from '..'
 import { UndoStackPatchHandler } from 'tapestry-core-client/src/lib/store/index'
 import { getNewValueFromPatch, getPatchedPathSegment } from './utils'
+import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 
 function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewModel) {
   return produce(model, (draft) => {
@@ -13,6 +14,11 @@ function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewMo
       draft.dragState = undefined
       draft.previewBounds = undefined
       draft.resizeState = undefined
+      draft.inlineCommentsHidden = undefined
+
+      if (draft.dto.type === 'text') {
+        draft.dto.text = removeAllHTMLAnnotations(draft.dto.text)
+      }
     } else if (isRelViewModel(draft)) {
       draft.dragState = undefined
     }

@@ -45,6 +45,7 @@ const ICONS = [
   'dark_mode',
   'dashboard_customize',
   'delete',
+  'description',
   'download',
   'draft',
   'drag_indicator',
@@ -158,10 +159,12 @@ const ICONS = [
   'videocam_off',
   'view_sidebar',
   'visibility',
+  'visibility_off',
   'volume_off',
   'volume_up',
   'wallpaper',
   'wand_stars',
+  'web',
   'wifi_off',
 ] as const
 export type IconName = (typeof ICONS)[number]

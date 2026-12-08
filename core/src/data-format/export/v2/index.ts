@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { HexColorSchema, RectangleSchema, SizeSchema } from '../../schemas/common.js'
 import {
   BaseItemSchema as BaseItemSchemaV1,

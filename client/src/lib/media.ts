@@ -195,8 +195,8 @@ async function getEmbeddedTapestrySize(source: string): Promise<Size> {
   if (!tapestry) {
     return EMBEDDED_TAPESTRY_DEFAULT_SIZE
   }
-  let width = 0
-  let height = 0
+  let width: number
+  let height: number
 
   if (tapestry.startView) {
     width = tapestry.startView.size.width

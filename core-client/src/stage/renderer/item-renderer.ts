@@ -2,7 +2,7 @@ import { Container, Rectangle } from 'pixi.js'
 import { TapestryStage } from '..'
 import { Store } from '../../lib/store'
 import { ItemViewModel, TapestryViewModel } from '../../view-model'
-import { obtainShadowNineSlice, ShadowNineSlice } from './shadow-texture-cache'
+import { ShadowNineSlice } from './shadow-texture-cache'
 import { TapestryElementRenderer } from './tapestry-element-renderer'
 import { ThumbnailContainer, ThumbnailContainerState } from './thumbnail-container'
 import { ThemeName, THEMES } from '../../theme/themes'
@@ -15,7 +15,6 @@ import {
 } from '../../components/tapestry/tapestry-canvas'
 import { snapshotRegistry } from '../controller/item-thumbnail-controller'
 import { LiteralColor } from 'tapestry-core/src/lib/string'
-import { debounce } from 'lodash'
 
 export type ButtonState = 'hover' | 'pressed'
 
@@ -24,9 +23,9 @@ export interface ItemRenderState<I extends ItemViewModel> {
   isInteractive: boolean
   disableOptimizations?: boolean
   theme: ThemeName
-  dropShadow?: ShadowNineSlice
+  dropShadow?: boolean
   thumbnailsInitialized?: boolean
-  viewportScale?: number
+  viewportScale: number
   buttonState?: ButtonState | null
 }
 
@@ -142,10 +141,7 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
   // Maybe we should generalize this concept in some way as Tapestry viewer applications
   // would not have a "drag" area.
   private dragArea: Container
-  private computeViewportScale = debounce(
-    (store: Store<TapestryViewModel>) => store.get('viewport.transform.scale'),
-    100,
-  )
+  protected dropShadow: ShadowNineSlice
 
   constructor(store: Store<TapestryViewModel>, stage: TapestryStage, viewModel: I) {
     super(store, stage, viewModel)
@@ -156,6 +152,7 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
     this.dragArea = new Container({ label: 'dragArea', eventMode: 'static' })
     this.pixiContainer.addChild(this.thumbnail)
     this.pixiContainer.addChild(this.dragArea)
+    this.dropShadow = stage.pixi.tapestry.obtainShadowNineSlice(8)
   }
 
   protected doRender(state: ItemRenderState<I>): void {
@@ -163,21 +160,15 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
     this.updateThumbnail(state)
   }
 
-  protected obtainRenderState(
-    viewModel: I,
-    store: Store<TapestryViewModel>,
-    stage: TapestryStage,
-  ): ItemRenderState<I> {
+  protected obtainRenderState(viewModel: I, store: Store<TapestryViewModel>): ItemRenderState<I> {
     return {
       viewModel,
       isInteractive: store.get('interactiveElement.modelId') === viewModel.dto.id,
       disableOptimizations: store.get('disableOptimizations'),
       theme: store.get('theme'),
-      dropShadow: viewModel.dto.dropShadow
-        ? obtainShadowNineSlice(stage.pixi.tapestry.app.renderer, 8)
-        : undefined,
+      dropShadow: viewModel.dto.dropShadow,
       thumbnailsInitialized: store.get('thumbnailsInitialized'),
-      viewportScale: this.computeViewportScale(store),
+      viewportScale: store.get('viewport.transform.scale'),
     }
   }
 
@@ -212,7 +203,7 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
           THEMES[theme].color('background.primary'),
           THEMES[theme].color('background.mono'),
         ),
-        dropShadow,
+        dropShadow: dropShadow ? this.dropShadow : undefined,
       })
     }
   }

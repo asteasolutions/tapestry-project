@@ -88,23 +88,16 @@ export function TapestryList({
         {
           filter,
           orderBy,
-          include: ['owner', 'userAccess'],
+          include: ['owner', 'userAccess', ...(allBookmarked ? [] : (['isBookmarked'] as const))],
           skip: hasBanner && !isStart ? skip - 1 : skip,
           limit: hasBanner && isStart ? limit - 1 : limit,
         },
         { signal },
       )
 
-      const bookmarks =
-        !allBookmarked && userId
-          ? await resource('tapestryBookmarks').list({
-              filter: { 'tapestryId:in': tapestries.data.map((t) => t.id), 'userId:eq': userId },
-            })
-          : { data: [] }
-
       const items = tapestries.data.map((t) => ({
         ...(t as TapestryWithOwner<TapestryDto>),
-        isBookmarked: allBookmarked ? true : bookmarks.data.some((b) => b.tapestryId === t.id),
+        isBookmarked: allBookmarked || !!t.isBookmarked,
       }))
 
       if (!hasBanner || tapestries.total === 0) {
@@ -117,7 +110,7 @@ export function TapestryList({
         skip: tapestries.skip + (isStart ? 0 : 1),
       }
     },
-    [filter, orderBy, allBookmarked, userId, hasBanner],
+    [filter, orderBy, allBookmarked, hasBanner],
   )
 
   const columnCount = useTapestryListColumnCount()

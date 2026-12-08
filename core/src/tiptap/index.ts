@@ -1,4 +1,4 @@
-import { Editor, Extension, Extensions, Mark, Node } from '@tiptap/core'
+import { Editor, Extension, Extensions, Mark, MarkViewRenderer, Node } from '@tiptap/core'
 import { ColorOptions } from '@tiptap/extension-color'
 import FontFamily, { FontFamilyOptions } from '@tiptap/extension-font-family'
 import Highlight, { HighlightOptions } from '@tiptap/extension-highlight'
@@ -18,6 +18,17 @@ import { compact, trim } from 'lodash-es'
 import { BulletList, OrderedList } from './list-extensions'
 import { LiteralColor } from '../lib/string'
 
+export const TEXT_ITEM_EXTENSIONS_MASK: TiptapExtensionsMask = {
+  format: true,
+  list: true,
+  link: true,
+  color: true,
+  justification: true,
+  fontSize: true,
+  fontFamily: true,
+  annotation: true,
+  decorationsMap: true,
+}
 export interface SelectionState {
   text: string
   isBold: boolean
@@ -116,16 +127,20 @@ export interface Controls {
   decorationsMap?: true
 }
 
+export type TiptapExtensionsMask = { [K in keyof Controls]?: true } & { format: true }
+
 interface ExtensionOptions {
   placeholder?: string
   onCreateLink: () => boolean
   controls?: Controls
+  linkMarkView?: MarkViewRenderer
 }
 
 export function getExtensions({
   placeholder,
   onCreateLink,
   controls = { format: true },
+  linkMarkView,
 }: ExtensionOptions): Extensions {
   return compact([
     ...(controls.format === true
@@ -146,6 +161,7 @@ export function getExtensions({
           addKeyboardShortcuts: () => ({
             'Mod-k': onCreateLink,
           }),
+          ...(linkMarkView && { addMarkView: () => linkMarkView }),
         })
       : controls.link,
     ...(controls.color === true

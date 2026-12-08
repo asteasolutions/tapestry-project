@@ -1,4 +1,4 @@
-import z, { ZodType } from 'zod/v4'
+import z, { ZodType } from 'zod'
 import { BaseResourceSchema } from './common.js'
 import { omit } from 'lodash-es'
 import {
