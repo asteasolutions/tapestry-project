@@ -174,7 +174,7 @@ export const resources = {
     schema: CommentSchema,
     endpoints: 'crudl',
     requireAuth: 'cud',
-    allowedIncludes: ['author'],
+    allowedIncludes: ['author', 'replies'],
     createParamsSchema: CommentCreateSchema,
     updateParamsSchema: CommentUpdateSchema,
   }),
