@@ -27,7 +27,7 @@ import { RequiredFields } from 'tapestry-core/src/type-utils'
 import { ViewportLimits } from 'tapestry-core-client/src/view-model/utils'
 import {
   AnnotationCreateDto,
-  AnnotationDto,
+  ItemWithAnnotationsDto,
 } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export type TapestrySearchParams = {
@@ -113,9 +113,10 @@ export interface SelectionResizeState {
   readonly minSize: Size
 }
 
-export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends ItemViewModel<I> {
+export interface EditableItemViewModel<
+  I extends ItemDto = ItemWithAnnotationsDto,
+> extends ItemViewModel<I> {
   readonly commentThread?: CommentThread
-  readonly annotations?: AnnotationDto[]
 
   readonly dragState?: ItemDragState | null
   readonly resizeState?: ItemResizeState | null

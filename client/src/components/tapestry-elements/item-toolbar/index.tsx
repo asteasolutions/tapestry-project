@@ -49,7 +49,7 @@ import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail
 import styles from './styles.module.css'
 import { EditorSidePaneType } from '../../../pages/tapestry/view-model'
 import { useSession } from '../../../layouts/session'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { COMMENT_INDICATOR_HEIGHT } from '../../../stage/renderer/comments-indicator-container'
 import {
   COMMENTS_INDICATOR_OFFSET,

@@ -22,6 +22,10 @@ export const AnnotationSchema = z.object({
   }).nullish(),
 })
 
+export const ItemWithAnnotationsSchema = ItemSchema.and(
+  z.object({ itemAnnotations: AnnotationSchema.array().nullish() }),
+)
+
 const BaseAnnotationCreateSchema = AnnotationSchema.omit({
   ...baseResourcePropsMask,
   authorId: true,

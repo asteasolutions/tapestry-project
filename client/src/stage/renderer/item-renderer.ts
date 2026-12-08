@@ -13,7 +13,7 @@ import { Point } from 'tapestry-core/src/lib/geometry'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
 import { clamp } from 'lodash'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 const DEFAULT_ITEM_Z_INDEX = 1
 

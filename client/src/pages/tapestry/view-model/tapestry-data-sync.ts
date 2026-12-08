@@ -49,7 +49,7 @@ import {
   RTCSignaller,
 } from './rtc-manager'
 import { auth } from '../../../auth'
-import { ItemSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/item'
+import { ItemWithAnnotationsSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/annotation'
 import { RelSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/rel'
 import { GroupSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/group'
 import { TapestrySchema } from 'tapestry-shared/src/data-transfer/resources/schemas/tapestry'
@@ -396,9 +396,14 @@ type PatchCommand = Record<
 
 const patchCommands: Record<TapestryResourceName, PatchCommand> = {
   items: {
-    add: (_id, value) => insertItems({ dto: ItemSchema.parse(value) }),
+    add: (_id, value) => insertItems({ dto: ItemWithAnnotationsSchema.parse(value) }),
     remove: (id) => deleteItems(id),
-    replace: (id, value) => updateItem(id, (item) => (item.dto = ItemSchema.parse(value))),
+    replace: (id, value) =>
+      updateItem(id, (item) => {
+        const dto = ItemWithAnnotationsSchema.parse(value)
+        //Annotations are not in every response, so keep the loaded ones
+        item.dto = { ...dto, itemAnnotations: dto.itemAnnotations ?? item.dto.itemAnnotations }
+      }),
   },
   rels: {
     add: (_id, value) => addRels({ dto: RelSchema.parse(value) }),

@@ -1,11 +1,15 @@
 import clsx from 'clsx'
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
 import { TapestryItem as BaseTapestryItem } from 'tapestry-core-client/src/components/tapestry/items/tapestry-item'
 import { computeRestrictedScale } from 'tapestry-core-client/src/view-model/utils'
 import { Size } from 'tapestry-core/src/lib/geometry'
 import { idMapToArray } from 'tapestry-core/src/utils'
-import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
+import {
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../../../../pages/tapestry/tapestry-providers'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from '../../../item-comments-pane'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
@@ -29,6 +33,15 @@ export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps)
   const isEditMode = interactionMode === 'edit'
 
   const isContentInteractive = id === interactiveElement?.modelId
+
+  const { reload } = useTapestryDataSyncCommands()
+  const shouldLoadAnnotations =
+    isContentInteractive && SUPPORTING_ANNOTATION_ITEM_TYPES.includes(dto.type)
+  useEffect(() => {
+    if (shouldLoadAnnotations) {
+      reload({ items: [id] })
+    }
+  }, [shouldLoadAnnotations, reload, id])
 
   // @ts-expect-error TS wants us to check for a media item
   const item = useObservable(itemUpload).find((i) => i.objectUrl === dto.source)

@@ -1,4 +1,5 @@
 import { MediaItemSource } from '../lib/media'
+import { ItemWithAnnotationsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { createMediaItem, createTextItem, getMediaType } from '../model/data/utils'
 import { ItemCreateDto, ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service'
@@ -117,7 +118,7 @@ export async function parseStringTransferData(
   return { items: [createTextItem(text, tapestryId)], collectionImports: [] }
 }
 
-export function sanitizeForCopy(item: ItemDto): Omit<ItemCreateDto, 'tapestryId'> {
+export function sanitizeForCopy(item: ItemWithAnnotationsDto): Omit<ItemCreateDto, 'tapestryId'> {
   const sanitizedItem = omit(
     item,
     'id',
@@ -126,6 +127,7 @@ export function sanitizeForCopy(item: ItemDto): Omit<ItemCreateDto, 'tapestryId'
     'tapestryId',
     'groupId',
     'thumbnail',
+    'itemAnnotations',
   )
 
   if (item.type === 'text') {

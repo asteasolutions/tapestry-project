@@ -15,7 +15,7 @@ import {
 import { AnnotationCommentInput } from './annotation-comment-input'
 import { AnnotationsTab } from './annotations-tab'
 import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 
 export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = ['text', ...MEDIA_ANNOTATION_ITEM_TYPES]

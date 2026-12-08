@@ -16,6 +16,10 @@ export interface AnnotationDto extends BaseResourceDto {
   > | null
 }
 
+export type ItemWithAnnotationsDto = ItemDto & {
+  itemAnnotations?: AnnotationDto[] | null
+}
+
 type BaseAnnotationCreateDto = Omit<
   AnnotationDto,
   keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread' | 'startTime'

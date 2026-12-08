@@ -11,14 +11,13 @@ import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
   itemDto: ItemDto
   onOpenComments: (annotationId: string) => void
   onAnnotationFocus: (annotationId: string) => void
-  onDelete: () => void
 }
 
 export function AnnotationsList({
@@ -26,7 +25,6 @@ export function AnnotationsList({
   itemDto,
   onOpenComments,
   onAnnotationFocus,
-  onDelete,
 }: AnnotationsListProps) {
   const {
     params: { annotationId },
@@ -38,12 +36,10 @@ export function AnnotationsList({
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
     async ({ signal }, annotationId: string) => {
       await resource('annotations').destroy({ id: annotationId }, { signal })
-      if (itemDto.type === 'text') {
-        await new Promise((res) =>
-          tapestryReload({ items: [itemDto.id] }, undefined, () => res(true)),
-        )
-      }
-      onDelete()
+      await new Promise((res) =>
+        tapestryReload({ items: [itemDto.id] }, undefined, () => res(true)),
+      )
+      setPendingDeletionId(undefined)
     },
   )
 

@@ -26,7 +26,6 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
   const ownerId = useTapestryData('ownerId')
   const canDelete = pin.authorId === user?.id || ownerId === user?.id
 
-  const [isHovered, setIsHovered] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   const { trigger: deletePin, loading: deleteInProgress } = useAsyncAction(async ({ signal }) => {
@@ -36,11 +35,7 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
   })
 
   return (
-    <div
-      className={styles.root}
-      onMouseOver={() => setIsHovered(true)}
-      onMouseOut={() => setIsHovered(false)}
-    >
+    <div className={styles.root}>
       <div className={clsx(styles.header, typographyClassName('bodyXs'))}>
         {pin.author && (
           <>
@@ -50,7 +45,15 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
           </>
         )}
         <span style={{ flex: 1 }} />
-        {isHovered && canDelete ? (
+        <span className={styles.date}>
+          {intlFormat(pin.createdAt, {
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: 'numeric',
+          })}
+        </span>
+        {canDelete && (
           <IconButton
             size="small"
             icon="delete"
@@ -59,15 +62,6 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
             onClick={() => setDeleting(true)}
             tooltip={{ side: 'bottom', children: 'Delete' }}
           />
-        ) : (
-          <span className={styles.date}>
-            {intlFormat(pin.createdAt, {
-              day: 'numeric',
-              month: 'short',
-              hour: 'numeric',
-              minute: 'numeric',
-            })}
-          </span>
         )}
       </div>
       <Text component="div" variant="bodySm" className={styles.content}>

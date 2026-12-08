@@ -16,14 +16,12 @@ import {
   setHTMLAnnotation,
 } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
-import { ItemType } from '../../prisma/generated/prisma/enums'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
-
-const MEDIA_ANNOTATION_ITEM_TYPES: ItemType[] = ['video', 'audio']
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
-async function includeCommentThreads(annotations: AnnotationDto[]) {
+export async function includeCommentThreads(annotations: AnnotationDto[]) {
   const annotationIds = annotations.map((a) => a.id)
 
   const commentsCount = await prisma.comment.groupBy({

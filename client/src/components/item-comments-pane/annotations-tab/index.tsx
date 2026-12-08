@@ -1,20 +1,19 @@
-import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
+import { useEffect, useMemo } from 'react'
 import { EditableItemViewModel, EditorSidePaneType } from '../../../pages/tapestry/view-model'
-import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
-import { listAll, resource } from '../../../services/rest-resources'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
-import { compact, noop, uniq } from 'lodash-es'
+import { compact, sortBy, uniq } from 'lodash-es'
 import { LoadingLogoIcon } from '../../loading-logo-icon'
 import { AnnotationsList } from './annotations-list'
 import { AnnotationCommentsList } from './annotation-comments-list'
-import { useDispatch } from '../../../pages/tapestry/tapestry-providers'
+import {
+  useDispatch,
+  useTapestryDataSyncCommands,
+} from '../../../pages/tapestry/tapestry-providers'
 import { setSidePane } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
-import { useMediaAnnotations } from '../../../hooks/media-annotations/use-media-annotations'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-core-client/src/view-model/utils'
 
 const domParser = new DOMParser()
 
@@ -25,7 +24,7 @@ export interface AnnotationsListItem {
 
 interface AnnotationsTabProps {
   annotationId?: string
-  interactiveItem: EditableItemViewModel<ItemDto>
+  interactiveItem: EditableItemViewModel
 }
 
 export function AnnotationsTab({
@@ -34,52 +33,52 @@ export function AnnotationsTab({
 }: AnnotationsTabProps) {
   const dispatch = useDispatch()
   const focusElement = useFocusElement()
-  const isMedia = MEDIA_ANNOTATION_ITEM_TYPES.includes(itemDto.type)
-  const mediaAnnotations = useMediaAnnotations(itemDto.id, isMedia)
+  const { reload } = useTapestryDataSyncCommands()
+  const onCommentsChangedRef = usePropRef(() => reload({ items: [itemDto.id] }))
 
-  const {
-    data: textAnnotations,
-    loading: loadingText,
-    reload: reloadText,
-  } = useAsync(
-    async ({ signal }) => {
-      if (itemDto.type !== 'text') {
-        return []
-      }
-      const annotations = await listAll(
-        resource('annotations'),
-        {
-          filter: {
-            'itemId:eq': itemDto.id,
-          },
-          orderBy: '-createdAt',
-          include: ['author', 'commentThread'],
-        },
-        signal,
-      )
-      const annotationsMap = arrayToIdMap(annotations)
-      const annotationAttributeValues = uniq(
-        compact(
-          [
-            ...domParser
-              .parseFromString(itemDto.text, 'text/html')
-              .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`),
-          ].map((el) => el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)),
-        ),
-      )
-      return annotationAttributeValues.map((id) => ({ id, data: annotationsMap[id] }))
-    },
-    [itemDto],
+  const text = itemDto.type === 'text' ? itemDto.text : undefined
+  const textAnnotationIds = useMemo(
+    () =>
+      text === undefined
+        ? []
+        : uniq(
+            compact(
+              [
+                ...domParser
+                  .parseFromString(text, 'text/html')
+                  .querySelectorAll(`[${ANNOTATION_EXTENSION_ID_ATTR}]`),
+              ].map((el) => el.getAttribute(ANNOTATION_EXTENSION_ID_ATTR)),
+            ),
+          ),
+    [text],
   )
 
-  const reload = () => (isMedia ? mediaAnnotations.reload(noop) : reloadText(noop))
-  const onCommentsChangedRef = usePropRef(reload)
+  const annotations = useMemo((): AnnotationsListItem[] | undefined => {
+    if (!itemDto.itemAnnotations) {
+      return
+    }
+    if (itemDto.type === 'video' || itemDto.type === 'audio') {
+      return sortBy(itemDto.itemAnnotations, [(a) => a.startTime ?? 0]).map((data) => ({
+        id: data.id,
+        data,
+      }))
+    }
+    if (itemDto.type === 'text') {
+      const annotationsMap = arrayToIdMap(itemDto.itemAnnotations)
+      return textAnnotationIds.map((id) => ({ id, data: annotationsMap[id] }))
+    }
+  }, [itemDto.itemAnnotations, itemDto.type, textAnnotationIds])
 
-  const annotations: AnnotationsListItem[] | undefined = isMedia
-    ? mediaAnnotations.annotations?.map((data) => ({ id: data.id, data }))
-    : textAnnotations
+  //This case is for collaboration: if other user adds a new comment, reload the item
+  const textAnnotationIdsKey = textAnnotationIds.join()
+  const hasMissingAnnotations = !!annotations?.some(({ data }) => !data)
+  useEffect(() => {
+    if (hasMissingAnnotations) {
+      reload({ items: [itemDto.id] })
+    }
+  }, [textAnnotationIdsKey, hasMissingAnnotations, reload, itemDto.id])
 
-  if ((!isMedia && loadingText) || !annotations) {
+  if (!annotations) {
     return <LoadingLogoIcon />
   }
 
@@ -104,7 +103,6 @@ export function AnnotationsTab({
       itemDto={itemDto}
       onOpenComments={openAnnotationComments}
       onAnnotationFocus={focusAnnotation}
-      onDelete={reload}
     />
   )
 }

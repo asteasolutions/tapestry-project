@@ -37,11 +37,9 @@ export function AnnotationCommentInput({
           },
         )
 
-        if (pendingAnnotation.annotationType === 'text') {
-          await new Promise((res) =>
-            reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
-          )
-        }
+        await new Promise((res) =>
+          reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
+        )
 
         onCreate(newAnnotation.id)
       } catch (err) {

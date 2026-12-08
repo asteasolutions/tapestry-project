@@ -58,6 +58,7 @@ import { EventTypes } from 'tapestry-core-client/src/lib/events/typed-events'
 import { createEventRegistry } from 'tapestry-core-client/src/lib/events/event-registry'
 import { SOCKET_ID_HEADER } from 'tapestry-shared/src/data-transfer/socket/types'
 import { APIError } from '../../../errors'
+import { ItemWithAnnotationsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 const TAPESTRY_RESOURCES = [
   'tapestries',
@@ -206,7 +207,12 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
       const itemIds = Array.isArray(items) ? items : undefined
       resultPromises.items = listAll(
         resource('items'),
-        { filter: { ...idFilter(itemIds), 'tapestryId:eq': this.tapestryId } },
+        {
+          filter: { ...idFilter(itemIds), 'tapestryId:eq': this.tapestryId },
+          include: itemIds
+            ? ['itemAnnotations.author', 'itemAnnotations.commentThread']
+            : undefined,
+        },
         signal,
       )
     }
@@ -265,6 +271,17 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
       return resource as RelCreateDto & { id: string }
     }
     return resource as PresentationStepCreateDto & { id: string }
+  }
+
+  protected mergeIntoModifiedResource<K extends TapestryResourceName>(
+    resourceName: K,
+    local: TypeMap[K]['resource'],
+    remote: TypeMap[K]['resource'],
+  ) {
+    const { itemAnnotations } = remote as ItemWithAnnotationsDto
+    if (resourceName === 'items' && itemAnnotations !== undefined) {
+      return { ...local, itemAnnotations }
+    }
   }
 
   protected updateParams<K extends TapestryResourceName>(

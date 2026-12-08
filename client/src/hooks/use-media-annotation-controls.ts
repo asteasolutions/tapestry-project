@@ -1,27 +1,30 @@
-import { noop } from 'lodash-es'
 import { useEffect, useRef, useState } from 'react'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { MediaMarker, MediaPlayerApi } from 'tapestry-core-client/src/components/lib/media-player'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
-import { useMediaAnnotations } from './use-media-annotations'
-import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
-import { EditorSidePaneType, TapestrySearchParams } from '../../pages/tapestry/view-model'
+import {
+  useDispatch,
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../pages/tapestry/tapestry-providers'
+import { EditorSidePaneType, TapestrySearchParams } from '../pages/tapestry/view-model'
 import {
   setPendingAnnotation,
   setSidePane,
   setSnackbar,
-} from '../../pages/tapestry/view-model/store-commands/tapestry'
-import { resource } from '../../services/rest-resources'
+} from '../pages/tapestry/view-model/store-commands/tapestry'
+import { resource } from '../services/rest-resources'
 
 export function useMediaAnnotationControls(itemId: string) {
   const dispatch = useDispatch()
-  const isInteractive = useTapestryData('interactiveElement')?.modelId === itemId
-  const { annotations = [], reload } = useMediaAnnotations(itemId, isInteractive)
+  const annotations = useTapestryData(`items.${itemId}.dto`)?.itemAnnotations ?? []
+  const { reload } = useTapestryDataSyncCommands()
 
   const apiRef = useRef<MediaPlayerApi>(null)
   const [currentTime, setCurrentTime] = useState(0)
 
+  //TODO: fix the focus when new logic for focusing comes
   const focusElement = useFocusElement<TapestrySearchParams>()
   const { params, locationState } = useNavigationState<TapestrySearchParams>()
   const focusedAnnotationId = params.focus === itemId ? params.annotationId : undefined
@@ -38,6 +41,7 @@ export function useMediaAnnotationControls(itemId: string) {
   }, [focusedStartTime, navigationTimestamp])
 
   const openAnnotation = (annotationId: string) => {
+    //TODO: change when focus logic changes
     focusElement(itemId, { annotationId })
     dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
   }
@@ -51,7 +55,7 @@ export function useMediaAnnotationControls(itemId: string) {
         undefined,
         { signal },
       )
-      reload(noop)
+      reload({ items: [itemId] })
       openAnnotation(pin.id)
     } catch {
       dispatch(setSnackbar({ content: 'Error while creating pin', variant: 'error' }))

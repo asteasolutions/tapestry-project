@@ -25,6 +25,8 @@ import { extractInternallyHostedS3Key } from '../services/s3-service.js'
 import { Path, WithOptional } from 'tapestry-core/src/type-utils.js'
 import { queue } from '../tasks/index.js'
 import { Item, Prisma } from '../../prisma/generated/prisma/client.js'
+import { includeCommentThreads } from './annotations.js'
+import { ItemWithAnnotationsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation.js'
 
 type ItemWithRequiredAssets = Prisma.ItemGetPayload<{
   include: { thumbnail: { include: { renditions: true } } }
@@ -38,6 +40,16 @@ function isChanging(patch: ItemUpdateDto | undefined, ...keys: Path<ItemUpdateDt
 
 function parseItemIncludes(include: ReadParamsDto['include']) {
   return parseIncludes('Item', ['thumbnail.renditions', ...(include ?? [])])
+}
+
+async function processItemAnnotations(
+  items: ItemWithAnnotationsDto[],
+  include: ReadParamsDto['include'],
+) {
+  if (include?.includes('itemAnnotations.commentThread')) {
+    await includeCommentThreads(items.flatMap((item) => item.itemAnnotations ?? []))
+  }
+  return items
 }
 
 function shouldProcessItemThumbnail(item: ItemWithAssets, patch?: ItemUpdateDto) {
@@ -339,7 +351,8 @@ export const items: RESTResourceImpl<Resources['items'], never> = {
         include: parseItemIncludes(query.include),
       })
 
-      return serialize('Item', dbItem)
+      const [item] = await processItemAnnotations([await serialize('Item', dbItem)], query.include)
+      return item
     },
 
     update: async ({ pathParams: { id }, body, query }, context) =>
@@ -361,7 +374,7 @@ export const items: RESTResourceImpl<Resources['items'], never> = {
         take: filter.limit,
       })
       return {
-        data: await serialize('Item', items),
+        data: await processItemAnnotations(await serialize('Item', items), query.include),
         total,
         skip: filter.skip,
       }

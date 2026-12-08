@@ -87,8 +87,12 @@ import {
   TapestryBookmarkCreateSchema,
   TapestryBookmarkSchema,
 } from './schemas/tapestry-bookmark.js'
-import { AnnotationCreateSchema, AnnotationSchema } from './schemas/annotation.js'
-import { AnnotationCreateDto, AnnotationDto } from './dtos/annotation.js'
+import {
+  AnnotationCreateSchema,
+  AnnotationSchema,
+  ItemWithAnnotationsSchema,
+} from './schemas/annotation.js'
+import { AnnotationCreateDto, AnnotationDto, ItemWithAnnotationsDto } from './dtos/annotation.js'
 
 import { TapestryExportCreateDto, TapestryExportDto } from './dtos/tapestry-export.js'
 import { TapestryExportCreateSchema, TapestryExportSchema } from './schemas/tapestry-export.js'
@@ -132,11 +136,12 @@ export const resources = {
     createParamsSchema: TapestryCreateSchema,
     updateParamsSchema: TapestryUpdateSchema,
   }),
-  items: createRESTEndpoints<IO<ItemDto>, IO<ItemCreateDto>, IO<ItemUpdateDto>>()({
+  items: createRESTEndpoints<IO<ItemWithAnnotationsDto>, IO<ItemCreateDto>, IO<ItemUpdateDto>>()({
     name: 'items',
-    schema: ItemSchema,
+    schema: ItemWithAnnotationsSchema,
     endpoints: 'crudl',
     requireAuth: 'cud',
+    allowedIncludes: ['itemAnnotations.author', 'itemAnnotations.commentThread'],
     createParamsSchema: ItemCreateSchema,
     updateParamsSchema: ItemUpdateSchema,
   }),

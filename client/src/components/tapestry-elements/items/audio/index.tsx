@@ -7,7 +7,7 @@ import { AudioItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/i
 import { itemUpload } from '../../../../services/item-upload'
 import { AudioItemPlayer } from 'tapestry-core-client/src/components/tapestry/items/audio/player'
 import { usePlayableItemToolbar } from '../../item-toolbar/use-playable-item-toolbar'
-import { useMediaAnnotationControls } from '../../../../hooks/media-annotations/use-media-annotation-controls'
+import { useMediaAnnotationControls } from '../../../../hooks/use-media-annotation-controls'
 import { AnnotationToolbar } from '../annotation-toolbar'
 
 export const AudioItem = memo(({ id }: TapestryItemProps) => {
