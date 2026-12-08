@@ -29,7 +29,6 @@ import {
   setInteractiveElement,
   setPointerInteraction,
   setPointerMode,
-  setPressedItem,
   setSelectionRect,
   toggleGroupSelection,
   toggleItemSelection,
@@ -51,8 +50,6 @@ type EventTypesMap = {
   gesture: EventTypes<GestureDetector>
   selection: EventTypes<DomDragHandler>
   longPress: EventTypes<LongPressDetector>
-  stage: keyof HTMLElementEventMap
-  document: keyof DocumentEventMap
 }
 
 const { eventListener, attachListeners, detachListeners } = createEventRegistry<
@@ -96,35 +93,15 @@ export abstract class ItemController implements TapestryStageController {
     attachListeners(this, 'selection', this.selectionHandler)
     attachListeners(this, 'gesture', this.stage.gestureDetector)
     attachListeners(this, 'longPress', this.longPressDetector, isMobile ? 'mobile' : 'desktop')
-    attachListeners(this, 'stage', this.stage.root)
-    attachListeners(this, 'document', document)
   }
 
   dispose() {
     detachListeners(this, 'selection', this.selectionHandler)
     detachListeners(this, 'gesture', this.stage.gestureDetector)
     detachListeners(this, 'longPress', this.longPressDetector)
-    detachListeners(this, 'stage', this.stage.root)
-    detachListeners(this, 'document', document)
 
     this.selectionHandler.deactivate()
     this.longPressDetector.deactivate()
-  }
-
-  @eventListener('stage', 'pointerdown')
-  protected onPointerDown(event: PointerEvent) {
-    const hoverTarget = obtainHoverTarget(this.stage, event)
-    if (isHoveredItem(hoverTarget) && hoverTarget.uiComponent === 'dragArea') {
-      this.store.dispatch(setPressedItem(hoverTarget.modelId))
-    }
-  }
-
-  @eventListener('document', 'pointerup')
-  @eventListener('document', 'pointercancel')
-  protected onPointerUp() {
-    if (this.store.get('pressedItemId')) {
-      this.store.dispatch(setPressedItem(null))
-    }
   }
 
   @eventListener('gesture', 'double-click')

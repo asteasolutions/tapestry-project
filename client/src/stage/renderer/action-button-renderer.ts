@@ -4,7 +4,7 @@ import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
 import { ItemRenderState } from 'tapestry-core-client/src/stage/renderer/item-renderer'
 import {
   ButtonInteractionOverlay,
-  obtainButtonState,
+  isButtonHovered,
 } from 'tapestry-core-client/src/stage/renderer/button-interaction-overlay'
 import { EditableItemViewModel, TapestryEditorStore } from '../../pages/tapestry/view-model'
 import { EditorItemRenderer } from './item-renderer'
@@ -28,7 +28,7 @@ export class EditorActionButtonRenderer<
     const isEditMode = this.editorStore.get('interactionMode') === 'edit'
     return {
       ...super.obtainRenderState(viewModel, store),
-      buttonState: isEditMode ? null : obtainButtonState(store, viewModel.dto.id),
+      isButtonHovered: !isEditMode && isButtonHovered(store, viewModel.dto.id),
     }
   }
 
@@ -36,7 +36,7 @@ export class EditorActionButtonRenderer<
     super.doRender(state)
     this.interactionOverlay.update(
       state.viewModel.dto,
-      this.thumbnail.visible ? state.buttonState : null,
+      this.thumbnail.visible && state.isButtonHovered,
     )
   }
 }

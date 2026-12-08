@@ -16,8 +16,6 @@ import {
 import { snapshotRegistry } from '../controller/item-thumbnail-controller'
 import { LiteralColor } from 'tapestry-core/src/lib/string'
 
-export type ButtonState = 'hover' | 'pressed'
-
 export interface ItemRenderState<I extends ItemViewModel> {
   viewModel: I
   isInteractive: boolean
@@ -26,7 +24,7 @@ export interface ItemRenderState<I extends ItemViewModel> {
   dropShadow?: boolean
   thumbnailsInitialized?: boolean
   viewportScale: number
-  buttonState?: ButtonState | null
+  isButtonHovered?: boolean
 }
 
 type Icons = Record<

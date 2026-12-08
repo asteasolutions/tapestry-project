@@ -1,7 +1,7 @@
 import { TapestryStage } from '..'
 import { Store } from '../../lib/store'
 import { ItemViewModel, TapestryViewModel } from '../../view-model'
-import { ButtonInteractionOverlay, obtainButtonState } from './button-interaction-overlay'
+import { ButtonInteractionOverlay, isButtonHovered } from './button-interaction-overlay'
 import { ItemRenderer, ItemRenderState } from './item-renderer'
 
 export class ActionButtonRenderer<I extends ItemViewModel> extends ItemRenderer<I> {
@@ -15,7 +15,7 @@ export class ActionButtonRenderer<I extends ItemViewModel> extends ItemRenderer<
   protected obtainRenderState(viewModel: I, store: Store<TapestryViewModel>): ItemRenderState<I> {
     return {
       ...super.obtainRenderState(viewModel, store),
-      buttonState: obtainButtonState(store, viewModel.dto.id),
+      isButtonHovered: isButtonHovered(store, viewModel.dto.id),
     }
   }
 
@@ -23,7 +23,7 @@ export class ActionButtonRenderer<I extends ItemViewModel> extends ItemRenderer<
     super.doRender(state)
     this.interactionOverlay.update(
       state.viewModel.dto,
-      this.thumbnail.visible ? state.buttonState : null,
+      this.thumbnail.visible && state.isButtonHovered,
     )
   }
 }
