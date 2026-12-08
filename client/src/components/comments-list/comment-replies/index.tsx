@@ -13,6 +13,8 @@ interface CommentRepliesProps {
   comment: CommentDto
   tapestryAuthorId: string
   defaultExpanded?: boolean
+  replying: boolean
+  setReplying: (value: boolean) => void
   onRepliesChanged: () => unknown
 }
 
@@ -20,12 +22,13 @@ export function CommentReplies({
   comment,
   tapestryAuthorId,
   defaultExpanded = false,
+  replying,
+  setReplying,
   onRepliesChanged,
 }: CommentRepliesProps) {
   const { user } = useSession()
   const dispatch = useDispatch()
   const [expanded, setExpanded] = useState(defaultExpanded)
-  const [replying, setReplying] = useState(false)
   const [editingReplyId, setEditingReplyId] = useState<string | null>(null)
 
   const replies = comment.contextType === 'comment' ? [] : (comment.replies ?? [])

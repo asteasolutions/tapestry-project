@@ -35,6 +35,7 @@ export const CommentsList = memo(
     const { reloadCommentThreads } = useTapestryDataSyncCommands()
     const [commentsLoader, setCommentsLoader] = useState<LazyListLoader<CommentDto> | null>()
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
+    const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null)
 
     const loadComments = useCallback<LazyListRequestItems<CommentDto>>(
       (skip, limit, signal) =>
@@ -84,6 +85,12 @@ export const CommentsList = memo(
                 comment={comment}
                 tapestryAuthorId={ownerId}
                 defaultExpanded={repliesExpandedByDefault}
+                replying={replyingToCommentId === comment.id}
+                setReplying={(value) =>
+                  setReplyingToCommentId((current) =>
+                    value ? comment.id : current === comment.id ? null : current,
+                  )
+                }
                 onRepliesChanged={() => commentsLoader?.reload()}
               />
             </>
