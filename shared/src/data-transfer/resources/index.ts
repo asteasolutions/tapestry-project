@@ -124,6 +124,7 @@ const tapestryIncludes = [
   'groups',
   'userAccess',
   'userInvitations',
+  'isBookmarked',
 ] as const
 
 export const resources = {
@@ -178,7 +179,7 @@ export const resources = {
     schema: CommentSchema,
     endpoints: 'crudl',
     requireAuth: 'cud',
-    allowedIncludes: ['author'],
+    allowedIncludes: ['author', 'replies'],
     createParamsSchema: CommentCreateSchema,
     updateParamsSchema: CommentUpdateSchema,
   }),

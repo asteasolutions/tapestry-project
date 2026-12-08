@@ -42,26 +42,17 @@ import {
 } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { createItemViewModel } from '../../../pages/tapestry/view-model/utils'
 import { DataTransferHandler } from '../../../stage/data-transfer-handler'
-import { CommentButton } from '../../comment-button'
 import { CopyLinkButton } from '../copy-link-button'
 import { EditorElementToolbar, EditorElementToolbarProps } from '../editor-element-toolbar'
 import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail-button'
 import styles from './styles.module.css'
-import { EditorSidePaneType } from '../../../pages/tapestry/view-model'
-import { useSession } from '../../../layouts/session'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
-import { COMMENT_INDICATOR_HEIGHT } from '../../../stage/renderer/comments-indicator-container'
-import {
-  COMMENTS_INDICATOR_OFFSET,
-  getCommentIndicatorScale,
-} from '../../../stage/renderer/item-renderer'
 
 const TITLE_SUBMENU_ID = 'title_submenu'
 export type TitleSubmenu = typeof TITLE_SUBMENU_ID
 const MORE_SUBMENU_ID = 'more_submenu'
 export type MoreSubmenu = typeof MORE_SUBMENU_ID
 
-type EditorMenuItem = 'title' | 'ungroup' | 'comment' | 'more-menu' | 'move-handle' | 'share'
+type EditorMenuItem = 'title' | 'ungroup' | 'more-menu' | 'move-handle' | 'share'
 
 export type ItemToolbarMenuItem = CommonMenuItem | EditorMenuItem | MaybeMenuItem
 export type ItemToolbarMenu = ItemToolbarMenuItem[]
@@ -93,10 +84,7 @@ export function ItemToolbar({
   ...props
 }: ItemToolbarProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
-  const commentThread = useTapestryData(`items.${id}.commentThread`)
   const isEdit = useTapestryData('interactionMode') === 'edit'
-  const viewportScale = useTapestryData('viewport.transform.scale')
-  const { user } = useSession()
 
   const moreMenu = useEditMoreMenu({
     dto,
@@ -109,14 +97,6 @@ export function ItemToolbar({
   const ungroupMenu = useUngroupMenu(dto.id)
 
   const { items: finalItems, ui } = useItemMenu(id, items, (m) => {
-    if (m === 'comment') {
-      return {
-        element: (
-          <CommentButton count={commentThread?.size} type={EditorSidePaneType.ItemComments} />
-        ),
-        tooltip: { side: 'bottom', children: 'Comments' },
-      }
-    }
     if (m === 'more-menu') {
       return moreMenu
     }
@@ -135,14 +115,6 @@ export function ItemToolbar({
     }
   })
 
-  const isMedia = MEDIA_ANNOTATION_ITEM_TYPES.includes(dto.type)
-  const showsCommentsIndicator = !!commentThread?.size || (isMedia && !!user)
-  const indicatorScale = isMedia ? 1 / viewportScale : getCommentIndicatorScale(viewportScale)
-  const offsetScale = isMedia ? indicatorScale : 1
-  const minOffset = showsCommentsIndicator
-    ? 2 * COMMENTS_INDICATOR_OFFSET * offsetScale + COMMENT_INDICATOR_HEIGHT * indicatorScale
-    : undefined
-
   return (
     <>
       <EditorElementToolbar
@@ -152,7 +124,6 @@ export function ItemToolbar({
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}
-        minOffset={minOffset}
         {...props}
       />
       {ui}
@@ -421,8 +392,6 @@ export function buildToolbarMenu({
   omit = {},
 }: BuildToolbarMenuOptions): ItemToolbarMenuItem[] {
   const commonItems: ItemToolbarMenuItem[] = [
-    'comment',
-    'separator',
     'focus',
     'separator',
     ...(omit.share ? [] : ([share, 'separator'] as const)),

@@ -1,4 +1,4 @@
-import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
+import { Editor, EditorContent, FocusPosition, MarkViewRenderer, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
 import { MouseEventHandler, useEffect, useImperativeHandle, useRef } from 'react'
@@ -58,6 +58,7 @@ export interface RichTextEditorProps<C extends Controls = Controls> extends Prop
   placeholder?: string
   events?: RichTextEditorEvents<C>
   controls?: C
+  linkMarkView?: MarkViewRenderer
 }
 
 export function RichTextEditor({
@@ -69,6 +70,7 @@ export function RichTextEditor({
   events,
   className,
   controls,
+  linkMarkView,
 }: RichTextEditorProps) {
   const eventsRef = useRef(events)
   eventsRef.current = events
@@ -78,6 +80,7 @@ export function RichTextEditor({
         placeholder,
         onCreateLink: () => eventsRef.current?.onCreateLink?.() ?? true,
         controls,
+        linkMarkView,
       }),
       content: value,
       editable: isEditable,
@@ -126,19 +129,19 @@ export function RichTextEditor({
   }, [editor, apiRef])
 
   return (
-    <div style={style} className={clsx(styles.root, className)}>
-      <EditorContent
-        editor={editor}
-        className="content"
-        onKeyDown={(e) => {
-          events?.onKeyDown?.(e)
-          e.stopPropagation()
-        }}
-        onPaste={(e) => e.stopPropagation()}
-        onCopy={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={eventsRef.current?.onClick}
-      />
+    <div
+      style={style}
+      className={clsx(styles.root, className)}
+      onKeyDownCapture={(e) => {
+        events?.onKeyDown?.(e)
+        e.stopPropagation()
+      }}
+      onPaste={(e) => e.stopPropagation()}
+      onCopy={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={eventsRef.current?.onClick}
+    >
+      <EditorContent editor={editor} className="content" />
     </div>
   )
 }

@@ -73,6 +73,7 @@ export function AnnotationCommentsList({
         contextType="itemAnnotation"
         contextId={annotationId}
         className={styles.commentsList}
+        repliesExpandedByDefault
         /* TODO: Think of a better way to update the comments in the annotation list
          - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
