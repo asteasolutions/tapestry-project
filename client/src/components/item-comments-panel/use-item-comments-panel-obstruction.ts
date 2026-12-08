@@ -14,6 +14,7 @@ export interface UseItemCommentsPanelObstructionOptions<T extends HTMLElement> {
   element: T | null
 }
 
+// This adds the panel obstruction to the viewModel as if it was attatched to the right side of the viewport
 export function useItemCommentsPanelObstruction<T extends HTMLElement = HTMLDivElement>({
   element,
 }: UseItemCommentsPanelObstructionOptions<T>) {
@@ -23,7 +24,6 @@ export function useItemCommentsPanelObstruction<T extends HTMLElement = HTMLDivE
 
   const [id] = useState(() => crypto.randomUUID())
 
-  // This adds the obstruction to the viewModel
   useEffect(() => {
     const rect = getBoundingRectangle(element)
 
