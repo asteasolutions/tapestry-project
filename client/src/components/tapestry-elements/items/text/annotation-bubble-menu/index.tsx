@@ -19,14 +19,9 @@ export const PENDING_ANNOTATION_DECORATION_KEY = 'pendingAnnotation'
 export interface AnnotationBubbleMenuProps {
   editorAPI: React.RefObject<RichTextEditorApi | undefined>
   itemId: string
-  onPendingAnnotation: () => void
 }
 
-export function AnnotationBubbleMenu({
-  editorAPI,
-  itemId,
-  onPendingAnnotation,
-}: AnnotationBubbleMenuProps) {
+export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenuProps) {
   const [wasAdding, setWasAdding] = useState(false)
   const dispatch = useDispatch()
   const pendingAnnotation = useTapestryData('pendingAnnotation')
@@ -116,7 +111,6 @@ export function AnnotationBubbleMenu({
               }),
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
-          onPendingAnnotation()
         }}
         tooltip={{ children: 'Annotate selection', side: 'bottom' }}
       >
