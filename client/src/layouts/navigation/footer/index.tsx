@@ -19,6 +19,9 @@ export function Footer() {
           </Link>
         )}
         <Text component="div" variant="bodySm">
+          <Link to={'/'}>Home</Link>
+        </Text>
+        <Text component="div" variant="bodySm">
           <Link to={'/about'}>About</Link>
         </Text>
         <Text

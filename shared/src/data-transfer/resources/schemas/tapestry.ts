@@ -57,6 +57,13 @@ export const TapestrySchema = z
     allowForking: z
       .boolean()
       .describe('Whether users with only view access can fork and export the tapestry'),
+    isBookmarked: z
+      .boolean()
+      .nullish()
+      .describe(
+        'Whether the current user has bookmarked this tapestry. Only present when requested via the ' +
+          '"isBookmarked" include in list requests.',
+      ),
   })
   .describe(
     'A Tapestry is a digital format describing an endless canvas that hosts a variety of interconnected ' +
@@ -72,6 +79,7 @@ export const TapestryCreateSchema = TapestrySchema.omit({
   userAccess: true,
   allowForking: true,
   featured: true,
+  isBookmarked: true,
 })
   .extend({
     items: ItemCreateInTapestrySchema.array(),
@@ -93,6 +101,7 @@ export const TapestryUpdateSchema = TapestrySchema.omit({
   groups: true,
   userAccess: true,
   featured: true,
+  isBookmarked: true,
 })
   .partial()
   .describe('Parameters used to modify an existing tapestry.')

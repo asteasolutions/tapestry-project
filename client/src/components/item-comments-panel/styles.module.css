@@ -1,0 +1,22 @@
+.root {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  position: fixed;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  height: var(--height);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: var(--box-shadow);
+  background-color: var(--theme-background-primary);
+  color: var(--theme-text-primary);
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 12px 12px 20px;
+  }
+}

@@ -34,6 +34,7 @@ export interface Viewport {
   //Restricts how far the canvas can be translated relative to the screen.
   //- Example value: 0.55 (Max 55% off-canvas - guarantees at least 45% of the screen covers content)
   readonly maxTranslationRatio: number
+  readonly elementToolbarPadding?: number
 }
 
 export type PointerMode = 'pan' | 'select'

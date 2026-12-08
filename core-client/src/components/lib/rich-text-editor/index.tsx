@@ -1,7 +1,8 @@
-import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
+import { Editor, EditorContent, FocusPosition, MarkViewRenderer, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
-import { MouseEventHandler, useRef } from 'react'
+import { MouseEventHandler, useEffect, useImperativeHandle, useRef } from 'react'
+
 import {
   Controls,
   createSelectionState,
@@ -58,6 +59,7 @@ export interface RichTextEditorProps<C extends Controls = Controls> extends Prop
   placeholder?: string
   events?: RichTextEditorEvents<C>
   controls?: C
+  linkMarkView?: MarkViewRenderer
 }
 
 export function RichTextEditor({
@@ -69,6 +71,7 @@ export function RichTextEditor({
   events,
   className,
   controls,
+  linkMarkView,
 }: RichTextEditorProps) {
   const eventsRef = useRef(events)
   eventsRef.current = events
@@ -78,6 +81,7 @@ export function RichTextEditor({
         placeholder,
         onCreateLink: () => eventsRef.current?.onCreateLink?.() ?? true,
         controls,
+        linkMarkView,
       }),
       content: value,
       editable: isEditable,
@@ -93,38 +97,52 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
-      // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
-      // new editor reaches it only on the next render. Clear the API right away, so the effects
-      // of parent components never use a destroyed editor.
-      onDestroy: () => {
-        if (apiRef) {
-          apiRef.current = undefined
-        }
-      },
     },
     [isEditable, value],
   )
 
-  if (apiRef && !editor.isDestroyed) {
-    apiRef.current = getRichTextEditorApi(editor, (state) =>
-      eventsRef.current?.onSelectionChanged?.(state),
-    )
-  }
+  useImperativeHandle(
+    apiRef,
+    () =>
+      editor.isDestroyed
+        ? undefined
+        : getRichTextEditorApi(editor, (state) => eventsRef.current?.onSelectionChanged?.(state)),
+    [editor],
+  )
+
+  // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
+  // new editor reaches it only on the next render. Clear the API right away, so the effects
+  // of parent components never use a destroyed editor.
+  // The listener is attached to this particular editor rather than passed as the `onDestroy`
+  // option: useEditor routes the options' callbacks of all editors it creates to the latest
+  // options, so in StrictMode the destruction of the discarded editor from the double-invoked
+  // initializer would otherwise clear the API of the live one.
+  useEffect(() => {
+    if (!apiRef) return
+
+    const clearApi = () => {
+      apiRef.current = undefined
+    }
+    editor.on('destroy', clearApi)
+    return () => {
+      editor.off('destroy', clearApi)
+    }
+  }, [editor, apiRef])
 
   return (
-    <div style={style} className={clsx(styles.root, className)}>
-      <EditorContent
-        editor={editor}
-        className="content"
-        onKeyDown={(e) => {
-          events?.onKeyDown?.(e)
-          e.stopPropagation()
-        }}
-        onPaste={(e) => e.stopPropagation()}
-        onCopy={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={eventsRef.current?.onClick}
-      />
+    <div
+      style={style}
+      className={clsx(styles.root, className)}
+      onKeyDown={(e) => {
+        events?.onKeyDown?.(e)
+        e.stopPropagation()
+      }}
+      onPaste={(e) => e.stopPropagation()}
+      onCopy={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={eventsRef.current?.onClick}
+    >
+      <EditorContent editor={editor} className="content" />
     </div>
   )
 }

@@ -7,7 +7,11 @@ import {
   setSidePane,
   setSnackbar,
 } from '../../pages/tapestry/view-model/store-commands/tapestry'
-import { EditorSidePaneType, TapestrySearchParams } from '../../pages/tapestry/view-model'
+import {
+  EditorSidePaneType,
+  FloatingSidePaneType,
+  TapestrySearchParams,
+} from '../../pages/tapestry/view-model'
 import { AnnotationCommentInput } from './annotation-comment-input'
 import { AnnotationsTab } from './annotations-tab'
 import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
@@ -16,7 +20,7 @@ import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/ho
 export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = ['text']
 
 export interface ItemCommentsPaneProps {
-  commentsPaneType: EditorSidePaneType.ItemComments | EditorSidePaneType.ItemAnnotations
+  commentsPaneType: FloatingSidePaneType
   annotationId?: string
 }
 
@@ -37,15 +41,15 @@ export function ItemCommentsPane({ commentsPaneType, annotationId }: ItemComment
     return <CommentsList contextType="item" contextId={interactiveItem.dto.id} />
   }
 
-  // TODO: get comment size info on each tab in comment thread
-  // const inlineComments = interactiveItem?.commentThread?.size
+  const { size: totalComments, inlineCommentsCount } = interactiveItem.commentThread ?? {}
+  const generalCommentsCount = (totalComments ?? 0) - (inlineCommentsCount ?? 0)
 
   return (
     <div className={styles.root}>
       <TabPanel
         tabs={{
-          'item-annotations': 'Inline',
-          'item-comments': 'General',
+          'item-annotations': `Inline ${inlineCommentsCount ? `(${inlineCommentsCount})` : ''}`,
+          'item-comments': `General ${generalCommentsCount ? `(${generalCommentsCount})` : ''}`,
         }}
         selected={commentsPaneType}
         onSelect={(tabId) => {

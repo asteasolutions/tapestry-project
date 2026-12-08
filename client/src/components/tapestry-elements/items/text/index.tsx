@@ -32,6 +32,7 @@ import { useNavigationState } from 'tapestry-core-client/src/components/tapestry
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
 import styles from './styles.module.css'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import clsx from 'clsx'
 
 const BACKGROUND_COLORS: Record<LiteralColor, string> = COLOR_PRESETS
 
@@ -102,6 +103,7 @@ export const FOREGROUND_COLORS = omit(BACKGROUND_COLORS, TRANSPARENT)
 export const TextItem = memo(({ id }: TapestryItemProps) => {
   const editorAPI = useRef<RichTextEditorApi>(undefined)
   const dto = useTapestryData(`items.${id}.dto`) as TextItemDto
+  const annotationsHidden = useTapestryData(`items.${id}.inlineCommentsHidden`)
   const {
     id: tapestryId,
     interactionMode,
@@ -234,6 +236,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <TextItemViewer
         id={id}
+        className={clsx(styles.root, { [styles.hideAnnotations]: annotationsHidden })}
         apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
