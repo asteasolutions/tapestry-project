@@ -132,7 +132,7 @@ export function RichTextEditor({
     <div
       style={style}
       className={clsx(styles.root, className)}
-      onKeyDown={(e) => {
+      onKeyDownCapture={(e) => {
         events?.onKeyDown?.(e)
         e.stopPropagation()
       }}
