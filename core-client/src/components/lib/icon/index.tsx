@@ -26,6 +26,7 @@ const ICONS = [
   'auto_stories',
   'autoplay',
   'bar_chart',
+  'block',
   'bookmark',
   'call',
   'cancel',
