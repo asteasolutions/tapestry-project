@@ -66,9 +66,7 @@ export function useItemCommentsPanelFit<T extends HTMLElement = HTMLDivElement>(
       scale: newScale,
     }
 
-    dispatch((_, { store }) => {
-      store.dispatch(transformViewport(newTransform, true))
-    })
+    dispatch(transformViewport(newTransform, true))
 
     // Viewport should be moved only when opening the new item comments panel
     // eslint-disable-next-line react-hooks/exhaustive-deps
