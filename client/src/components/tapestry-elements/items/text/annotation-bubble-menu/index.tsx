@@ -44,10 +44,9 @@ async function waitForPendingRequests(store: Store<EditableTapestryViewModel>) {
 export interface AnnotationBubbleMenuProps {
   editorAPI: React.RefObject<RichTextEditorApi | undefined>
   itemId: string
-  onAction: (action: 'highlight' | 'comment', selection: { from: number; to: number }) => void
 }
 
-export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: AnnotationBubbleMenuProps) {
+export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenuProps) {
   const [wasAdding, setWasAdding] = useState(false)
   const dispatch = useDispatch()
   const pendingAnnotation = useTapestryData('pendingAnnotation')
@@ -156,7 +155,6 @@ export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: Annotation
           const selection = getEditorSelection(HIGHLIGHT_DECORATION_KEY)
           if (!selection) return
 
-          onAction('highlight', selection)
           void createHighlight(selection.from, selection.to)
         }}
         tooltip={{ children: 'Highlight selection', side: 'bottom' }}
@@ -181,7 +179,6 @@ export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: Annotation
             }),
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
-          onAction('comment', selection)
         }}
         tooltip={{ children: 'Annotate selection', side: 'bottom' }}
       >
