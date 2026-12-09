@@ -19,11 +19,9 @@ import {
 import {
   EditableTapestryViewModel,
   EditorSidePaneType,
-  TapestrySearchParams,
 } from '../../../../../pages/tapestry/view-model'
 import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
-import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { resource } from '../../../../../services/rest-resources'
 import { Store } from 'tapestry-core-client/src/lib/store'
 
@@ -60,9 +58,8 @@ export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: Annotation
 
   const store = useTapestryStore()
   const { reload } = useTapestryDataSyncCommands()
-  const focusElement = useFocusElement<TapestrySearchParams>()
 
-  const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
+  const { trigger: createHighlight } = useAsyncAction(
     async ({ signal }, from: number, to: number) => {
       try {
         await waitForPendingRequests(store)
@@ -76,7 +73,6 @@ export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: Annotation
           setPendingAnnotation(null),
           setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }),
         )
-        focusElement(itemId, { annotationId })
       } catch {
         dispatch(setSnackbar({ content: 'Error while creating highlight', variant: 'error' }))
       } finally {
@@ -156,7 +152,6 @@ export function AnnotationBubbleMenu({ editorAPI, itemId, onAction }: Annotation
         aria-label="Highlight selection"
         variant="tertiary"
         className={styles.menuButton}
-        disabled={creatingHighlight}
         onClick={() => {
           const selection = getEditorSelection(HIGHLIGHT_DECORATION_KEY)
           if (!selection) return
