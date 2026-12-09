@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useLocation } from 'react-router'
 import { Modal } from 'tapestry-core-client/src/components/lib/modal/index'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
@@ -17,17 +16,21 @@ const FEATURES: { icon: IconName; label: string }[] = [
   { icon: 'code', label: 'Open source' },
 ]
 
-export function LoginMenu() {
-  const [menuOpen, setMenuOpen] = useState(false)
+interface LoginMenuProps {
+  open: boolean
+  onOpenChange: (open: boolean) => unknown
+}
+
+export function LoginMenu({ open, onOpenChange }: LoginMenuProps) {
   const { pathname } = useLocation()
   const isSite = pathname === '/' || pathname.startsWith('/about')
 
   return (
     <>
-      <Button onClick={() => setMenuOpen(true)}>{isSite ? 'Try Tapestries' : 'Log in'}</Button>
+      <Button onClick={() => onOpenChange(true)}>{isSite ? 'Try Tapestries' : 'Log in'}</Button>
 
-      {menuOpen && (
-        <Modal onClose={() => setMenuOpen(false)} classes={{ root: styles.root }}>
+      {open && (
+        <Modal onClose={() => onOpenChange(false)} classes={{ root: styles.root }}>
           <div className={styles.header}>
             <SvgIcon Icon={Logo} size={44} viewBox="0 0 32 32" />
             <Text variant="h5" style={{ fontWeight: 600 }}>

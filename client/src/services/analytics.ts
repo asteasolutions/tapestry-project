@@ -24,13 +24,17 @@ export type ClickTarget =
   | 'Banner Join a circle'
   | 'Banner Remind me in 14 days'
 
-export type AnalyticsEvent = `Click: ${ClickTarget}` | 'Sign up cancelled' | 'Sign up completed'
+export type AnalyticsEvent =
+  | `Click: ${ClickTarget}`
+  | 'Sign up cancelled'
+  | 'Sign up completed'
+  | 'Sign up use case'
 
 export const isAnalyticsEnabled = !!config.plausibleDomain
 
-export function trackEvent(name: AnalyticsEvent) {
+export function trackEvent(name: AnalyticsEvent, props?: Record<string, string>) {
   if (!isAnalyticsEnabled) return
-  track(name, {})
+  track(name, { props })
 }
 
 export function clickTracking(target: ClickTarget) {

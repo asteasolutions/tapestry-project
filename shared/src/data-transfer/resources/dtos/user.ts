@@ -14,3 +14,8 @@ export interface UserDto extends BaseResourceDto {
 }
 
 export type PublicUserProfileDto = Omit<UserDto, 'email' | 'role'>
+
+export interface UsernameAvailabilityDto {
+  username: string
+  available: boolean
+}

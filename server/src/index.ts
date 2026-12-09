@@ -17,6 +17,7 @@ import { errorHandler } from './errors/index.js'
 import { assetURLs } from './resources/asset-urls.js'
 import { users } from './resources/users.js'
 import { publicUserProfiles } from './resources/public-user-profiles.js'
+import { usernameAvailability } from './resources/username-availability.js'
 import { tapestryInvitations } from './resources/tapestry-invitations.js'
 import { comments } from './resources/comments.js'
 import { proxy } from './resources/proxy.js'
@@ -80,6 +81,7 @@ app.use(
   bindEndpoints(resources.sessions, sessions),
   bindEndpoints(resources.users, users),
   bindEndpoints(resources.publicUserProfiles, publicUserProfiles),
+  bindEndpoints(resources.usernameAvailability, usernameAvailability),
   bindEndpoints(resources.tapestryInvitations, tapestryInvitations),
   bindEndpoints(resources.tapestryAccess, tapestryAccess),
   bindEndpoints(resources.tapestryInteractions, tapestryInteractions),

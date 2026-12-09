@@ -12,3 +12,8 @@ export const UserSchema = BaseResourceSchema.extend({
 })
 
 export const PublicUserProfileSchema = UserSchema.omit({ email: true, role: true })
+
+export const UsernameAvailabilitySchema = z.object({
+  username: z.string(),
+  available: z.boolean(),
+})

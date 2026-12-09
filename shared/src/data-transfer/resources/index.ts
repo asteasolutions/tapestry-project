@@ -4,7 +4,7 @@ import { IO } from './types.js'
 import { ItemCreateSchema, ItemSchema, ItemUpdateSchema } from './schemas/item.js'
 import { RelCreateSchema, RelSchema, RelUpdateSchema } from './schemas/rel.js'
 import { SessionCreateSchema, SessionSchema } from './schemas/session.js'
-import { PublicUserProfileSchema, UserSchema } from './schemas/user.js'
+import { PublicUserProfileSchema, UsernameAvailabilitySchema, UserSchema } from './schemas/user.js'
 import { AssetURLCreateSchema, AssetURLSchema } from './schemas/asset-url.js'
 import {
   TapestryInvitationCreateParams,
@@ -22,7 +22,7 @@ import { ItemCreateDto, ItemDto, ItemUpdateDto } from './dtos/item.js'
 import { RelCreateDto, RelDto, RelUpdateDto } from './dtos/rel.js'
 import { CommentCreateDto, CommentDto, CommentUpdateDto } from './dtos/comment.js'
 import { CommentThreadsDto } from './dtos/comment-threads.js'
-import { PublicUserProfileDto, UserDto } from './dtos/user.js'
+import { PublicUserProfileDto, UserDto, UsernameAvailabilityDto } from './dtos/user.js'
 import { SessionCreateDto, SessionDto } from './dtos/session.js'
 import { AssetURLCreateDto, AssetURLDto } from './dtos/asset-url.js'
 import {
@@ -218,6 +218,12 @@ export const resources = {
   publicUserProfiles: createRESTEndpoints<IO<PublicUserProfileDto>>()({
     name: 'public-user-profiles',
     schema: PublicUserProfileSchema,
+    endpoints: 'r',
+    requireAuth: '',
+  }),
+  usernameAvailability: createRESTEndpoints<IO<UsernameAvailabilityDto>>()({
+    name: 'username-availability',
+    schema: UsernameAvailabilitySchema,
     endpoints: 'r',
     requireAuth: '',
   }),
