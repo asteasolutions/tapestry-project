@@ -1,0 +1,11 @@
+.root {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+
+  .description {
+    color: var(--theme-text-tertiary);
+    padding: 5px 20px 15px;
+    border-bottom: 1px solid var(--theme-border-subtle);
+  }
+}
