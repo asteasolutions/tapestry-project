@@ -142,7 +142,7 @@ export const resources = {
     schema: ItemWithAnnotationsSchema,
     endpoints: 'crudl',
     requireAuth: 'cud',
-    allowedIncludes: ['itemAnnotations.author', 'itemAnnotations.commentThread'],
+    allowedIncludes: ['annotations.author', 'annotations.commentThread'],
     createParamsSchema: ItemCreateSchema,
     updateParamsSchema: ItemUpdateSchema,
   }),

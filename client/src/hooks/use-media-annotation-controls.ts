@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { MediaMarker, MediaPlayerApi } from 'tapestry-core-client/src/components/lib/media-player'
-import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import {
   useDispatch,
@@ -18,14 +17,12 @@ import { resource } from '../services/rest-resources'
 
 export function useMediaAnnotationControls(itemId: string) {
   const dispatch = useDispatch()
-  const annotations = useTapestryData(`items.${itemId}.dto`)?.itemAnnotations ?? []
+  const annotations = useTapestryData(`items.${itemId}.dto`)?.annotations ?? []
   const { reload } = useTapestryDataSyncCommands()
 
   const apiRef = useRef<MediaPlayerApi>(null)
   const [currentTime, setCurrentTime] = useState(0)
 
-  //TODO: fix the focus when new logic for focusing comes
-  const focusElement = useFocusElement<TapestrySearchParams>()
   const { params, locationState } = useNavigationState<TapestrySearchParams>()
   const focusedAnnotationId = params.focus === itemId ? params.annotationId : undefined
   const focusedStartTime = annotations.find((a) => a.id === focusedAnnotationId)?.startTime
@@ -40,9 +37,11 @@ export function useMediaAnnotationControls(itemId: string) {
     apiRef.current?.seek(focusedStartTime)
   }, [focusedStartTime, navigationTimestamp])
 
-  const openAnnotation = (annotationId: string) => {
-    //TODO: change when focus logic changes
-    focusElement(itemId, { annotationId })
+  const openAnnotation = (annotationId: string, startTime?: number | null) => {
+    if (typeof startTime === 'number') {
+      apiRef.current?.pause()
+      apiRef.current?.seek(startTime)
+    }
     dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
   }
 
@@ -73,7 +72,8 @@ export function useMediaAnnotationControls(itemId: string) {
     playerProps: {
       apiRef,
       markers,
-      onMarkerClick: openAnnotation,
+      onMarkerClick: (annotationId: string) =>
+        openAnnotation(annotationId, annotations.find((a) => a.id === annotationId)?.startTime),
       onTimeChange: setCurrentTime,
     },
     toolbarProps: {

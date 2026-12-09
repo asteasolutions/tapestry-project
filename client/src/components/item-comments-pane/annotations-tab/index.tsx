@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useMemo } from 'react'
 import { EditableItemViewModel, EditorSidePaneType } from '../../../pages/tapestry/view-model'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
@@ -54,29 +54,20 @@ export function AnnotationsTab({
   )
 
   const annotations = useMemo((): AnnotationsListItem[] | undefined => {
-    if (!itemDto.itemAnnotations) {
+    if (!itemDto.annotations) {
       return
     }
     if (itemDto.type === 'video' || itemDto.type === 'audio') {
-      return sortBy(itemDto.itemAnnotations, [(a) => a.startTime ?? 0]).map((data) => ({
+      return sortBy(itemDto.annotations, [(a) => a.startTime ?? 0]).map((data) => ({
         id: data.id,
         data,
       }))
     }
     if (itemDto.type === 'text') {
-      const annotationsMap = arrayToIdMap(itemDto.itemAnnotations)
+      const annotationsMap = arrayToIdMap(itemDto.annotations)
       return textAnnotationIds.map((id) => ({ id, data: annotationsMap[id] }))
     }
-  }, [itemDto.itemAnnotations, itemDto.type, textAnnotationIds])
-
-  //This case is for collaboration: if other user adds a new comment, reload the item
-  const textAnnotationIdsKey = textAnnotationIds.join()
-  const hasMissingAnnotations = !!annotations?.some(({ data }) => !data)
-  useEffect(() => {
-    if (hasMissingAnnotations) {
-      reload({ items: [itemDto.id] })
-    }
-  }, [textAnnotationIdsKey, hasMissingAnnotations, reload, itemDto.id])
+  }, [itemDto.annotations, itemDto.type, textAnnotationIds])
 
   if (!annotations) {
     return <LoadingLogoIcon />

@@ -402,7 +402,7 @@ const patchCommands: Record<TapestryResourceName, PatchCommand> = {
       updateItem(id, (item) => {
         const dto = ItemWithAnnotationsSchema.parse(value)
         //Annotations are not in every response, so keep the loaded ones
-        item.dto = { ...dto, itemAnnotations: dto.itemAnnotations ?? item.dto.itemAnnotations }
+        item.dto = { ...dto, annotations: dto.annotations ?? item.dto.annotations }
       }),
   },
   rels: {

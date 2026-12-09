@@ -17,7 +17,7 @@ export interface AnnotationDto extends BaseResourceDto {
 }
 
 export type ItemWithAnnotationsDto = ItemDto & {
-  itemAnnotations?: AnnotationDto[] | null
+  annotations?: AnnotationDto[] | null
 }
 
 type BaseAnnotationCreateDto = Omit<

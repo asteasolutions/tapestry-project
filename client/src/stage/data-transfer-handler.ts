@@ -127,7 +127,7 @@ export function sanitizeForCopy(item: ItemWithAnnotationsDto): Omit<ItemCreateDt
     'tapestryId',
     'groupId',
     'thumbnail',
-    'itemAnnotations',
+    'annotations',
   )
 
   if (item.type === 'text') {

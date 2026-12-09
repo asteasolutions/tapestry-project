@@ -23,7 +23,7 @@ export const AnnotationSchema = z.object({
 })
 
 export const ItemWithAnnotationsSchema = ItemSchema.and(
-  z.object({ itemAnnotations: AnnotationSchema.array().nullish() }),
+  z.object({ annotations: AnnotationSchema.array().nullish() }),
 )
 
 const BaseAnnotationCreateSchema = AnnotationSchema.omit({

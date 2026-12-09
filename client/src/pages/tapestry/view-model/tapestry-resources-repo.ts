@@ -209,9 +209,7 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
         resource('items'),
         {
           filter: { ...idFilter(itemIds), 'tapestryId:eq': this.tapestryId },
-          include: itemIds
-            ? ['itemAnnotations.author', 'itemAnnotations.commentThread']
-            : undefined,
+          include: itemIds ? ['annotations.author', 'annotations.commentThread'] : undefined,
         },
         signal,
       )
@@ -278,9 +276,9 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
     local: TypeMap[K]['resource'],
     remote: TypeMap[K]['resource'],
   ) {
-    const { itemAnnotations } = remote as ItemWithAnnotationsDto
-    if (resourceName === 'items' && itemAnnotations !== undefined) {
-      return { ...local, itemAnnotations }
+    const { annotations } = remote as ItemWithAnnotationsDto
+    if (resourceName === 'items' && annotations !== undefined) {
+      return { ...local, annotations }
     }
   }
 

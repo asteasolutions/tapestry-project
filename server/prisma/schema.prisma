@@ -245,7 +245,7 @@ model Item {
   comments                     Comment[]
   presentationSteps            PresentationStep[]
   referencingAttachments       AiChatMessageAttachment[]
-  itemAnnotations              ItemAnnotation[]
+  annotations                  ItemAnnotation[]
 
   @@index([tapestryId])
   @@index([thumbnailId])

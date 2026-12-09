@@ -46,8 +46,8 @@ async function processItemAnnotations(
   items: ItemWithAnnotationsDto[],
   include: ReadParamsDto['include'],
 ) {
-  if (include?.includes('itemAnnotations.commentThread')) {
-    await includeCommentThreads(items.flatMap((item) => item.itemAnnotations ?? []))
+  if (include?.includes('annotations.commentThread')) {
+    await includeCommentThreads(items.flatMap((item) => item.annotations ?? []))
   }
   return items
 }
