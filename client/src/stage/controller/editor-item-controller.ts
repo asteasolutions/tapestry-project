@@ -24,6 +24,7 @@ import {
   HoveredGroup,
   HoveredItem,
   HoveredMultiselection,
+  TapestryElementRef,
 } from 'tapestry-core-client/src/view-model'
 import { getSelectionItems, isItemInSelection } from 'tapestry-core-client/src/view-model/utils'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
@@ -60,6 +61,7 @@ import {
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
 import { SUPPORTING_ANNOTATION_ITEM_TYPES } from '../../components/item-comments-pane'
+import { isItemCommentsPaneType } from '../../components/item-comments-panel'
 
 type EventTypesMap = {
   resizeHandler: EventTypes<DomDragHandler>
@@ -83,7 +85,19 @@ function getDraggedItem(event: DragEvent<HoveredDragTarget> | DragStartEvent<Hov
   }
 }
 
-function determineItemCommentsPanel(item?: EditableItemViewModel) {
+function determineItemCommentsPanel(
+  item?: EditableItemViewModel,
+  interactiveElement?: TapestryElementRef | null,
+  currentSidePane?: EditorSidePaneType,
+) {
+  if (
+    interactiveElement &&
+    interactiveElement.modelId === item?.dto.id &&
+    isItemCommentsPaneType(currentSidePane)
+  ) {
+    return null
+  }
+
   if (
     item &&
     SUPPORTING_ANNOTATION_ITEM_TYPES.includes(item.dto.type) &&
@@ -91,6 +105,7 @@ function determineItemCommentsPanel(item?: EditableItemViewModel) {
   ) {
     return EditorSidePaneType.ItemAnnotations
   }
+
   return EditorSidePaneType.ItemComments
 }
 
@@ -185,7 +200,11 @@ export class EditorItemController extends ItemController {
         setInteractiveElement({ modelType: hoverTarget.type, modelId: hoverTarget.modelId }),
         hoverTarget.type === 'item'
           ? setSidePane(
-              determineItemCommentsPanel(this.editorStore.get(`items.${hoverTarget.modelId}`)),
+              determineItemCommentsPanel(
+                this.editorStore.get(`items.${hoverTarget.modelId}`),
+                this.editorStore.get('interactiveElement'),
+                this.editorStore.get('displaySidePane.type'),
+              ),
             )
           : setSidePane(EditorSidePaneType.RelComments),
       )
