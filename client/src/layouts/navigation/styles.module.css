@@ -1,8 +1,9 @@
 .root {
   height: 100%;
   display: grid;
-  grid-template-rows: 80px 1fr 50px;
+  grid-template-rows: var(--navigation-height) 1fr 50px;
 
+  --navigation-height: 64px;
   --padding-navigation-x: 100px;
 
   @media screen and (width <= 1200px) {

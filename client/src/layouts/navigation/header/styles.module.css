@@ -5,6 +5,7 @@
   z-index: 2;
   align-items: center;
   gap: 25px;
+  height: var(--navigation-height);
   padding: 0 var(--padding-navigation-x);
   background-color: var(--theme-background-primary);
 
@@ -35,7 +36,7 @@
       &::after {
         content: '';
         position: absolute;
-        bottom: -2px;
+        bottom: calc(50% - var(--navigation-height) / 2);
         left: 0;
         right: 0;
         height: 2px;
