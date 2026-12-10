@@ -58,7 +58,6 @@ import { EventTypes } from 'tapestry-core-client/src/lib/events/typed-events'
 import { createEventRegistry } from 'tapestry-core-client/src/lib/events/event-registry'
 import { SOCKET_ID_HEADER } from 'tapestry-shared/src/data-transfer/socket/types'
 import { APIError } from '../../../errors'
-import { ItemWithAnnotationsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 const TAPESTRY_RESOURCES = [
   'tapestries',
@@ -276,7 +275,7 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
     local: TypeMap[K]['resource'],
     remote: TypeMap[K]['resource'],
   ) {
-    const { annotations } = remote as ItemWithAnnotationsDto
+    const { annotations } = remote as ItemDto
     if (resourceName === 'items' && annotations !== undefined) {
       return { ...local, annotations }
     }

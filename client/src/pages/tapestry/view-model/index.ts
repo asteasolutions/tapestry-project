@@ -25,10 +25,7 @@ import { PublicUserProfileDto } from 'tapestry-shared/src/data-transfer/resource
 import { IdMap } from 'tapestry-core/src/utils'
 import { RequiredFields } from 'tapestry-core/src/type-utils'
 import { ViewportLimits } from 'tapestry-core-client/src/view-model/utils'
-import {
-  AnnotationCreateDto,
-  ItemWithAnnotationsDto,
-} from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
+import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export type TapestrySearchParams = {
   focus?: string
@@ -118,9 +115,7 @@ interface ItemCommentThread extends CommentThread {
   inlineCommentsCount: number
 }
 
-export interface EditableItemViewModel<
-  I extends ItemDto = ItemWithAnnotationsDto,
-> extends ItemViewModel<I> {
+export interface EditableItemViewModel<I extends ItemDto = ItemDto> extends ItemViewModel<I> {
   readonly commentThread?: ItemCommentThread
 
   readonly dragState?: ItemDragState | null

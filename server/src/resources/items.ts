@@ -26,7 +26,6 @@ import { Path, WithOptional } from 'tapestry-core/src/type-utils.js'
 import { queue } from '../tasks/index.js'
 import { Item, Prisma } from '../../prisma/generated/prisma/client.js'
 import { includeCommentThreads } from './annotations.js'
-import { ItemWithAnnotationsDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation.js'
 
 type ItemWithRequiredAssets = Prisma.ItemGetPayload<{
   include: { thumbnail: { include: { renditions: true } } }
@@ -42,10 +41,7 @@ function parseItemIncludes(include: ReadParamsDto['include']) {
   return parseIncludes('Item', ['thumbnail.renditions', ...(include ?? [])])
 }
 
-async function processItemAnnotations(
-  items: ItemWithAnnotationsDto[],
-  include: ReadParamsDto['include'],
-) {
+async function processItemAnnotations(items: ItemDto[], include: ReadParamsDto['include']) {
   if (include?.includes('annotations.commentThread')) {
     await includeCommentThreads(items.flatMap((item) => item.annotations ?? []))
   }

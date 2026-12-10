@@ -1,23 +1,9 @@
-import { ItemAnnotationCommentThreadDto } from './comment-threads'
+import { BaseAnnotationDto } from './base-annotation'
 import { BaseResourceDto } from './common'
 import { ItemDto } from './item'
-import { PublicUserProfileDto } from './user'
 
-export interface AnnotationDto extends BaseResourceDto {
-  isHighlight: boolean
-  itemId: string
-  authorId: string
-  startTime: number | null
+export interface AnnotationDto extends BaseAnnotationDto {
   item?: ItemDto | null
-  author?: PublicUserProfileDto | null
-  commentThread?: Omit<
-    ItemAnnotationCommentThreadDto,
-    'id' | 'contextId' | 'contextType' | 'createdAt' | 'updatedAt'
-  > | null
-}
-
-export type ItemWithAnnotationsDto = ItemDto & {
-  annotations?: AnnotationDto[] | null
 }
 
 type BaseAnnotationCreateDto = Omit<

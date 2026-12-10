@@ -1,30 +1,11 @@
 import z from 'zod'
-import { BaseResourceSchema } from './common'
 import { ItemSchema } from './item'
 import { baseResourcePropsMask } from '../types'
-import { PublicUserProfileSchema } from './user'
-import { ItemAnnotationCommentThreadSchema } from './comment-threads'
+import { BaseAnnotationSchema } from './base-annotation'
 
-export const AnnotationSchema = z.object({
-  ...BaseResourceSchema.shape,
-  isHighlight: z.boolean(),
-  itemId: z.string(),
-  startTime: z.number().int().nullable(),
-  authorId: z.string(),
+export const AnnotationSchema = BaseAnnotationSchema.extend({
   item: ItemSchema.nullish(),
-  author: PublicUserProfileSchema.nullish(),
-  commentThread: ItemAnnotationCommentThreadSchema.omit({
-    id: true,
-    contextId: true,
-    contextType: true,
-    createdAt: true,
-    updatedAt: true,
-  }).nullish(),
 })
-
-export const ItemWithAnnotationsSchema = ItemSchema.and(
-  z.object({ annotations: AnnotationSchema.array().nullish() }),
-)
 
 const BaseAnnotationCreateSchema = AnnotationSchema.omit({
   ...baseResourcePropsMask,
