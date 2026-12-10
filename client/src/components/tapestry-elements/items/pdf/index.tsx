@@ -47,6 +47,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       'screenshotMode',
     ])
   const isInteractive = interactiveElement?.modelId === id
+  const annotationsHidden = useTapestryData(`items.${id}.inlineCommentsHidden`)
   const { user } = useSession()
 
   const { data: annotations } = useAsync(
@@ -77,7 +78,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const focusedAnnotation = annotations?.find((a) => a.id === focusedAnnotationId)
   const timestamp = locationState?.timestamp
 
-  const scrolledTimestamp = useRef<number>(null)
+  const scrolledTimestamp = useRef<number>(undefined)
   useEffect(() => {
     // Scroll to annotation's start
     const { page, quadPoints } = focusedAnnotation?.pdfRegions?.[0] ?? {}
@@ -197,7 +198,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         renderPageOverlay={(pageNumber) =>
           !screenshotMode && (
             <PdfAnnotationLayer
-              regions={regionsByPage[pageNumber] ?? []}
+              regions={annotationsHidden ? [] : (regionsByPage[pageNumber] ?? [])}
               focusedAnnotationId={focusedAnnotationId}
               pendingQuadPoints={
                 pendingPdfAnnotation?.pdfRegions.find((r) => r.page === pageNumber)?.quadPoints
