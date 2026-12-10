@@ -3,13 +3,16 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  justify-content: space-between;
   align-items: center;
+  gap: 25px;
+  height: var(--navigation-height);
   padding: 0 var(--padding-navigation-x);
   background-color: var(--theme-background-primary);
 
   .mobile-nav-button {
     --bg-color: white;
+
+    display: none;
   }
 
   .icon-link {
@@ -20,6 +23,11 @@
     display: flex;
     align-items: center;
     gap: 25px;
+    white-space: nowrap;
+
+    @media screen and (width <= 1200px) {
+      gap: 8px;
+    }
 
     .active {
       color: var(--theme-text-brand);
@@ -28,16 +36,41 @@
       &::after {
         content: '';
         position: absolute;
-        bottom: -2px;
+        bottom: calc(50% - var(--navigation-height) / 2);
         left: 0;
         right: 0;
         height: 2px;
         background-color: var(--theme-text-brand);
       }
     }
+  }
 
-    @media screen and (width <= 380px) {
-      gap: 5px;
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  @media screen and (width <= 600px) {
+    .mobile-nav-button {
+      display: flex;
+    }
+
+    .navigation {
+      display: none;
+    }
+  }
+
+  &.portal {
+    @media screen and (width <= 850px) {
+      .mobile-nav-button {
+        display: flex;
+      }
+
+      .navigation {
+        display: none;
+      }
     }
   }
 }

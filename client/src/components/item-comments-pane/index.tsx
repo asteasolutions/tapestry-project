@@ -41,15 +41,15 @@ export function ItemCommentsPane({ commentsPaneType, annotationId }: ItemComment
     return <CommentsList contextType="item" contextId={interactiveItem.dto.id} />
   }
 
-  // TODO: get comment size info on each tab in comment thread
-  // const inlineComments = interactiveItem?.commentThread?.size
+  const { size: totalComments, inlineCommentsCount } = interactiveItem.commentThread ?? {}
+  const generalCommentsCount = (totalComments ?? 0) - (inlineCommentsCount ?? 0)
 
   return (
     <div className={styles.root}>
       <TabPanel
         tabs={{
-          'item-annotations': 'Inline',
-          'item-comments': 'General',
+          'item-annotations': `Inline ${inlineCommentsCount ? `(${inlineCommentsCount})` : ''}`,
+          'item-comments': `General ${generalCommentsCount ? `(${generalCommentsCount})` : ''}`,
         }}
         selected={commentsPaneType}
         onSelect={(tabId) => {

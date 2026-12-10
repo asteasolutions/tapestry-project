@@ -7,6 +7,37 @@ import { serialize } from '../transformers/index.js'
 import { commentDtoToDb } from '../transformers/comment.js'
 import { BadRequestError } from '../errors/index.js'
 import { Prisma } from '../../prisma/generated/prisma/client.js'
+import { partition } from 'lodash-es'
+import { CommentCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment.js'
+
+// Replies are always loaded with their authors, oldest first. Deleted replies are omitted, since unlike
+// top-level comments, they don't need to be kept as placeholders.
+function parseCommentIncludes(include: string[] | null | undefined) {
+  const [replyIncludes, otherIncludes] = partition(include, (i) => i === 'replies')
+  const includes = parseIncludes('Comment', otherIncludes)
+  if (replyIncludes.length === 0) return includes
+
+  return {
+    ...includes,
+    replies: {
+      where: { deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      include: { author: true },
+    },
+  } satisfies Prisma.CommentInclude
+}
+
+async function validateReply(body: CommentCreateDto) {
+  if (body.contextType !== 'comment') return
+
+  const parent = await prisma.comment.findUnique({ where: { id: body.contextId } })
+  // Replies can only be added to live top-level comments in the same tapestry
+  const isValidParent =
+    parent?.tapestryId === body.tapestryId && parent.contextType !== 'comment' && !parent.deletedAt
+  if (!isValidParent) {
+    throw new BadRequestError('Invalid parent comment')
+  }
+}
 
 async function canViewComment(userId: string | null, commentId: string) {
   const comment = await prisma.comment.findUniqueOrThrow({
@@ -42,6 +73,7 @@ export const comments: RESTResourceImpl<Resources['comments'], never> = {
       if (body.contextType === 'tapestry' && body.contextId !== body.tapestryId) {
         throw new BadRequestError()
       }
+      await validateReply(body)
 
       const createData = {
         ...commentDtoToDb(body, ['id', 'createdAt', 'updatedAt', 'authorId']),
@@ -58,7 +90,7 @@ export const comments: RESTResourceImpl<Resources['comments'], never> = {
 
       const dbComment = await prisma.comment.create({
         data: createData,
-        include: parseIncludes('Comment', query.include),
+        include: parseCommentIncludes(query.include),
       })
 
       return serialize('Comment', dbComment)
@@ -67,7 +99,7 @@ export const comments: RESTResourceImpl<Resources['comments'], never> = {
     read: async ({ pathParams: { id }, query }) => {
       const dbComment = await prisma.comment.findUniqueOrThrow({
         where: { id },
-        include: parseIncludes('Comment', query.include),
+        include: parseCommentIncludes(query.include),
       })
       return serialize('Comment', dbComment)
     },
@@ -76,7 +108,7 @@ export const comments: RESTResourceImpl<Resources['comments'], never> = {
       const dbComment = await prisma.comment.update({
         where: { id },
         data: body,
-        include: parseIncludes('Comment', query.include),
+        include: parseCommentIncludes(query.include),
       })
 
       return serialize('Comment', dbComment)
@@ -92,7 +124,7 @@ export const comments: RESTResourceImpl<Resources['comments'], never> = {
       const total = await prisma.comment.count({ where })
       const comments = await prisma.comment.findMany({
         where,
-        include: parseIncludes('Comment', query.include),
+        include: parseCommentIncludes(query.include),
         orderBy: filter.orderBy,
         skip: filter.skip,
         take: filter.limit,

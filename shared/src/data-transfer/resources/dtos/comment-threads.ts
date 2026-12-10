@@ -20,6 +20,7 @@ export interface TapestryCommentThreadDto extends BaseCommentThreadDto {
 export interface ItemCommentThreadDto extends BaseCommentThreadDto {
   contextType: ItemCommentDto['contextType']
   firstComment: ItemCommentDto | ItemAnnotationCommentDto
+  inlineCommentsCount: number
 }
 
 export interface RelCommentThreadDto extends BaseCommentThreadDto {

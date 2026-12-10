@@ -76,6 +76,8 @@ import { fetchBitmap } from 'tapestry-core-client/src/lib/file'
 import { sanitizeForCopy } from '../../stage/data-transfer-handler'
 import { ItemCreateSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/item'
 
+const ELEMENT_TOOLBAR_PADDING = 115
+
 export const EDITABLE_TAPESTRY_PROPS = [
   'background',
   'startView',
@@ -204,6 +206,10 @@ export function fromTapestryDto(
   )
   const editableTapestryViewModel: EditableTapestryViewModel = {
     ...baseViewModel,
+    viewport: {
+      ...baseViewModel.viewport,
+      elementToolbarPadding: ELEMENT_TOOLBAR_PADDING,
+    },
     disableOptimizations: mode === 'edit' || deoptimize,
     screenshotMode,
     items: Object.fromEntries(tapestry.items?.map((item) => [item.id, { dto: item }]) ?? []),

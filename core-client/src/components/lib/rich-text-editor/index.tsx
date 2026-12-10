@@ -1,4 +1,4 @@
-import { Editor, EditorContent, FocusPosition, useEditor } from '@tiptap/react'
+import { Editor, EditorContent, FocusPosition, MarkViewRenderer, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
 import { MouseEventHandler, useEffect, useRef } from 'react'
@@ -45,6 +45,7 @@ function getRichTextEditorApi(
 
 export type RichTextEditorEvents<C extends Controls = Controls> = {
   onChange?: (value: string) => unknown
+  onBlur?: () => unknown
   onCreate?: (editor: Editor) => unknown
   onSelectionChanged?: (state: SelectionState) => unknown
   onClick?: MouseEventHandler<HTMLDivElement>
@@ -58,6 +59,7 @@ export interface RichTextEditorProps<C extends Controls = Controls> extends Prop
   placeholder?: string
   events?: RichTextEditorEvents<C>
   controls?: C
+  linkMarkView?: MarkViewRenderer
 }
 
 export function RichTextEditor({
@@ -69,6 +71,7 @@ export function RichTextEditor({
   events,
   className,
   controls,
+  linkMarkView,
 }: RichTextEditorProps) {
   const eventsRef = useRef(events)
   eventsRef.current = events
@@ -78,6 +81,7 @@ export function RichTextEditor({
         placeholder,
         onCreateLink: () => eventsRef.current?.onCreateLink?.() ?? true,
         controls,
+        linkMarkView,
       }),
       content: value,
       editable: isEditable,
@@ -101,8 +105,9 @@ export function RichTextEditor({
           apiRef.current = undefined
         }
       },
+      onBlur: () => eventsRef.current?.onBlur?.(),
     },
-    [isEditable, value],
+    [isEditable],
   )
 
   if (apiRef && !editor.isDestroyed) {
@@ -131,19 +136,19 @@ export function RichTextEditor({
   }, [editor, apiRef])
 
   return (
-    <div style={style} className={clsx(styles.root, className)}>
-      <EditorContent
-        editor={editor}
-        className="content"
-        onKeyDown={(e) => {
-          events?.onKeyDown?.(e)
-          e.stopPropagation()
-        }}
-        onPaste={(e) => e.stopPropagation()}
-        onCopy={(e) => e.stopPropagation()}
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={eventsRef.current?.onClick}
-      />
+    <div
+      style={style}
+      className={clsx(styles.root, className)}
+      onKeyDownCapture={(e) => {
+        events?.onKeyDown?.(e)
+        e.stopPropagation()
+      }}
+      onPaste={(e) => e.stopPropagation()}
+      onCopy={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={eventsRef.current?.onClick}
+    >
+      <EditorContent editor={editor} className="content" />
     </div>
   )
 }
