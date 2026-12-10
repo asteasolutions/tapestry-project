@@ -25,6 +25,7 @@ import {
 } from '../../view-model/utils'
 import { isHoveredElement } from '../utils'
 import { ItemRenderer } from './item-renderer'
+import { ActionButtonRenderer } from './action-button-renderer'
 import { GroupBackgroundRenderer } from './group-background-renderer'
 
 const GROUP_Z_INDEX = -2
@@ -280,7 +281,9 @@ export abstract class TapestryRenderer<
     return isRelViewModel(model)
       ? new RelRenderer(this.store, this.stage, model)
       : isItemViewModel(model)
-        ? new ItemRenderer(this.store, this.stage, model)
+        ? model.dto.type === 'actionButton'
+          ? new ActionButtonRenderer(this.store, this.stage, model)
+          : new ItemRenderer(this.store, this.stage, model)
         : new GroupBackgroundRenderer(this.store, this.stage, model as E & GroupViewModel)
   }
 }

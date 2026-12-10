@@ -24,6 +24,7 @@ export interface ItemRenderState<I extends ItemViewModel> {
   dropShadow?: boolean
   thumbnailsInitialized?: boolean
   viewportScale: number
+  isButtonHovered?: boolean
 }
 
 type Icons = Record<
@@ -133,7 +134,7 @@ export class ItemRenderer<I extends ItemViewModel> extends TapestryElementRender
   I,
   ItemRenderState<I>
 > {
-  private thumbnail: ThumbnailContainer
+  protected thumbnail: ThumbnailContainer
   // XXX: Here we assume there is a UI component called "dragArea" (see ItemController)
   // Maybe we should generalize this concept in some way as Tapestry viewer applications
   // would not have a "drag" area.
