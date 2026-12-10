@@ -19,8 +19,7 @@ export function useItemCommentsPanelObstruction<T extends HTMLElement = HTMLDivE
   element,
 }: UseItemCommentsPanelObstructionOptions<T>) {
   const dispatch = useDispatch()
-  const viewport = useTapestryData('viewport')
-  const viewportSize = viewport.size
+  const viewportSize = useTapestryData('viewport.size')
 
   const [id] = useState(() => crypto.randomUUID())
 

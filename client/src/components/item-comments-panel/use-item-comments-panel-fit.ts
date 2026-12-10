@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { getBoundingRectangle } from 'tapestry-core-client/src/lib/dom'
 import { LinearTransform, mul, neg } from 'tapestry-core/src/lib/geometry'
-import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
+import { useDispatch, useTapestryStore } from '../../pages/tapestry/tapestry-providers'
 import { transformViewport } from '../../pages/tapestry/view-model/store-commands/viewport'
 import { clamp } from 'lodash'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
@@ -23,11 +23,15 @@ export function useItemCommentsPanelFit<T extends HTMLElement = HTMLDivElement>(
   itemDto,
 }: UseItemCommentsPanelObstructionOptions<T>) {
   const dispatch = useDispatch()
-  const viewport = useTapestryData('viewport')
-  const viewportSize = viewport.size
+  const store = useTapestryStore()
 
   useEffect(() => {
     const panelRect = getBoundingRectangle(element)
+
+    const {
+      transform: { translation, scale },
+      size: viewportSize,
+    } = store.get('viewport')
 
     if (
       !panelRect ||
@@ -37,7 +41,6 @@ export function useItemCommentsPanelFit<T extends HTMLElement = HTMLDivElement>(
       return
     }
 
-    const { translation, scale } = viewport.transform
     const viewportTapestryCoords = neg(mul(1 / scale, translation))
 
     // How large should the viewport rect be to see the whole panel without moving the left side of the viewport
