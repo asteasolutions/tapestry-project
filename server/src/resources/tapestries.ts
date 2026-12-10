@@ -25,7 +25,7 @@ import { generateSlug } from '../services/tapestry-import-service.js'
 function sharedWithFilters(userId: string): Prisma.TapestryWhereInput[] {
   return [
     { userAccess: { some: { userId } } },
-    { visibility: 'link', userInteractions: { some: { userId } } },
+    { visibility: 'link', userInteractions: { some: { userId } }, featured: false },
   ]
 }
 
