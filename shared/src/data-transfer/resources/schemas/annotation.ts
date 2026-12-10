@@ -53,7 +53,7 @@ export const AnnotationCreateInTextSchema = BaseAnnotationCreateSchema.extend({
 export const AnnotationCreateInPdfSchema = BaseAnnotationCreateSchema.extend({
   annotationType: z.literal('pdf'),
   pdfRegions: z.array(PdfRegionSchema).min(1),
-  quote: z.string(),
+  quote: z.string().max(50),
 })
 
 export const AnnotationCreateSchema = z.discriminatedUnion('annotationType', [

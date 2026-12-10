@@ -1,10 +1,10 @@
-import type { PageViewport, PDFDocumentProxy } from 'pdfjs-dist'
+import type { PageViewport as PDFViewport, PDFDocumentProxy } from 'pdfjs-dist'
 import { minBy, sortBy } from 'lodash-es'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
 import { PdfRegionDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 
 export const PDF_PAGE_SELECTOR = '.react-pdf__Page'
-const PDF_TEXT_LAYER_SELECTOR = '.textLayer'
+export const PDF_TEXT_LAYER_SELECTOR = '.textLayer'
 
 export interface PdfAnchor {
   pdfRegions: PdfRegionDto[]
@@ -22,10 +22,7 @@ function chunkQuads(quadPoints: number[]) {
 }
 
 // Converts /QuadPoints (PDF user space) to rectangles in the page's viewport (CSS pixels).
-export function quadPointsToViewportRects(
-  quadPoints: number[],
-  viewport: PageViewport,
-): Rectangle[] {
+export function quadPointsToDOMRects(quadPoints: number[], viewport: PDFViewport): Rectangle[] {
   return chunkQuads(quadPoints).map((quad) =>
     Rectangle.bounding(
       [0, 2, 4, 6].map((i) => {
@@ -144,7 +141,7 @@ export async function selectionToPdfAnchor(
     return null
   }
 
-  const quote = selection.toString().replace(/\s+/g, ' ').trim()
+  const quote = selection.toString().replace(/\s+/g, ' ').trim().slice(0, 50)
 
   return { pdfRegions, quote }
 }
@@ -163,8 +160,8 @@ export function toLocalRect(rect: DOMRect, element: HTMLElement) {
 }
 
 // The topmost viewport offset of an annotation on its page, used to scroll it into view.
-export function viewportTop(quadPoints: number[], viewport: PageViewport) {
-  return minBy(quadPointsToViewportRects(quadPoints, viewport), 'top')?.top ?? 0
+export function DOMTop(quadPoints: number[], viewport: PDFViewport) {
+  return minBy(quadPointsToDOMRects(quadPoints, viewport), 'top')?.top ?? 0
 }
 
 // The client rect of the selection's end, used to place the selection menu next to it.

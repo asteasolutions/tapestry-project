@@ -23,7 +23,7 @@ import { listAll, resource } from '../../../../services/rest-resources'
 import { useSession } from '../../../../layouts/session'
 import { PdfAnnotationLayer, PdfAnnotationRegion } from './pdf-annotation-layer'
 import { PdfAnnotationMenu } from './pdf-annotation-menu'
-import { PDF_PAGE_SELECTOR, viewportTop } from './pdf-annotations'
+import { PDF_PAGE_SELECTOR, DOMTop } from './pdf-annotations'
 import { buildToolbarMenu, ItemToolbarMenuItem } from '../../item-toolbar'
 import { PdfShareMenu, shareMenu } from '../../item-toolbar/share-menu'
 import { useItemToolbar } from '../../item-toolbar/use-item-toolbar'
@@ -39,11 +39,13 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const dispatch = useDispatch()
 
   const isEdit = useTapestryData('interactionMode') === 'edit'
-  const { interactiveElement, pendingAnnotation, annotationsVersion } = useTapestryData([
-    'interactiveElement',
-    'pendingAnnotation',
-    'annotationsVersion',
-  ])
+  const { interactiveElement, pendingAnnotation, annotationsVersion, screenshotMode } =
+    useTapestryData([
+      'interactiveElement',
+      'pendingAnnotation',
+      'annotationsVersion',
+      'screenshotMode',
+    ])
   const isInteractive = interactiveElement?.modelId === id
   const { user } = useSession()
 
@@ -55,6 +57,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
     // annotationsVersion changes when annotations are created or deleted, so they are fetched again
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [id, isInteractive, annotationsVersion],
+    { clearDataOnReload: false },
   )
   // An annotation across several pages has one region per page
   const regionsByPage: Partial<Record<number, PdfAnnotationRegion[]>> = groupBy(
@@ -72,13 +75,17 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const { params, locationState, setNavigationState } = useNavigationState<TapestrySearchParams>()
   const focusedAnnotationId = params.focus === id ? params.annotationId : undefined
   const focusedAnnotation = annotations?.find((a) => a.id === focusedAnnotationId)
+  const timestamp = locationState?.timestamp
 
+  const scrolledTimestamp = useRef<number>(null)
   useEffect(() => {
     // Scroll to annotation's start
     const { page, quadPoints } = focusedAnnotation?.pdfRegions?.[0] ?? {}
-    if (!pdfDocument || !page || !quadPoints) {
+    // Scroll only once per navigation, not again when the item is resized
+    if (!pdfDocument || !page || !quadPoints || scrolledTimestamp.current === timestamp) {
       return
     }
+    scrolledTimestamp.current = timestamp
     let cancelled = false
     void pdfDocument.getPage(page).then((pdfPage) => {
       if (cancelled) {
@@ -88,12 +95,12 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         scale: dto.size.width / pdfPage.getViewport({ scale: 1 }).width,
       })
       // Leave some space above the passage
-      pdfApi.current?.navigateToPage(page - 1, 'smooth', viewportTop(quadPoints, viewport) - 40)
+      pdfApi.current?.navigateToPage(page - 1, 'smooth', DOMTop(quadPoints, viewport) - 40)
     })
     return () => {
       cancelled = true
     }
-  }, [focusedAnnotation, pdfDocument, dto.size.width, locationState?.timestamp])
+  }, [focusedAnnotation, pdfDocument, dto.size.width, timestamp])
 
   // Called on a click on a page that doesn't select text. `annotationId` is the clicked highlight, if any.
   const onPageClickRef = usePropRef((annotationId: string | null) => {
@@ -187,15 +194,17 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         onPageChanged={setPage}
         onDocumentLoaded={setPDFDocument}
         apiRef={pdfApi}
-        renderPageOverlay={(pageNumber) => (
-          <PdfAnnotationLayer
-            regions={regionsByPage[pageNumber] ?? []}
-            focusedAnnotationId={focusedAnnotationId}
-            pendingQuadPoints={
-              pendingPdfAnnotation?.pdfRegions.find((r) => r.page === pageNumber)?.quadPoints
-            }
-          />
-        )}
+        renderPageOverlay={(pageNumber) =>
+          !screenshotMode && (
+            <PdfAnnotationLayer
+              regions={regionsByPage[pageNumber] ?? []}
+              focusedAnnotationId={focusedAnnotationId}
+              pendingQuadPoints={
+                pendingPdfAnnotation?.pdfRegions.find((r) => r.page === pageNumber)?.quadPoints
+              }
+            />
+          )
+        }
       />
       {isInteractive && user && pdfDocument && (
         <PdfAnnotationMenu itemId={id} pdfDocument={pdfDocument} />

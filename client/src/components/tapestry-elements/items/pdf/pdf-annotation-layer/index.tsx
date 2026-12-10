@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { usePageContext } from 'react-pdf'
-import { quadPointsToViewportRects } from '../pdf-annotations'
+import { quadPointsToDOMRects } from '../pdf-annotations'
 import styles from './styles.module.css'
 
 // The part of an annotation on one page
@@ -32,7 +32,7 @@ export function PdfAnnotationLayer({
   return (
     <div className={styles.root}>
       {regions.flatMap(({ id, quadPoints }) =>
-        quadPointsToViewportRects(quadPoints, viewport).map((rect, i) => (
+        quadPointsToDOMRects(quadPoints, viewport).map((rect, i) => (
           <div
             key={`${id}-${i}`}
             data-annotation-id={id}
@@ -42,7 +42,7 @@ export function PdfAnnotationLayer({
         )),
       )}
       {pendingQuadPoints &&
-        quadPointsToViewportRects(pendingQuadPoints, viewport).map((rect, i) => (
+        quadPointsToDOMRects(pendingQuadPoints, viewport).map((rect, i) => (
           <div
             key={i}
             className={styles.pending}

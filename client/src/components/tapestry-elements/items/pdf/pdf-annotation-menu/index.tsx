@@ -9,7 +9,12 @@ import {
   setSidePane,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { focusItems } from '../../../../../pages/tapestry/view-model/store-commands/viewport'
-import { selectionEndRect, selectionToPdfAnchor, toLocalRect } from '../pdf-annotations'
+import {
+  PDF_TEXT_LAYER_SELECTOR,
+  selectionEndRect,
+  selectionToPdfAnchor,
+  toLocalRect,
+} from '../pdf-annotations'
 import styles from './styles.module.css'
 
 interface MenuPosition {
@@ -27,7 +32,10 @@ function getSelectionInItem(itemElement: HTMLElement) {
     range.startContainer instanceof Element
       ? range.startContainer
       : range.startContainer.parentElement
-  if (!itemElement.contains(range.commonAncestorContainer) || !start?.closest('.textLayer')) {
+  if (
+    !itemElement.contains(range.commonAncestorContainer) ||
+    !start?.closest(PDF_TEXT_LAYER_SELECTOR)
+  ) {
     return null
   }
   return range
