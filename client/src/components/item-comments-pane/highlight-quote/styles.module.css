@@ -1,0 +1,24 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+
+  :global(.material-symbols-outlined),
+  .label {
+    flex-shrink: 0;
+  }
+
+  .label {
+    font-weight: 600;
+  }
+
+  .quote {
+    font-style: italic;
+    color: var(--theme-text-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex-wrap: wrap;
+  }
+}

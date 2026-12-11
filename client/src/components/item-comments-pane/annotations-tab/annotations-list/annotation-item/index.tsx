@@ -10,10 +10,12 @@ import { useTapestryData } from '../../../../../pages/tapestry/tapestry-provider
 import { Avatar } from '../../../../avatar'
 import { CommentTextContent } from '../../../../comments-list/comment'
 import { MomentThumbnail } from '../../moment-thumbnail'
+import { HighlightQuote } from '../../../highlight-quote'
 import styles from './styles.module.css'
 
 interface AnnotationItemProps {
   annotation: AnnotationDto
+  text?: string
   itemDto: ItemDto
   isActive: boolean
   isDeleting: boolean
@@ -24,6 +26,7 @@ interface AnnotationItemProps {
 
 export function AnnotationItem({
   annotation,
+  text,
   itemDto,
   isActive,
   isDeleting,
@@ -73,11 +76,17 @@ export function AnnotationItem({
             )}
             {isHighlight && (
               <>
-                <span className={styles.highlightLabel}>
-                  <Icon icon={hasMoment ? 'keep' : 'format_ink_highlighter'} size={14} />
-                  {hasMoment ? 'Pin' : 'Highlight'}
-                </span>
-                <span className={styles.spacer} />
+                {text !== undefined ? (
+                  <HighlightQuote text={text} className={styles.spacer} />
+                ) : (
+                  <>
+                    <span className={styles.highlightLabel}>
+                      <Icon icon={hasMoment ? 'keep' : 'format_ink_highlighter'} size={14} />
+                      {hasMoment ? 'Pin' : 'Highlight'}
+                    </span>
+                    <span className={styles.spacer} />
+                  </>
+                )}
                 {author && <Avatar user={author} size="small" />}
                 {deleteButton}
               </>

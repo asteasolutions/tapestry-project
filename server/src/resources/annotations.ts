@@ -136,7 +136,12 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
 
           newAnnotation = await tx.itemAnnotation.create({
-            data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              id: newAnnotationId,
+              isHighlight: body.isHighlight,
+            },
           })
         } else if (MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
           if (body.annotationType !== 'media') {

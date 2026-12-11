@@ -1,0 +1,24 @@
+.root {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--theme-border-subtle);
+
+  .meta {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+
+    .author {
+      font-weight: 600;
+    }
+
+    .date {
+      color: var(--theme-text-tertiary);
+    }
+  }
+
+  .quote {
+    margin-top: 4px;
+    padding-left: 32px;
+    flex-wrap: wrap;
+  }
+}

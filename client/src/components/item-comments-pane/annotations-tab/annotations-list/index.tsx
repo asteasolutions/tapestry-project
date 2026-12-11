@@ -12,6 +12,7 @@ import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import { AnnotationNotFound } from '../annotation-comments-list/annotation-not-found'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -58,10 +59,11 @@ export function AnnotationsList({
             skip,
           })
         }
-        renderItem={({ data, id }) =>
+        renderItem={({ data, id, text }) =>
           data ? (
             <AnnotationItem
               annotation={data}
+              text={text}
               itemDto={itemDto}
               isActive={annotationId === id}
               isDeleting={deletingAnnotation}
@@ -70,7 +72,7 @@ export function AnnotationsList({
               onDelete={() => setPendingDeletionId(id)}
             />
           ) : (
-            <Text>MISSING ANNOTATION</Text>
+            <AnnotationNotFound />
           )
         }
         emptyPlaceholder={

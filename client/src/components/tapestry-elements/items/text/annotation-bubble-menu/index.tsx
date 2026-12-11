@@ -5,13 +5,20 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import styles from './styles.module.css'
 import editorStyles from '../styles.module.css'
 import 'tapestry-core/src/tiptap/decorations-map-extension'
-import { useDispatch, useTapestryData } from '../../../../../pages/tapestry/tapestry-providers'
+import {
+  useDispatch,
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../../../../../pages/tapestry/tapestry-providers'
 import {
   setPendingAnnotation,
   setSidePane,
+  setSnackbar,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { EditorSidePaneType } from '../../../../../pages/tapestry/view-model'
 import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
+import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
+import { resource } from '../../../../../services/rest-resources'
 
 export const BUBBLE_MENU_PLUGIN_KEY = 'bubbleMenu'
 export const PENDING_ANNOTATION_DECORATION_KEY = 'pendingAnnotation'
@@ -29,6 +36,27 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
 
   const bubbleMenuRef = useRef<HTMLDivElement>(null)
   const editor = editorAPI.current?.editor()
+
+  const { reload } = useTapestryDataSyncCommands()
+
+  const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
+    async ({ signal }, from: number, to: number) => {
+      try {
+        const { id: annotationId } = await resource('annotations').create(
+          { itemId, from, to, annotationType: 'text', isHighlight: true },
+          undefined,
+          { signal },
+        )
+        await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
+        dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
+      } catch {
+        dispatch(setSnackbar({ content: 'Error while creating highlight', variant: 'error' }))
+      } finally {
+        editorAPI.current?.editor().commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
+        window.getSelection()?.removeAllRanges()
+      }
+    },
+  )
 
   if (wasAdding !== isAdding) {
     if (!isAdding) {
@@ -65,6 +93,20 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
     return
   }
 
+  const getEditorSelection = (decorationKey: string) => {
+    const editor = editorAPI.current?.editor()
+    if (!editor) return
+
+    editor.commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
+    editor.commands.addSelectionToDecorationsMap(decorationKey, {
+      class: editorStyles.pendingAnnotation,
+    })
+    window.getSelection()?.removeAllRanges()
+
+    const { from, to } = editor.state.selection
+    return { from, to }
+  }
+
   return (
     <BubbleMenu
       editor={editor}
@@ -83,32 +125,36 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
       shouldShow={shouldShow}
     >
       <Button
+        icon="format_ink_highlighter"
+        aria-label="Highlight selection"
+        variant="tertiary"
+        className={styles.menuButton}
+        disabled={creatingHighlight}
+        onClick={() => {
+          const { from, to } = editor.state.selection
+          void createHighlight(from, to)
+        }}
+        tooltip={{ children: 'Highlight selection', side: 'bottom' }}
+      >
+        Highlight
+      </Button>
+      <Button
         icon="add_comment"
         aria-label="Annotate selection"
         variant="tertiary"
-        className={styles.addCommentButton}
+        className={styles.menuButton}
+        disabled={creatingHighlight}
         onClick={() => {
-          const editor = editorAPI.current?.editor()
+          const selection = getEditorSelection(PENDING_ANNOTATION_DECORATION_KEY)
+          if (!selection) return
 
-          // this hides the bubble menu explicitly, because it doesn't disappear on its own
-          editor?.commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
-
-          // adds color to the annotated text so it remains visible
-          editor?.commands.addSelectionToDecorationsMap(PENDING_ANNOTATION_DECORATION_KEY, {
-            class: editorStyles.pendingAnnotation,
-          })
-          window.getSelection()?.removeAllRanges()
-
-          const selection = editor?.state.selection
           dispatch(
-            selection &&
-              setPendingAnnotation({
-                itemId,
-                from: selection.from,
-                to: selection.to,
-                annotationType: 'text',
-                isHighlight: false,
-              }),
+            setPendingAnnotation({
+              itemId,
+              ...selection,
+              annotationType: 'text',
+              isHighlight: false,
+            }),
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
         }}
