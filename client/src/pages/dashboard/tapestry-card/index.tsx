@@ -22,6 +22,7 @@ import { TapestryInfoDialog } from 'tapestry-core-client/src/components/tapestry
 import { Icon } from 'tapestry-core-client/src/components/lib/icon/index'
 import { tapestryPath } from '../../../utils/paths'
 import { TapestryListItem } from '../tapestry-list'
+import { useTapestryBookmark } from '../../../hooks/use-tapestry-bookmark'
 
 interface TapestryCardProps {
   tapestry: TapestryListItem
@@ -48,6 +49,7 @@ export function TapestryCard({
   const [forkingTapestry, setForkingTapestry] = useState(false)
   const [sharingTapestry, setSharingTapestry] = useState(false)
   const [viewingInfo, setViewingInfo] = useState(false)
+  const [bookmarkToggled, setBookmarkToggled] = useState(false)
 
   const { perform: edit, error } = useAsyncAction(
     ({ signal }, { title, slug, description }: TapestryInfo) =>
@@ -68,6 +70,15 @@ export function TapestryCard({
   const finalViewUrl = viewURL || tapestryPath(tapestry.owner.username, tapestry.slug)
   const editUrl = tapestryPath(tapestry.owner.username, tapestry.slug, 'edit')
   const canForkTapestry = canEdit || tapestry.allowForking
+
+  const {
+    isBookmarked,
+    loading: loadingBookmark,
+    toggleBookmark,
+  } = useTapestryBookmark({
+    tapestryId: tapestry.id,
+    userId: viewingInfo ? user?.id : undefined,
+  })
 
   return (
     <div className={styles.root}>
@@ -234,9 +245,27 @@ export function TapestryCard({
         <TapestryInfoDialog
           tapestry={tapestry}
           owner={fullName(tapestry.owner)}
-          onClose={() => setViewingInfo(false)}
+          onClose={() => {
+            setViewingInfo(false)
+            if (bookmarkToggled) {
+              setBookmarkToggled(false)
+              onTapestryModified?.()
+            }
+          }}
           buttons={
             <>
+              {user && (
+                <Button
+                  variant="secondary"
+                  disabled={loadingBookmark}
+                  onClick={async () => {
+                    await toggleBookmark()
+                    setBookmarkToggled((t) => !t)
+                  }}
+                >
+                  {isBookmarked ? 'Remove Bookmark' : 'Add Bookmark'}
+                </Button>
+              )}
               {isOwner && (
                 <Button
                   variant="secondary"

@@ -19,6 +19,7 @@ docker build \
   --build-arg VITE_STUN_SERVER=${STUN_SERVER} \
   --build-arg VITE_SENTRY_DSN=${SENTRY_DSN_CLIENT} \
   --build-arg VITE_PLAUSIBLE_DOMAIN=${PLAUSIBLE_DOMAIN} \
+  --build-arg VITE_HOW_TO_TAPESTRY_ID=${HOW_TO_TAPESTRY_ID} \
   --tag tapestries-client:latest \
   --file Dockerfile.client-aws .
 

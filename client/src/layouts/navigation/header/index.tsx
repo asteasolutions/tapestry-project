@@ -121,15 +121,7 @@ export function Header() {
             />
           </>
         )}
-        {user ? (
-          <UserMenu user={user} />
-        ) : isSite ? (
-          <Button variant="primary" component={Link} to={dashboardPath('public')}>
-            Try Tapestries
-          </Button>
-        ) : (
-          <LoginButton />
-        )}
+        {user ? <UserMenu user={user} /> : <LoginButton />}
       </div>
       {creatingTapestry && <CreateTapestryDialog onCancel={() => setCreatingTapestry(false)} />}
     </div>

@@ -1,0 +1,12 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  grid-column: 1 / -1;
+  margin-top: 32px;
+
+  @media screen and (width <= 600px) {
+    gap: 24px;
+    margin-top: 22px;
+  }
+}
