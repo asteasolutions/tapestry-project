@@ -8,7 +8,6 @@ import {
   setPendingAnnotation,
   setSidePane,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
-import { focusItems } from '../../../../../pages/tapestry/view-model/store-commands/viewport'
 import {
   PDF_TEXT_LAYER_SELECTOR,
   selectionEndRect,
@@ -110,7 +109,6 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
             }),
             setSidePane(EditorSidePaneType.ItemAnnotations),
           )
-          window.setTimeout(() => dispatch(focusItems([itemId])))
         }}
         tooltip={{ children: 'Comment on selection', side: 'bottom' }}
       >

@@ -1,6 +1,7 @@
 import type { PageViewport as PDFViewport, PDFDocumentProxy } from 'pdfjs-dist'
-import { minBy, sortBy } from 'lodash-es'
+import { chunk, minBy, sortBy } from 'lodash-es'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
+import { getTextNodes } from 'tapestry-core-client/src/lib/dom'
 import { PdfRegionDto } from 'tapestry-shared/src/data-transfer/resources/dtos/base-annotation'
 
 export const PDF_PAGE_SELECTOR = '.react-pdf__Page'
@@ -13,17 +14,9 @@ export interface PdfAnchor {
 
 const round = (n: number) => Math.round(n * 100) / 100
 
-function chunkQuads(quadPoints: number[]) {
-  const quads: number[][] = []
-  for (let i = 0; i + 8 <= quadPoints.length; i += 8) {
-    quads.push(quadPoints.slice(i, i + 8))
-  }
-  return quads
-}
-
 // Converts /QuadPoints (PDF user space) to rectangles in the page's viewport (CSS pixels).
 export function quadPointsToDOMRects(quadPoints: number[], viewport: PDFViewport): Rectangle[] {
-  return chunkQuads(quadPoints).map((quad) =>
+  return chunk(quadPoints, 8).map((quad) =>
     Rectangle.bounding(
       [0, 2, 4, 6].map((i) => {
         const [x, y] = viewport.convertToViewportPoint(quad[i], quad[i + 1]) as [number, number]
@@ -44,22 +37,6 @@ export function sortByPdfPosition<T extends { pdfRegions?: PdfRegionDto[] | null
   ])
 }
 
-function textNodesInRange(range: Range) {
-  const root = range.commonAncestorContainer
-  if (root instanceof Text) {
-    return [root]
-  }
-  const nodes: Text[] = []
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  while (walker.nextNode()) {
-    const node = walker.currentNode as Text
-    if (range.intersectsNode(node)) {
-      nodes.push(node)
-    }
-  }
-  return nodes
-}
-
 /**
  * Converts a DOM selection inside the PDF text layer to a PDF anchor.
  *
@@ -74,7 +51,7 @@ export async function selectionToPdfAnchor(
   const range = selection.getRangeAt(0)
   const boxesByPage = new Map<HTMLElement, Rectangle[]>()
 
-  for (const node of textNodesInRange(range)) {
+  for (const node of getTextNodes(range.commonAncestorContainer, range)) {
     const pageElement = node.parentElement
       ?.closest(PDF_TEXT_LAYER_SELECTOR)
       ?.closest<HTMLElement>(PDF_PAGE_SELECTOR)

@@ -60,7 +60,7 @@ import {
 } from '../utils'
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
-import { SUPPORTING_ANNOTATION_ITEM_TYPES } from '../../components/item-comments-pane'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { isItemCommentsPaneType } from '../../components/item-comments-panel'
 
 type EventTypesMap = {

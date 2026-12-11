@@ -26,6 +26,9 @@ import { buildToolbarMenu, ItemToolbarMenuItem } from '../../item-toolbar'
 import { PdfShareMenu, shareMenu } from '../../item-toolbar/share-menu'
 import { useItemToolbar } from '../../item-toolbar/use-item-toolbar'
 import { TapestryItem } from '../tapestry-item'
+import { useFocusedItemAnnotation } from '../../../../hooks/use-focused-item-annotation'
+import { Rectangle } from 'tapestry-core/src/lib/geometry'
+import { toPoint } from 'tapestry-core-client/src/lib/dom'
 import styles from './styles.module.css'
 
 export const PdfItem = memo(({ id }: TapestryItemProps) => {
@@ -62,11 +65,14 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       : undefined
 
   const { params, locationState, setNavigationState } = useNavigationState<TapestrySearchParams>()
-  const focusedAnnotationId = params.focus === id ? params.annotationId : undefined
-  const focusedAnnotation = annotations?.find((a) => a.id === focusedAnnotationId)
-  const timestamp = locationState?.timestamp
+  const {
+    focusedAnnotationId,
+    focusedAnnotation,
+    navigationTimestamp: timestamp,
+  } = useFocusedItemAnnotation(id)
 
   const scrolledTo = useRef<{ timestamp?: number; annotationId?: string }>({})
+
   useEffect(() => {
     // Scroll to annotation's start
     const { page, quadPoints } = focusedAnnotation?.pdfRegions?.[0] ?? {}
@@ -92,6 +98,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       // Leave some space above the passage
       pdfApi.current?.navigateToPage(page - 1, 'smooth', DOMTop(quadPoints, viewport) - 40)
     })
+    // TODO: consider extending the logic in useAsync to support cancelation
     return () => {
       cancelled = true
     }
@@ -124,11 +131,10 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       ) {
         return
       }
+      const point = new Rectangle(toPoint(e), { width: 0, height: 0 })
       const hit = [...element.querySelectorAll<HTMLElement>('[data-annotation-id]')].find((el) => {
-        const r = el.getBoundingClientRect()
-        return (
-          e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
-        )
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return new Rectangle(x, y, width, height).contains(point)
       })
       onPageClickRef.current(hit?.dataset.annotationId ?? null)
     }

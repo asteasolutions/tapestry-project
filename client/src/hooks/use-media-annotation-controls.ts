@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { MediaMarker, MediaPlayerApi } from 'tapestry-core-client/src/components/lib/media-player'
-import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import {
   useDispatch,
   useTapestryData,
   useTapestryDataSyncCommands,
 } from '../pages/tapestry/tapestry-providers'
-import { EditorSidePaneType, TapestrySearchParams } from '../pages/tapestry/view-model'
+import { EditorSidePaneType } from '../pages/tapestry/view-model'
 import {
   setPendingAnnotation,
   setSidePane,
   setSnackbar,
 } from '../pages/tapestry/view-model/store-commands/tapestry'
 import { resource } from '../services/rest-resources'
+import { useFocusedItemAnnotation } from './use-focused-item-annotation'
 
 export function useMediaAnnotationControls(itemId: string) {
   const dispatch = useDispatch()
@@ -23,10 +23,9 @@ export function useMediaAnnotationControls(itemId: string) {
   const apiRef = useRef<MediaPlayerApi>(null)
   const [currentTime, setCurrentTime] = useState(0)
 
-  const { params, locationState } = useNavigationState<TapestrySearchParams>()
-  const focusedAnnotationId = params.focus === itemId ? params.annotationId : undefined
-  const focusedStartTime = annotations.find((a) => a.id === focusedAnnotationId)?.startTime
-  const navigationTimestamp = locationState?.timestamp
+  const { focusedAnnotationId, focusedAnnotation, navigationTimestamp } =
+    useFocusedItemAnnotation(itemId)
+  const focusedStartTime = focusedAnnotation?.startTime
 
   // Move the playback to the moment of the selected annotation
   useEffect(() => {

@@ -7,22 +7,10 @@ import {
   setSidePane,
   setSnackbar,
 } from '../../pages/tapestry/view-model/store-commands/tapestry'
-import {
-  EditorSidePaneType,
-  FloatingSidePaneType,
-  TapestrySearchParams,
-} from '../../pages/tapestry/view-model'
+import { EditorSidePaneType, FloatingSidePaneType } from '../../pages/tapestry/view-model'
 import { AnnotationCommentInput } from './annotation-comment-input'
 import { AnnotationsTab } from './annotations-tab'
-import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
-import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
-
-export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = [
-  'text',
-  'pdf',
-  ...MEDIA_ANNOTATION_ITEM_TYPES,
-]
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 export interface ItemCommentsPaneProps {
   commentsPaneType: FloatingSidePaneType
@@ -36,7 +24,6 @@ export function ItemCommentsPane({ commentsPaneType, annotationId }: ItemComment
   ])
   const interactiveItem = useTapestryData(`items.${interactiveElement?.modelId ?? 'no-id'}`)
   const dispatch = useDispatch()
-  const focusElement = useFocusElement<TapestrySearchParams>()
 
   if (!interactiveItem) {
     return
@@ -74,7 +61,6 @@ export function ItemCommentsPane({ commentsPaneType, annotationId }: ItemComment
                 data: { annotationId: newAnnotationId },
               }),
             )
-            focusElement(interactiveItem.dto.id, { annotationId: newAnnotationId })
           }}
           onError={() =>
             dispatch(

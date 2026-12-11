@@ -9,7 +9,7 @@ import {
   useTapestryData,
   useTapestryDataSyncCommands,
 } from '../../../../pages/tapestry/tapestry-providers'
-import { SUPPORTING_ANNOTATION_ITEM_TYPES } from '../../../item-comments-pane'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
