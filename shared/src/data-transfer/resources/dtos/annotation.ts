@@ -1,4 +1,4 @@
-import { BaseAnnotationDto } from './base-annotation'
+import { BaseAnnotationDto, PdfRegionDto } from './base-annotation'
 import { BaseResourceDto } from './common'
 import { ItemDto } from './item'
 
@@ -8,7 +8,14 @@ export interface AnnotationDto extends BaseAnnotationDto {
 
 type BaseAnnotationCreateDto = Omit<
   AnnotationDto,
-  keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread' | 'startTime'
+  | keyof BaseResourceDto
+  | 'authorId'
+  | 'author'
+  | 'item'
+  | 'commentThread'
+  | 'startTime'
+  | 'pdfRegions'
+  | 'quote'
 > & {
   commentText?: string | null
 }
@@ -24,4 +31,13 @@ export interface AnnotationCreateInMediaDto extends BaseAnnotationCreateDto {
   startTime: number
 }
 
-export type AnnotationCreateDto = AnnotationCreateInTextDto | AnnotationCreateInMediaDto
+export interface AnnotationCreateInPdfDto extends BaseAnnotationCreateDto {
+  annotationType: 'pdf'
+  pdfRegions: PdfRegionDto[]
+  quote: string
+}
+
+export type AnnotationCreateDto =
+  | AnnotationCreateInTextDto
+  | AnnotationCreateInMediaDto
+  | AnnotationCreateInPdfDto

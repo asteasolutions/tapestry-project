@@ -30,6 +30,7 @@ import {
 import { EditorSidePaneType, TapestrySearchParams } from '../../../../pages/tapestry/view-model'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
+import { useFocusedItemAnnotation } from '../../../../hooks/use-focused-item-annotation'
 import styles from './styles.module.css'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 import { isHtmlEmpty } from 'tapestry-core-client/src/lib/dom'
@@ -41,16 +42,13 @@ const FOCUSED_ANNOTATION_DECORATION_KEY = 'focused-annotation'
 
 function useFocusedAnnotation(itemId: string, editorAPI: RefObject<RichTextEditorApi | undefined>) {
   const { locationState, params, setNavigationState } = useNavigationState<TapestrySearchParams>()
-  const timestamp = locationState?.timestamp
-
-  const { focus, annotationId } = params
-
-  const isItemFocused = itemId === focus
+  const { focusedAnnotationId: annotationId, navigationTimestamp: timestamp } =
+    useFocusedItemAnnotation(itemId)
 
   useEffect(() => {
     try {
       const editor = editorAPI.current?.editor()
-      if (editor && annotationId && isItemFocused) {
+      if (editor && annotationId) {
         const annotationElements = editor.view.dom.querySelectorAll<HTMLElement>(
           `[${ANNOTATION_EXTENSION_ID_ATTR}="${annotationId}"]`,
         )
@@ -84,7 +82,7 @@ function useFocusedAnnotation(itemId: string, editorAPI: RefObject<RichTextEdito
         editor.commands.removeDecorationsFromMap(FOCUSED_ANNOTATION_DECORATION_KEY)
       }
     }
-  }, [editorAPI, timestamp, annotationId, isItemFocused])
+  }, [editorAPI, timestamp, annotationId])
 
   return {
     focusAnnotation: (annotationId: string) => setNavigationState({ focus: itemId, annotationId }),
@@ -122,7 +120,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
   const { focusAnnotation, unfocusAnnotation } = useFocusedAnnotation(id, editorAPI)
 
   const hasPendingAnnotation =
-    pendingAnnotation?.itemId === dto.id ? !!pendingAnnotation : undefined
+    pendingAnnotation?.itemId === dto.id && pendingAnnotation.annotationType === 'text'
 
   const { user } = useSession()
 
@@ -271,7 +269,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
               setSelection(createSelectionState(editor))
               /* This is for the case when a user edits the text box -> creates pending annotation ->
                  the text gets saved and the editor gets recreated*/
-              if (hasPendingAnnotation && pendingAnnotation?.annotationType === 'text') {
+              if (hasPendingAnnotation) {
                 editor.commands.addDecorationToMap(PENDING_ANNOTATION_DECORATION_KEY, {
                   from: pendingAnnotation.from,
                   to: pendingAnnotation.to,

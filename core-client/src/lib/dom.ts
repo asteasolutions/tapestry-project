@@ -59,6 +59,21 @@ export function toPoint(event: MouseEvent | WheelEvent | Touch | TouchEvent): Po
     : { x: event.clientX, y: event.clientY }
 }
 
+export function getTextNodes(root: Node, range?: Range): Text[] {
+  if (root instanceof Text) {
+    return [root]
+  }
+  const nodes: Text[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (!range || range.intersectsNode(node)) {
+      nodes.push(node)
+    }
+  }
+  return nodes
+}
+
 const MATCH_HIGHLIGHT_ID = 'match-highlight'
 
 const SCROLL_PADDING = 5
@@ -70,13 +85,7 @@ export class MatchRanges {
     private container: HTMLElement,
     searchTerm: string,
   ) {
-    const allTextNodes: Node[] = []
-    const treeWalker = document.createTreeWalker(this.container, NodeFilter.SHOW_TEXT)
-    let currentNode = treeWalker.nextNode()
-    while (currentNode) {
-      allTextNodes.push(currentNode)
-      currentNode = treeWalker.nextNode()
-    }
+    const allTextNodes = getTextNodes(this.container)
 
     const containerText = allTextNodes
       .map((node) => node.textContent)
@@ -87,7 +96,7 @@ export class MatchRanges {
     const findPositionInNodes = (textIndex: number) => {
       let iteratedTextLength = 0
       for (const node of allTextNodes) {
-        const nodeContentLength = node.textContent?.length ?? 0
+        const nodeContentLength = node.textContent.length
         if (iteratedTextLength + nodeContentLength > textIndex) {
           return {
             node,

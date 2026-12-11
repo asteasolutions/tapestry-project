@@ -17,7 +17,10 @@ import {
 } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import {
+  MEDIA_ANNOTATION_ITEM_TYPES,
+  SUPPORTING_ANNOTATION_ITEM_TYPES,
+} from 'tapestry-shared/src/utils'
 
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
@@ -123,7 +126,7 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         )
       }
       return prisma.$transaction(async (tx) => {
-        let newAnnotation: AnnotationDto
+        let newAnnotation: Prisma.ItemAnnotationGetPayload<null>
         if (item.type === 'text') {
           if (body.annotationType !== 'text') {
             throw new BadRequestError('Invalid annotation type')
@@ -148,6 +151,19 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
               authorId: userId,
               isHighlight: body.isHighlight,
               startTime: body.startTime,
+            },
+          })
+        } else if (item.type === 'pdf') {
+          if (body.annotationType !== 'pdf') {
+            throw new BadRequestError('Invalid annotation type')
+          }
+          newAnnotation = await tx.itemAnnotation.create({
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              isHighlight: body.isHighlight,
+              pdfRegions: body.pdfRegions.map(({ page, quadPoints }) => ({ page, quadPoints })),
+              quote: body.quote,
             },
           })
         } else {
@@ -184,7 +200,7 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
           await tx.itemAnnotation.delete({ where: { id } })
         })
-      } else if (MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
+      } else if (SUPPORTING_ANNOTATION_ITEM_TYPES.includes(item.type)) {
         await prisma.itemAnnotation.delete({ where: { id } })
       } else {
         throw new BadRequestError('Annotations not implemented for this item type')

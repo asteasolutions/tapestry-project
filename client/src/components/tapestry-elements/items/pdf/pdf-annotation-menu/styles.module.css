@@ -1,0 +1,18 @@
+.root {
+  position: absolute;
+  z-index: 4;
+  width: max-content;
+  margin-top: 4px;
+  background-color: var(--theme-background-primary);
+  box-shadow: var(--box-shadow);
+  border-radius: 8px;
+  padding: 4px;
+  transform: translateX(-100%) scale(calc(1 / var(--scale)));
+  transform-origin: 100% 0;
+
+  .add-comment-button {
+    --text-color: var(--theme-text-brand);
+
+    gap: 5px;
+  }
+}
