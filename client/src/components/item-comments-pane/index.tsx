@@ -15,9 +15,14 @@ import {
 import { AnnotationCommentInput } from './annotation-comment-input'
 import { AnnotationsTab } from './annotations-tab'
 import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { useFocusElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 
-export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = ['text', 'pdf']
+export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = [
+  'text',
+  'pdf',
+  ...MEDIA_ANNOTATION_ITEM_TYPES,
+]
 
 export interface ItemCommentsPaneProps {
   commentsPaneType: FloatingSidePaneType

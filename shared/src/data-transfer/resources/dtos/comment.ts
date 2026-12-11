@@ -1,8 +1,6 @@
 import { AnnotationDto } from './annotation.js'
 import { BaseResourceDto } from './common.js'
-import { ItemDto } from './item.js'
 import { RelDto } from './rel.js'
-import { TapestryDto } from './tapestry.js'
 import { PublicUserProfileDto } from './user.js'
 
 interface BaseCommentDto extends BaseResourceDto {
@@ -11,7 +9,6 @@ interface BaseCommentDto extends BaseResourceDto {
   authorId: string
   contextId: string
   tapestryId: string
-  tapestry?: TapestryDto | null
   deletedAt?: Date | null
 }
 
@@ -31,7 +28,6 @@ export interface TapestryCommentDto extends RepliableCommentDto {
 
 export interface ItemCommentDto extends RepliableCommentDto {
   contextType: 'item'
-  item?: ItemDto | null
 }
 
 export interface RelCommentDto extends RepliableCommentDto {
@@ -54,8 +50,8 @@ export type CommentDto =
 type CommentCreateOmitProps = keyof BaseResourceDto | 'author' | 'authorId'
 
 export type CommentCreateDto =
-  | Omit<TapestryCommentDto, CommentCreateOmitProps | 'tapestry' | 'replies'>
-  | Omit<ItemCommentDto, CommentCreateOmitProps | 'item' | 'replies'>
+  | Omit<TapestryCommentDto, CommentCreateOmitProps | 'replies'>
+  | Omit<ItemCommentDto, CommentCreateOmitProps | 'replies'>
   | Omit<RelCommentDto, CommentCreateOmitProps | 'rel' | 'replies'>
   | Omit<ReplyDto, CommentCreateOmitProps | 'parentComment'>
   | Omit<ItemAnnotationCommentDto, CommentCreateOmitProps | 'itemAnnotation' | 'replies'>

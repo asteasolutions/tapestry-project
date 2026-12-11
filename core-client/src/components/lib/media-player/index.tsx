@@ -1,8 +1,8 @@
 import { isEqual } from 'lodash-es'
-import { useRef, useState, CSSProperties, useEffect } from 'react'
+import { useRef, useState, CSSProperties, useEffect, RefObject, useImperativeHandle } from 'react'
 import { usePropRef } from '../hooks/use-prop-ref'
 import styles from './styles.module.css'
-import { CONTROL_BAR_WIDTH, ControlBar } from './control-bar'
+import { CONTROL_BAR_WIDTH, ControlBar, MediaMarker } from './control-bar'
 import clsx from 'clsx'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { Icon } from '../icon'
@@ -27,6 +27,14 @@ export interface MediaOptions {
   inactivityTimeout?: number
 }
 
+export type { MediaMarker } from './control-bar'
+
+// The `startTime` URL param can't be used - the value won't change:
+export interface MediaPlayerApi {
+  pause: () => void
+  seek: (time: number) => void
+}
+
 export interface MediaPlayerProps<T extends ComponentType, Component = MediaElement<T>> {
   id: Id
   component: T
@@ -42,6 +50,10 @@ export interface MediaPlayerProps<T extends ComponentType, Component = MediaElem
   isInteractive: boolean
   thumbnail?: string
   size?: Size
+  markers?: MediaMarker[]
+  onMarkerClick?: (id: string) => void
+  onTimeChange?: (time: number) => void
+  apiRef?: RefObject<MediaPlayerApi | null>
 }
 
 export function MediaPlayer<T extends 'video' | 'audio'>({
@@ -59,6 +71,10 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
   isInteractive,
   thumbnail,
   size,
+  markers,
+  onMarkerClick,
+  onTimeChange,
+  apiRef,
 }: MediaPlayerProps<T>) {
   const mediaRef = useRef<MediaElement<T> | null>(null)
   const [volume, setVolume] = useState<number>(1)
@@ -106,6 +122,7 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
     }
 
     setCurrentTime(currentTime)
+    onTimeChange?.(currentTime)
     setIsOver(currentTime === duration)
   }
 
@@ -158,9 +175,18 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
     if (mediaRef.current) {
       mediaRef.current.currentTime = time
       setCurrentTime(time)
+      onTimeChange?.(time)
       setIsOver(currentTime === duration)
     }
   }
+
+  useImperativeHandle(apiRef, () => ({
+    pause: () => mediaRef.current?.pause(),
+    seek: (time) => {
+      autoStop.current = false
+      onSeek(time)
+    },
+  }))
 
   const onVolumeChange = (newVolume: number) => {
     if (mediaRef.current) {
@@ -307,6 +333,8 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
           isFullscreen={isFullscreen}
           mediaId={id}
           scale={controlBarScale}
+          markers={markers}
+          onMarkerClick={onMarkerClick}
         />
       </div>
     </div>

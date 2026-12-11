@@ -1,5 +1,8 @@
 import { PublicUserProfileDto, UserDto } from './data-transfer/resources/dtos/user'
 import { Size } from 'tapestry-core/src/data-format/schemas/common'
+import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
+
+export const MEDIA_ANNOTATION_ITEM_TYPES: ItemType[] = ['video', 'audio']
 
 export const MAX_SOURCE_FILE_SIZE = 500 * 1000 * 1000 // 500 MB
 

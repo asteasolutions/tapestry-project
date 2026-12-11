@@ -8,7 +8,6 @@ import {
   PdfViewerApi,
 } from 'tapestry-core-client/src/components/tapestry/items/pdf/viewer'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
-import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { PdfItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { TapestryItemProps } from '..'
@@ -19,7 +18,6 @@ import {
   setSidePane,
 } from '../../../../pages/tapestry/view-model/store-commands/tapestry'
 import { EditorSidePaneType, TapestrySearchParams } from '../../../../pages/tapestry/view-model'
-import { listAll, resource } from '../../../../services/rest-resources'
 import { useSession } from '../../../../layouts/session'
 import { PdfAnnotationLayer, PdfAnnotationRegion } from './pdf-annotation-layer'
 import { PdfAnnotationMenu } from './pdf-annotation-menu'
@@ -39,27 +37,17 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const dispatch = useDispatch()
 
   const isEdit = useTapestryData('interactionMode') === 'edit'
-  const { interactiveElement, pendingAnnotation, annotationsVersion, screenshotMode } =
-    useTapestryData([
-      'interactiveElement',
-      'pendingAnnotation',
-      'annotationsVersion',
-      'screenshotMode',
-    ])
+  const { interactiveElement, pendingAnnotation, screenshotMode } = useTapestryData([
+    'interactiveElement',
+    'pendingAnnotation',
+    'screenshotMode',
+  ])
   const isInteractive = interactiveElement?.modelId === id
   const annotationsHidden = useTapestryData(`items.${id}.inlineCommentsHidden`)
   const { user } = useSession()
 
-  const { data: annotations } = useAsync(
-    async ({ signal }) =>
-      isInteractive
-        ? listAll(resource('annotations'), { filter: { 'itemId:eq': id } }, signal)
-        : [],
-    // annotationsVersion changes when annotations are created or deleted, so they are fetched again
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, isInteractive, annotationsVersion],
-    { clearDataOnReload: false },
-  )
+  // Loaded with the item when it becomes interactive (see TapestryItem)
+  const annotations = dto.annotations
   // An annotation across several pages has one region per page
   const regionsByPage: Partial<Record<number, PdfAnnotationRegion[]>> = groupBy(
     annotations?.flatMap(({ id, pdfRegions }) =>

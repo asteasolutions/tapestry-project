@@ -245,7 +245,7 @@ model Item {
   comments                     Comment[]
   presentationSteps            PresentationStep[]
   referencingAttachments       AiChatMessageAttachment[]
-  itemAnnotations              ItemAnnotation[]
+  annotations                  ItemAnnotation[]
 
   @@index([tapestryId])
   @@index([thumbnailId])
@@ -474,6 +474,7 @@ model ItemAnnotation {
   author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId    String
   isHighlight Boolean   @default(false)
+  startTime   Int?
   comments    Comment[]
   pdfRegions  Json?
   quote       String?

@@ -1,35 +1,10 @@
 import z from 'zod'
-import { BaseResourceSchema } from './common'
 import { ItemSchema } from './item'
 import { baseResourcePropsMask } from '../types'
-import { PublicUserProfileSchema } from './user'
-import { ItemAnnotationCommentThreadSchema } from './comment-threads'
+import { BaseAnnotationSchema, PdfRegionSchema } from './base-annotation'
 
-export const PdfRegionSchema = z.object({
-  page: z.number().int().positive(),
-  // 8 numbers per line in PDF user space, in /QuadPoints order
-  quadPoints: z
-    .array(z.number())
-    .min(8)
-    .refine((points) => points.length % 8 === 0, 'Expected 8 numbers per quadrilateral'),
-})
-
-export const AnnotationSchema = z.object({
-  ...BaseResourceSchema.shape,
-  isHighlight: z.boolean(),
-  itemId: z.string(),
-  pdfRegions: z.array(PdfRegionSchema).nullish(),
-  quote: z.string().nullish(),
-  authorId: z.string(),
+export const AnnotationSchema = BaseAnnotationSchema.extend({
   item: ItemSchema.nullish(),
-  author: PublicUserProfileSchema.nullish(),
-  commentThread: ItemAnnotationCommentThreadSchema.omit({
-    id: true,
-    contextId: true,
-    contextType: true,
-    createdAt: true,
-    updatedAt: true,
-  }).nullish(),
 })
 
 const BaseAnnotationCreateSchema = AnnotationSchema.omit({
@@ -38,6 +13,7 @@ const BaseAnnotationCreateSchema = AnnotationSchema.omit({
   author: true,
   item: true,
   commentThread: true,
+  startTime: true,
   pdfRegions: true,
   quote: true,
 }).extend({
@@ -50,6 +26,11 @@ export const AnnotationCreateInTextSchema = BaseAnnotationCreateSchema.extend({
   to: z.number(),
 })
 
+export const AnnotationCreateInMediaSchema = BaseAnnotationCreateSchema.extend({
+  annotationType: z.literal('media'),
+  startTime: z.number().int().nonnegative(),
+})
+
 export const AnnotationCreateInPdfSchema = BaseAnnotationCreateSchema.extend({
   annotationType: z.literal('pdf'),
   pdfRegions: z.array(PdfRegionSchema).min(1),
@@ -58,5 +39,6 @@ export const AnnotationCreateInPdfSchema = BaseAnnotationCreateSchema.extend({
 
 export const AnnotationCreateSchema = z.discriminatedUnion('annotationType', [
   AnnotationCreateInTextSchema,
+  AnnotationCreateInMediaSchema,
   AnnotationCreateInPdfSchema,
 ])

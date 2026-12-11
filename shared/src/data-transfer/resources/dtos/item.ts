@@ -1,6 +1,7 @@
 import { DistributiveOmit } from 'tapestry-core/src/type-utils.js'
 import { BaseResourceDto } from './common.js'
 import { TapestryDto } from './tapestry.js'
+import { BaseAnnotationDto } from './base-annotation.js'
 import {
   ActionButtonItem,
   AudioItem,
@@ -19,6 +20,7 @@ interface BaseItemDto extends BaseResourceDto {
   tapestry?: TapestryDto | null
   tapestryId: string
   scheduledThumbnailProcessing?: 'derive' | 'recreate' | null
+  annotations?: BaseAnnotationDto[] | null
 }
 
 interface BaseMediaItemDto extends BaseItemDto {

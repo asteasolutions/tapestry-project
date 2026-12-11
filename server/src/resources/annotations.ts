@@ -17,10 +17,11 @@ import {
 } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 import { CommentGetPayload } from '../../prisma/generated/prisma/models'
 import { ItemAnnotationCommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 const ANNOTATIONS_CUSTOM_INCLUDES = ['commentThread']
 
-async function includeCommentThreads(annotations: AnnotationDto[]) {
+export async function includeCommentThreads(annotations: AnnotationDto[]) {
   const annotationIds = annotations.map((a) => a.id)
 
   const commentsCount = await prisma.comment.groupBy({
@@ -116,6 +117,11 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         where: { id: body.itemId },
         select: { type: true, text: true, id: true, tapestryId: true },
       })
+      if (body.isHighlight === !!body.commentText?.trim()) {
+        throw new BadRequestError(
+          body.isHighlight ? 'Highlights cannot have text' : 'Inline comments require text',
+        )
+      }
       return prisma.$transaction(async (tx) => {
         let newAnnotation: Prisma.ItemAnnotationGetPayload<null>
         if (item.type === 'text') {
@@ -132,15 +138,27 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           newAnnotation = await tx.itemAnnotation.create({
             data: { itemId: body.itemId, authorId: userId, id: newAnnotationId },
           })
-        } else if (item.type === 'pdf') {
-          if (body.annotationType !== 'pdf') {
+        } else if (MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
+          if (body.annotationType !== 'media') {
             throw new BadRequestError('Invalid annotation type')
           }
-
           newAnnotation = await tx.itemAnnotation.create({
             data: {
               itemId: body.itemId,
               authorId: userId,
+              isHighlight: body.isHighlight,
+              startTime: body.startTime,
+            },
+          })
+        } else if (item.type === 'pdf') {
+          if (body.annotationType !== 'pdf') {
+            throw new BadRequestError('Invalid annotation type')
+          }
+          newAnnotation = await tx.itemAnnotation.create({
+            data: {
+              itemId: body.itemId,
+              authorId: userId,
+              isHighlight: body.isHighlight,
               pdfRegions: body.pdfRegions.map(({ page, quadPoints }) => ({ page, quadPoints })),
               quote: body.quote,
             },
@@ -179,7 +197,7 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
           })
           await tx.itemAnnotation.delete({ where: { id } })
         })
-      } else if (item.type === 'pdf') {
+      } else if (item.type === 'pdf' || MEDIA_ANNOTATION_ITEM_TYPES.includes(item.type)) {
         await prisma.itemAnnotation.delete({ where: { id } })
       } else {
         throw new BadRequestError('Annotations not implemented for this item type')

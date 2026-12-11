@@ -1,7 +1,7 @@
 import type { PageViewport as PDFViewport, PDFDocumentProxy } from 'pdfjs-dist'
 import { minBy, sortBy } from 'lodash-es'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
-import { PdfRegionDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
+import { PdfRegionDto } from 'tapestry-shared/src/data-transfer/resources/dtos/base-annotation'
 
 export const PDF_PAGE_SELECTOR = '.react-pdf__Page'
 export const PDF_TEXT_LAYER_SELECTOR = '.textLayer'
