@@ -90,16 +90,11 @@ export function actionMap(
   }
 }
 
-export function mapInternalLinks(
-  html: string,
-  itemIdMap: IdMap<string>,
-  groupIdMap: IdMap<string>,
-) {
-  return updateHTMLLinks(html, (href) =>
+export function internalLinkMapper(itemIdMap: IdMap<string>, groupIdMap: IdMap<string>) {
+  return (href: string) =>
     href.startsWith('?')
       ? `?${actionMap(itemIdMap, groupIdMap, href.slice(1), 'internalLink').action}`
-      : href,
-  )
+      : href
 }
 
 export async function generateSlug(tx: Tx, ownerId: string, title: string, fallback: string) {
@@ -301,7 +296,7 @@ export class TapestryImportService {
                   backgroundColor: isTextOrActionButton ? i.backgroundColor : undefined,
                   text:
                     i.type === 'text'
-                      ? mapInternalLinks(i.text, itemIdMap, groupIdMap)
+                      ? updateHTMLLinks(i.text, internalLinkMapper(itemIdMap, groupIdMap))
                       : isTextOrActionButton
                         ? i.text
                         : undefined,
