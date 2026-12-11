@@ -9,37 +9,19 @@ import {
   useDispatch,
   useTapestryData,
   useTapestryDataSyncCommands,
-  useTapestryStore,
 } from '../../../../../pages/tapestry/tapestry-providers'
 import {
   setPendingAnnotation,
   setSidePane,
   setSnackbar,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
-import {
-  EditableTapestryViewModel,
-  EditorSidePaneType,
-} from '../../../../../pages/tapestry/view-model'
+import { EditorSidePaneType } from '../../../../../pages/tapestry/view-model'
 import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { resource } from '../../../../../services/rest-resources'
-import { Store } from 'tapestry-core-client/src/lib/store'
 
 export const BUBBLE_MENU_PLUGIN_KEY = 'bubbleMenu'
 export const PENDING_ANNOTATION_DECORATION_KEY = 'pendingAnnotation'
-const HIGHLIGHT_DECORATION_KEY = 'pendingHighlight'
-
-async function waitForPendingRequests(store: Store<EditableTapestryViewModel>) {
-  while (store.get('pendingRequests') > 0) {
-    await new Promise<void>((resolve) => {
-      const onChange = () => {
-        store.unsubscribe(onChange)
-        resolve()
-      }
-      store.subscribe('pendingRequests', onChange)
-    })
-  }
-}
 
 export interface AnnotationBubbleMenuProps {
   editorAPI: React.RefObject<RichTextEditorApi | undefined>
@@ -55,27 +37,23 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
   const bubbleMenuRef = useRef<HTMLDivElement>(null)
   const editor = editorAPI.current?.editor()
 
-  const store = useTapestryStore()
   const { reload } = useTapestryDataSyncCommands()
 
-  const { trigger: createHighlight } = useAsyncAction(
+  const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
     async ({ signal }, from: number, to: number) => {
       try {
-        await waitForPendingRequests(store)
         const { id: annotationId } = await resource('annotations').create(
           { itemId, from, to, annotationType: 'text', isHighlight: true },
           undefined,
           { signal },
         )
         await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
-        dispatch(
-          setPendingAnnotation(null),
-          setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }),
-        )
+        dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
       } catch {
         dispatch(setSnackbar({ content: 'Error while creating highlight', variant: 'error' }))
       } finally {
-        editorAPI.current?.editor().commands.removeDecorationsFromMap(HIGHLIGHT_DECORATION_KEY)
+        editorAPI.current?.editor().commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
+        window.getSelection()?.removeAllRanges()
       }
     },
   )
@@ -151,11 +129,10 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
         aria-label="Highlight selection"
         variant="tertiary"
         className={styles.menuButton}
+        disabled={creatingHighlight}
         onClick={() => {
-          const selection = getEditorSelection(HIGHLIGHT_DECORATION_KEY)
-          if (!selection) return
-
-          void createHighlight(selection.from, selection.to)
+          const { from, to } = editor.state.selection
+          void createHighlight(from, to)
         }}
         tooltip={{ children: 'Highlight selection', side: 'bottom' }}
       >
@@ -166,6 +143,7 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
         aria-label="Annotate selection"
         variant="tertiary"
         className={styles.menuButton}
+        disabled={creatingHighlight}
         onClick={() => {
           const selection = getEditorSelection(PENDING_ANNOTATION_DECORATION_KEY)
           if (!selection) return
