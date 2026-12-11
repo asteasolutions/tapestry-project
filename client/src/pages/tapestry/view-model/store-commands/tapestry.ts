@@ -42,7 +42,8 @@ export function updateTapestry(
   data: Partial<Pick<TapestryDto, EditableTapestryProps>>,
 ): StoreMutationCommand<EditableTapestryViewModel> {
   return (model) => {
-    Object.assign(model, omit(data, 'items', 'rels'))
+    //Dark theme is temporarily disabled.To restore it omit here `theme`
+    Object.assign(model, omit(data, 'items', 'rels', 'theme'))
   }
 }
 

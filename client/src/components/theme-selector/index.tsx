@@ -1,18 +1,16 @@
-import { IconToggle } from 'tapestry-core-client/src/components/lib/toggle/icon-toggle/index'
 import styles from './styles.module.css'
 import { CanvasBackgroundSelector } from '../canvas-background-selector'
 import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
-import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { updateTapestry } from '../../pages/tapestry/view-model/store-commands/tapestry'
 
+//Dark theme is temporarily disabled.To restore it add here light/dark toggle
 export function ThemeSelector() {
   const dispatch = useDispatch()
-  const { background, theme: themeName } = useTapestryData(['theme', 'background'])
-  const theme = THEMES[themeName]
+  const { background } = useTapestryData(['background'])
 
   return (
     <div className={styles.root}>
-      <IconToggle
+      {/* <IconToggle
         label="Theme"
         value={theme.name}
         onChange={() =>
@@ -24,7 +22,7 @@ export function ThemeSelector() {
         ]}
         className={styles.toggle}
         radioGroup="theme"
-      />
+      /> */}
       <CanvasBackgroundSelector
         currentColor={background}
         onChange={(background) => dispatch(updateTapestry({ background }))}
