@@ -2,15 +2,13 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
 import { TapestryDto } from 'tapestry-shared/src/data-transfer/resources/dtos/tapestry'
+import { config } from '../../../../../config'
 import { resource } from '../../../../../services/rest-resources'
 import { tapestryPath } from '../../../../../utils/paths'
 import { TapestryWithOwner } from '../../../../tapestry/view-model'
 import { DEMO_VIDEO_URL } from '../../../../landing-page/media-section'
 import { OnboardingHero } from '../../hero'
 import styles from './styles.module.css'
-
-// Every instance has its own copy of the How-to tapestry in its Gallery, owned by different users
-const HOW_TO_TITLE = 'Tapestries How-to Videos'
 
 interface WelcomeHeroProps {
   name?: string
@@ -19,16 +17,13 @@ interface WelcomeHeroProps {
 
 export function WelcomeHero({ name, onNewTapestry }: WelcomeHeroProps) {
   const { data: howTo } = useAsync(async ({ signal }) => {
-    const { data } = await resource('tapestries').list(
-      {
-        filter: { 'featured:eq': 'true', 'title:eq': HOW_TO_TITLE },
-        include: ['owner'],
-        orderBy: 'createdAt',
-        limit: 1,
-      },
+    if (!config.howToTapestryId) return
+
+    return (await resource('tapestries').read(
+      { id: config.howToTapestryId },
+      { include: ['owner'] },
       { signal },
-    )
-    return data.at(0) as TapestryWithOwner<TapestryDto> | undefined
+    )) as TapestryWithOwner<TapestryDto>
   }, [])
 
   return (
