@@ -44,23 +44,6 @@ export function sortByPdfPosition<T extends { pdfRegions?: PdfRegionDto[] | null
   ])
 }
 
-// Merges boxes that sit on the same line, so that each line of the selection becomes one quad.
-function mergeLines(boxes: Rectangle[]) {
-  const lines: Rectangle[] = []
-  for (const box of sortBy(boxes, ['top', 'left'])) {
-    const index = lines.findIndex((l) => {
-      const overlap = Math.min(l.bottom, box.bottom) - Math.max(l.top, box.top)
-      return overlap >= Math.min(l.height, box.height) / 2
-    })
-    if (index >= 0) {
-      lines[index] = Rectangle.bounding([lines[index], box])
-    } else {
-      lines.push(box)
-    }
-  }
-  return lines
-}
-
 function textNodesInRange(range: Range) {
   const root = range.commonAncestorContainer
   if (root instanceof Text) {
@@ -81,7 +64,7 @@ function textNodesInRange(range: Range) {
  * Converts a DOM selection inside the PDF text layer to a PDF anchor.
  *
  * The boxes are taken from each text node separately (taking them from the whole range at once
- * returns the full page box when the selection crosses an element boundary) and merged per line.
+ * returns the full page box when the selection crosses an element boundary).
  * A PDF annotation lives on exactly one page, so a selection across pages becomes one region per page.
  */
 export async function selectionToPdfAnchor(
@@ -126,9 +109,9 @@ export async function selectionToPdfAnchor(
       scale: pageElement.offsetWidth / page.getViewport({ scale: 1 }).width,
     })
 
-    const quadPoints = mergeLines(boxes).flatMap((line) => {
-      const [x1, y1] = viewport.convertToPdfPoint(line.left, line.top) as [number, number]
-      const [x2, y2] = viewport.convertToPdfPoint(line.right, line.bottom) as [number, number]
+    const quadPoints = boxes.flatMap((box) => {
+      const [x1, y1] = viewport.convertToPdfPoint(box.left, box.top) as [number, number]
+      const [x2, y2] = viewport.convertToPdfPoint(box.right, box.bottom) as [number, number]
       const [xMin, xMax] = [round(Math.min(x1, x2)), round(Math.max(x1, x2))]
       const [yMin, yMax] = [round(Math.min(y1, y2)), round(Math.max(y1, y2))]
       // upper-left, upper-right, lower-left, lower-right - the order Acrobat and pdf.js write
