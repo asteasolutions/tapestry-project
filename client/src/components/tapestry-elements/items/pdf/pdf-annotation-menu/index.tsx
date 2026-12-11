@@ -71,11 +71,8 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
     }
 
     document.addEventListener('selectionchange', update)
-    // The selection moves with the PDF's scroll container
-    element.addEventListener('scroll', update, true)
     return () => {
       document.removeEventListener('selectionchange', update)
-      element.removeEventListener('scroll', update, true)
     }
   }, [itemId])
 

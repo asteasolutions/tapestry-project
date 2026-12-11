@@ -66,15 +66,21 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
   const focusedAnnotation = annotations?.find((a) => a.id === focusedAnnotationId)
   const timestamp = locationState?.timestamp
 
-  const scrolledTimestamp = useRef<number>(undefined)
+  const scrolledTo = useRef<{ timestamp?: number; annotationId?: string }>({})
   useEffect(() => {
     // Scroll to annotation's start
     const { page, quadPoints } = focusedAnnotation?.pdfRegions?.[0] ?? {}
-    // Scroll only once per navigation, not again when the item is resized
-    if (!pdfDocument || !page || !quadPoints || scrolledTimestamp.current === timestamp) {
+    // Scroll only when the navigation or the focused annotation changes, not when the item is resized
+    if (
+      !pdfDocument ||
+      !page ||
+      !quadPoints ||
+      (scrolledTo.current.timestamp === timestamp &&
+        scrolledTo.current.annotationId === focusedAnnotationId)
+    ) {
       return
     }
-    scrolledTimestamp.current = timestamp
+    scrolledTo.current = { timestamp, annotationId: focusedAnnotationId }
     let cancelled = false
     void pdfDocument.getPage(page).then((pdfPage) => {
       if (cancelled) {
@@ -89,7 +95,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
     return () => {
       cancelled = true
     }
-  }, [focusedAnnotation, pdfDocument, dto.size.width, timestamp])
+  }, [focusedAnnotation, focusedAnnotationId, pdfDocument, dto.size.width, timestamp])
 
   // Called on a click on a page that doesn't select text. `annotationId` is the clicked highlight, if any.
   const onPageClickRef = usePropRef((annotationId: string | null) => {
