@@ -15,6 +15,7 @@ function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewMo
       draft.previewBounds = undefined
       draft.resizeState = undefined
       draft.inlineCommentsHidden = undefined
+      delete draft.dto.annotations
 
       if (draft.dto.type === 'text') {
         draft.dto.text = removeAllHTMLAnnotations(draft.dto.text)
@@ -44,6 +45,14 @@ export class TapestryUndoStack extends BaseUndoStack<EditableTapestryViewModel> 
               ? sanitizeViewModel(patch.value as EditableTapestryElementViewModel | GroupViewModel)
               : undefined,
           }
+        }
+
+        if (
+          patch.path[0] === 'items' &&
+          patch.path[2] === 'dto' &&
+          patch.path[3] === 'annotations'
+        ) {
+          return
         }
 
         // When modifying item, group or rel DTOs with paths like ["items", <id>, "dto", ...], accept the patch as-is

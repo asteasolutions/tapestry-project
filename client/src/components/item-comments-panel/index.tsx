@@ -1,4 +1,4 @@
-import { CSSProperties, useMemo } from 'react'
+import { CSSProperties, useMemo, useState } from 'react'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
@@ -12,6 +12,8 @@ import { setSidePane } from '../../pages/tapestry/view-model/store-commands/tape
 import { ItemCommentsPane } from '../item-comments-pane'
 import styles from './styles.module.css'
 import { useItemCommentsPaneSync } from './use-item-comments-pane-sync'
+import { useItemCommentsPanelObstruction } from './use-item-comments-panel-obstruction'
+import { useItemCommentsPanelFit } from './use-item-comments-panel-fit'
 
 const PANEL_WIDTH = 440
 const PANEL_HEIGHT = 580
@@ -77,10 +79,16 @@ function DockedPanel({ itemId, type, annotationId }: DockedPanelProps) {
     [type, annotationId],
   )
 
+  const [element, setElem] = useState<HTMLElement | null>(null)
+
+  useItemCommentsPanelFit({ element, itemDto })
+  useItemCommentsPanelObstruction({ element })
+
   return (
     <aside
       className={styles.root}
       aria-label="Comments"
+      ref={setElem}
       style={
         {
           '--left': `${translation.dx + itemBounds.right * scale + ITEM_GAP}px`,

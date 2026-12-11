@@ -4,6 +4,10 @@
   color: var(--theme-text-primary);
   min-height: 0;
 
+  :global(.tapestry-side-pane):has(&) {
+    --width: 450px;
+  }
+
   :global(.lazy-list-item) {
     padding: 12px 32px;
   }

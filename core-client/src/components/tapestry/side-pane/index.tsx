@@ -37,7 +37,7 @@ export function SidePane({ isShown, heading, children, isMinimized }: SidePanePr
   return (
     <div
       ref={obstruction.ref}
-      className={clsx(styles.root, { [styles.minimized]: isMinimized })}
+      className={clsx(styles.root, 'tapestry-side-pane', { [styles.minimized]: isMinimized })}
       style={
         {
           '--top': `${panelRect.top + PADDING}px`,

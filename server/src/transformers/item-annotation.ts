@@ -12,5 +12,6 @@ export async function itemAnnotationDbToDto(
     isHighlight: dbAnnotation.isHighlight,
     itemId: dbAnnotation.itemId,
     authorId: dbAnnotation.authorId,
+    startTime: dbAnnotation.startTime,
   }
 }

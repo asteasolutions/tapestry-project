@@ -10,6 +10,7 @@ import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources
 import { setPendingAnnotation } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
+import { formatMediaTime } from 'tapestry-core/src/lib/string'
 
 interface AnnotationCommentInputProps {
   pendingAnnotation: AnnotationCreateDto
@@ -36,12 +37,9 @@ export function AnnotationCommentInput({
           },
         )
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-        if (pendingAnnotation.annotationType === 'text') {
-          await new Promise((res) =>
-            reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
-          )
-        }
+        await new Promise((res) =>
+          reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
+        )
 
         onCreate(newAnnotation.id)
       } catch (err) {
@@ -53,7 +51,11 @@ export function AnnotationCommentInput({
   return (
     <div className={styles.root}>
       <div className={styles.meta}>
-        <Text variant="bodySm">Commenting on selection</Text>
+        <Text variant="bodySm">
+          {pendingAnnotation.annotationType === 'media'
+            ? `Commenting at ${formatMediaTime(pendingAnnotation.startTime)}`
+            : 'Commenting on selection'}
+        </Text>
         <Button
           variant="tertiary"
           size="small"

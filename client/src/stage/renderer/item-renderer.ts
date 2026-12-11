@@ -12,6 +12,7 @@ import {
 import { Point } from 'tapestry-core/src/lib/geometry'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
+import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 const COMMENT_INDICATOR_Z_INDEX = 2000
 
@@ -19,7 +20,7 @@ const DEFAULT_ITEM_Z_INDEX = 1
 
 export const ITEM_BORDER_RADIUS = 8
 
-const COMMENTS_INDICATOR_OFFSET = 4
+export const COMMENTS_INDICATOR_OFFSET = 4
 
 export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRenderer<T> {
   private preview = new Graphics({ label: 'preview', zIndex: 0 })
@@ -83,7 +84,14 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
   private updateCommentIndicator(state: ItemRenderState<T>) {
     const indicatorState = this.obtainCommentIndicatorContainerState(state)
 
-    if ((indicatorState.commentsCount === 0 && !state.isInteractive) || this.screenshotMode) {
+    const isShownByMediaAnnotations =
+      state.isInteractive && MEDIA_ANNOTATION_ITEM_TYPES.includes(state.viewModel.dto.type)
+
+    if (
+      (indicatorState.commentsCount === 0 && !state.isInteractive) ||
+      this.screenshotMode ||
+      isShownByMediaAnnotations
+    ) {
       if (!this.commentsIndicator) {
         return
       }

@@ -5,7 +5,7 @@ import {
 } from 'tapestry-shared/src/data-transfer/resources/dtos/common'
 import { Observable } from 'tapestry-core-client/src/lib/events/observable'
 import { cloneDeep, get, isEmpty, isEqual, mapValues, set } from 'lodash-es'
-import { createDraft, Patch } from 'immer'
+import { createDraft, current, isDraft, Patch } from 'immer'
 import { arrayToIdMap, IdMap, pickById } from 'tapestry-core/src/utils'
 import { ResourceName } from 'tapestry-shared/src/data-transfer/resources'
 import {
@@ -187,12 +187,23 @@ export abstract class ResourceRepo<
 
               // Don't override local changes. Update the resource in the working copy
               // only if it hasn't been deleted or modified locally
-              if (
-                get(workingCopy, resourcePath) &&
-                get(this.resourceVersions, resourcePath, 0) < this.head
-              ) {
+              const local = get(workingCopy, resourcePath) as TypeMap[K]['resource'] | undefined
+              if (!local) return
+
+              if (get(this.resourceVersions, resourcePath, 0) < this.head) {
                 // eslint-disable-next-line @typescript-eslint/no-floating-promises
                 set(workingCopy, resourcePath, resource)
+              } else {
+                // The resource has been modified locally, but some of the remote data may still apply
+                const merged = this.mergeIntoModifiedResource(
+                  resourceName,
+                  isDraft(local) ? current(local) : local,
+                  resource,
+                )
+                if (merged) {
+                  // eslint-disable-next-line @typescript-eslint/no-floating-promises
+                  set(workingCopy, resourcePath, merged)
+                }
               }
             })
             destroyed.forEach((id) => {
@@ -427,6 +438,14 @@ export abstract class ResourceRepo<
 
   protected isDiffEmpty(diff: BatchMutationCreateDto<unknown, unknown>) {
     return isEmpty(diff.create) && isEmpty(diff.update) && isEmpty(diff.destroy)
+  }
+
+  protected mergeIntoModifiedResource<K extends R>(
+    _resourceName: K,
+    _local: TypeMap[K]['resource'],
+    _remote: TypeMap[K]['resource'],
+  ): TypeMap[K]['resource'] | undefined {
+    return undefined
   }
 
   protected abstract fetch<K extends R = R>(

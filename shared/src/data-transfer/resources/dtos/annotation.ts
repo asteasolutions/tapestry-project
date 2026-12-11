@@ -1,23 +1,14 @@
-import { ItemAnnotationCommentThreadDto } from './comment-threads'
+import { BaseAnnotationDto } from './base-annotation'
 import { BaseResourceDto } from './common'
 import { ItemDto } from './item'
-import { PublicUserProfileDto } from './user'
 
-export interface AnnotationDto extends BaseResourceDto {
-  isHighlight: boolean
-  itemId: string
-  authorId: string
+export interface AnnotationDto extends BaseAnnotationDto {
   item?: ItemDto | null
-  author?: PublicUserProfileDto | null
-  commentThread?: Omit<
-    ItemAnnotationCommentThreadDto,
-    'id' | 'contextId' | 'contextType' | 'createdAt' | 'updatedAt'
-  > | null
 }
 
 type BaseAnnotationCreateDto = Omit<
   AnnotationDto,
-  keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread'
+  keyof BaseResourceDto | 'authorId' | 'author' | 'item' | 'commentThread' | 'startTime'
 > & {
   commentText?: string | null
 }
@@ -28,4 +19,9 @@ export interface AnnotationCreateInTextDto extends BaseAnnotationCreateDto {
   to: number
 }
 
-export type AnnotationCreateDto = AnnotationCreateInTextDto
+export interface AnnotationCreateInMediaDto extends BaseAnnotationCreateDto {
+  annotationType: 'media'
+  startTime: number
+}
+
+export type AnnotationCreateDto = AnnotationCreateInTextDto | AnnotationCreateInMediaDto

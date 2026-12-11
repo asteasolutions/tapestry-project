@@ -2,7 +2,9 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import styles from './styles.module.css'
 import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
+import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
+import { PinEntry } from '../pin-entry'
 import { HighlightHeader } from './highlight-header'
 import { AnnotationNotFound } from './annotation-not-found'
 
@@ -23,11 +25,13 @@ export function AnnotationCommentsList({
   onNext,
   onCommentsChanged,
 }: AnnotationCommentsListProps) {
-  const [annotationIndex, annotation] = Array.from(annotations.entries()).find(
-    ([, a]) => a.id === annotationId,
-  ) ?? [-1, undefined]
+  const annotationIndex = useMemo(
+    () => annotations.findIndex((a) => a.id === annotationId),
+    [annotations, annotationId],
+  )
 
-  if (!annotation?.data) {
+  const { data: annotation, text } = annotations.at(annotationIndex) ?? {}
+  if (annotationIndex === -1 || !annotation) {
     return <AnnotationNotFound />
   }
 
@@ -58,20 +62,29 @@ export function AnnotationCommentsList({
           </Button>
         )}
       </div>
-      {annotation.data.isHighlight && (
-        <HighlightHeader annotation={annotation.data} text={annotation.text} />
-      )}
+      {annotation.isHighlight &&
+        (text !== undefined ? (
+          <HighlightHeader annotation={annotation} text={text} />
+        ) : (
+          <PinEntry
+            pin={annotation}
+            onDelete={() => {
+              onCommentsChanged.current()
+              onViewAll()
+            }}
+          />
+        ))}
       <CommentsList
         contextType="itemAnnotation"
         contextId={annotationId}
         className={styles.commentsList}
         repliesExpandedByDefault
         /* TODO: Think of a better way to update the comments in the annotation list
-         - for example polling the comment thread resource for annotations when the panel is open
+         - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
         onCommentsModified={onCommentsChanged}
         // the highlight above the list already counts as the first entry of the thread
-        emptyPlaceholder={annotation.data.isHighlight ? false : undefined}
+        emptyPlaceholder={annotation.isHighlight ? false : undefined}
       />
     </div>
   )

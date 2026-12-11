@@ -1,5 +1,5 @@
 import { defaults, omit } from 'lodash-es'
-import { memo, RefObject, useEffect, useRef, useState } from 'react'
+import { memo, RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { TextItemViewer } from 'tapestry-core-client/src/components/tapestry/items/text/viewer'
 import { COLOR_PRESETS, TRANSPARENT } from 'tapestry-core-client/src/theme'
@@ -32,6 +32,7 @@ import { useNavigationState } from 'tapestry-core-client/src/components/tapestry
 import { ANNOTATION_EXTENSION_ID_ATTR } from 'tapestry-core/src/tiptap/annotation-extension'
 import styles from './styles.module.css'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { isHtmlEmpty } from 'tapestry-core-client/src/lib/dom'
 import clsx from 'clsx'
 
 const BACKGROUND_COLORS: Record<LiteralColor, string> = COLOR_PRESETS
@@ -135,6 +136,9 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
   const isEditMode = interactionMode === 'edit'
   const isInteractiveElement = id === interactiveElement?.modelId
   const isEditable = isEditMode && isInteractiveElement
+  const isTransparent = !dto.backgroundColor || dto.backgroundColor === TRANSPARENT
+  const isEmpty = useMemo(() => isHtmlEmpty(dto.text), [dto.text])
+  const showEmptyOutline = isEditMode && !isInteractiveElement && isTransparent && isEmpty
 
   const {
     addLink,
@@ -236,7 +240,10 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <TextItemViewer
         id={id}
-        className={clsx(styles.root, { [styles.hideAnnotations]: annotationsHidden })}
+        className={clsx(styles.root, {
+          [styles.hideAnnotations]: annotationsHidden,
+          [styles.emptyOutline]: showEmptyOutline,
+        })}
         apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
@@ -264,7 +271,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
               setSelection(createSelectionState(editor))
               /* This is for the case when a user edits the text box -> creates pending annotation ->
                  the text gets saved and the editor gets recreated*/
-              if (hasPendingAnnotation && pendingAnnotation) {
+              if (hasPendingAnnotation && pendingAnnotation?.annotationType === 'text') {
                 editor.commands.addDecorationToMap(PENDING_ANNOTATION_DECORATION_KEY, {
                   from: pendingAnnotation.from,
                   to: pendingAnnotation.to,
