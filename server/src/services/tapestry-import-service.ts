@@ -26,6 +26,7 @@ import { fileTypeFromBuffer, FileTypeResult } from 'file-type'
 import { Item } from 'tapestry-core/src/data-format/schemas/item.js'
 import { generateItemThumbnailRenditionName } from 'tapestry-shared/src/utils.js'
 import { generateThumbnails } from '../tasks/utils.js'
+import { updateHTMLLinks } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
 import { ActionType } from '../../prisma/generated/prisma/enums.js'
 import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
 
@@ -87,6 +88,18 @@ export function actionMap(
     action,
     actionType,
   }
+}
+
+export function mapInternalLinks(
+  html: string,
+  itemIdMap: IdMap<string>,
+  groupIdMap: IdMap<string>,
+) {
+  return updateHTMLLinks(html, (href) =>
+    href.startsWith('?')
+      ? `?${actionMap(itemIdMap, groupIdMap, href.slice(1), 'internalLink').action}`
+      : href,
+  )
 }
 
 export async function generateSlug(tx: Tx, ownerId: string, title: string, fallback: string) {
@@ -286,7 +299,12 @@ export class TapestryImportService {
                   groupId: groupIdMap[i.groupId ?? ''],
                   thumbnailId: itemThumbnailsMap[i.id]?.id,
                   backgroundColor: isTextOrActionButton ? i.backgroundColor : undefined,
-                  text: isTextOrActionButton ? i.text : undefined,
+                  text:
+                    i.type === 'text'
+                      ? mapInternalLinks(i.text, itemIdMap, groupIdMap)
+                      : isTextOrActionButton
+                        ? i.text
+                        : undefined,
                   layer: i.layer,
 
                   ...(hasActionType(i)

@@ -37,6 +37,24 @@ export class TiptapEditorService {
     return this
   }
 
+  updateMarks(markName: string, update: (attrs: Attrs) => Attrs) {
+    const markType = this.schema.marks[markName]
+    const tr = this.state.tr
+
+    this.state.doc.descendants((node, pos) => {
+      const mark = node.marks.find((m) => m.type === markType)
+      if (!mark) return
+
+      const from = pos
+      const to = pos + node.nodeSize
+      tr.removeMark(from, to, mark)
+      tr.addMark(from, to, markType.create(update(mark.attrs)))
+    })
+
+    this.state = this.state.apply(tr)
+    return this
+  }
+
   toHTML() {
     return generateHTML(this.state.doc.toJSON() as JSONContent, this.extensions)
   }
@@ -61,5 +79,13 @@ export function removeHTMLAnnotation(html: string, annotationId: string) {
 export function removeAllHTMLAnnotations(html: string) {
   return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
     .unsetMark(AnnotationExtension.name)
+    .toHTML()
+}
+
+export function updateHTMLLinks(html: string, updateHref: (href: string) => string) {
+  return new TiptapEditorService(html, TEXT_ITEM_EXTENSIONS_MASK)
+    .updateMarks('link', (attrs) =>
+      typeof attrs.href === 'string' ? { ...attrs, href: updateHref(attrs.href) } : attrs,
+    )
     .toHTML()
 }

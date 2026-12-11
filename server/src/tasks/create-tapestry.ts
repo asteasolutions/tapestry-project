@@ -3,7 +3,11 @@ import { JobTypeMap } from './index.js'
 import { prisma, Tx } from '../db.js'
 import { generateItemKey, s3Service, tapestryKey } from '../services/s3-service.js'
 import { omit, sumBy, compact } from 'lodash-es'
-import { actionMap, TapestryImportService } from '../services/tapestry-import-service.js'
+import {
+  actionMap,
+  mapInternalLinks,
+  TapestryImportService,
+} from '../services/tapestry-import-service.js'
 import { ACTION_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
 import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
@@ -212,7 +216,10 @@ async function cloneItems(
       groupId: groupIdMap[item.groupId ?? ''],
       tapestryId: newTapestryId,
       thumbnailId: thumbnailIdMap[item.thumbnailId ?? ''],
-      text: item.type === 'text' ? removeAllHTMLAnnotations(item.text ?? '') : item.text,
+      text:
+        item.type === 'text'
+          ? mapInternalLinks(removeAllHTMLAnnotations(item.text ?? ''), itemIdMap, groupIdMap)
+          : item.text,
     })),
   })
 
