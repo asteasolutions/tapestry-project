@@ -10,7 +10,7 @@ import { useTapestryDataSyncCommands } from '../../../../pages/tapestry/tapestry
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 
 export interface AnnotationsListProps {
@@ -45,19 +45,23 @@ export function AnnotationsList({
 
   const itemId = itemDto.id
 
+  const requestItems = useCallback(
+    (skip: number, limit: number) =>
+      Promise.resolve({
+        data: annotations.slice(skip, skip + limit),
+        total: annotations.length,
+        skip,
+      }),
+    [annotations],
+  )
+
   return (
     <>
       <LazyList<AnnotationsListItem>
         key={itemId}
         autoReload={false}
         className={styles.root}
-        requestItems={(skip, limit) =>
-          Promise.resolve({
-            data: annotations.slice(skip, skip + limit),
-            total: annotations.length,
-            skip,
-          })
-        }
+        requestItems={requestItems}
         renderItem={({ data, id }) =>
           data ? (
             <AnnotationItem
