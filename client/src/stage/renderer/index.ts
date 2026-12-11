@@ -8,6 +8,7 @@ import { neg, ORIGIN, translate } from 'tapestry-core/src/lib/geometry'
 import { ThemeName } from 'tapestry-core-client/src/theme/themes'
 import { isEqual } from 'lodash-es'
 import { EditorItemRenderer } from './item-renderer'
+import { EditorActionButtonRenderer } from './action-button-renderer'
 import { TapestryRenderer } from 'tapestry-core-client/src/stage/renderer'
 import { TapestryStage } from 'tapestry-core-client/src/stage'
 import { isItemViewModel, isRelViewModel } from 'tapestry-core-client/src/view-model/utils'
@@ -185,6 +186,9 @@ export class EditorTapestryRenderer extends TapestryRenderer<EditableTapestryEle
     }
 
     if (isItemViewModel(model)) {
+      if (model.dto.type === 'actionButton') {
+        return new EditorActionButtonRenderer(this.editorStore, this.stage, model)
+      }
       return new EditorItemRenderer(this.editorStore, this.stage, model)
     }
 
