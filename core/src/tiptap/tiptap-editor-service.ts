@@ -46,7 +46,7 @@ export class TiptapEditorService {
       const to = pos + node.nodeSize
 
       node.marks
-        .filter((m) => m.type === markType)
+        .filter((m) => m.type === markType && m.type.name === markName)
         .forEach((mark) => {
           tr.removeMark(from, to, mark)
           tr.addMark(from, to, markType.create(update(mark.attrs)))
