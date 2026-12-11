@@ -13,6 +13,7 @@ import {
   WebpageItemSchema as BaseWebpageItemSchema,
 } from 'tapestry-core/src/data-format/schemas/item.js'
 import { IdentifiableSchema, SizeSchema } from 'tapestry-core/src/data-format/schemas/common.js'
+import { BaseAnnotationSchema } from './base-annotation.js'
 
 const readonlyProps = {
   tapestryId: z.string(),
@@ -33,6 +34,7 @@ function constructItemSchemas<P extends Record<string, ZodType>>(
     ...BaseResourceSchema.shape,
     ...readonlyProps,
     ...itemProps,
+    annotations: BaseAnnotationSchema.array().nullish(),
   })
   const itemWriteProps = {
     ...(itemProps as Omit<P, 'thumbnail'>),

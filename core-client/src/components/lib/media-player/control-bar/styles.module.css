@@ -34,9 +34,51 @@
   font-size: 14px;
 }
 
+.progress-track {
+  --thumb-size: 16px;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+
+  .marker {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--thumb-size) / 2 + (100% - var(--thumb-size)) * var(--marker-position));
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    box-sizing: border-box;
+    border: 2px solid var(--color-neutral-0);
+    background-color: var(--color-secondary-400);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+
+    &.circle {
+      border-radius: 50%;
+    }
+
+    &.diamond {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &.active {
+      border-color: var(--color-secondary-400);
+      background-color: var(--color-neutral-0);
+    }
+
+    &:hover {
+      outline: 2px solid var(--color-secondary-200);
+    }
+  }
+}
+
 .progress-slider {
   width: 100%;
   flex: 1;
+  margin: 0;
   accent-color: var(--theme-background-brand-secondary);
 }
 

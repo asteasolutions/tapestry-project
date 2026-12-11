@@ -398,7 +398,12 @@ const patchCommands: Record<TapestryResourceName, PatchCommand> = {
   items: {
     add: (_id, value) => insertItems({ dto: ItemSchema.parse(value) }),
     remove: (id) => deleteItems(id),
-    replace: (id, value) => updateItem(id, (item) => (item.dto = ItemSchema.parse(value))),
+    replace: (id, value) =>
+      updateItem(id, (item) => {
+        const dto = ItemSchema.parse(value)
+        //Annotations are not in every response, so keep the loaded ones
+        item.dto = { ...dto, annotations: dto.annotations ?? item.dto.annotations }
+      }),
   },
   rels: {
     add: (_id, value) => addRels({ dto: RelSchema.parse(value) }),

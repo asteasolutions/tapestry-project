@@ -206,7 +206,10 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
       const itemIds = Array.isArray(items) ? items : undefined
       resultPromises.items = listAll(
         resource('items'),
-        { filter: { ...idFilter(itemIds), 'tapestryId:eq': this.tapestryId } },
+        {
+          filter: { ...idFilter(itemIds), 'tapestryId:eq': this.tapestryId },
+          include: itemIds ? ['annotations.author', 'annotations.commentThread'] : undefined,
+        },
         signal,
       )
     }
@@ -265,6 +268,17 @@ export class TapestryResourcesRepo extends ResourceRepo<TapestryResourceName, Ty
       return resource as RelCreateDto & { id: string }
     }
     return resource as PresentationStepCreateDto & { id: string }
+  }
+
+  protected mergeIntoModifiedResource<K extends TapestryResourceName>(
+    resourceName: K,
+    local: TypeMap[K]['resource'],
+    remote: TypeMap[K]['resource'],
+  ) {
+    const { annotations } = remote as ItemDto
+    if (resourceName === 'items' && annotations !== undefined) {
+      return { ...local, annotations }
+    }
   }
 
   protected updateParams<K extends TapestryResourceName>(

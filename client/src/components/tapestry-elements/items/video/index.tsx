@@ -7,6 +7,8 @@ import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
 import { itemUpload } from '../../../../services/item-upload'
 import { VideoItemPlayer } from 'tapestry-core-client/src/components/tapestry/items/video/player'
 import { usePlayableItemToolbar } from '../../item-toolbar/use-playable-item-toolbar'
+import { useMediaAnnotationControls } from '../../../../hooks/use-media-annotation-controls'
+import { AnnotationToolbar } from '../annotation-toolbar'
 
 export const VideoItem = memo(({ id }: TapestryItemProps) => {
   const dto = useTapestryData(`items.${id}.dto`) as VideoItemDto
@@ -14,11 +16,17 @@ export const VideoItem = memo(({ id }: TapestryItemProps) => {
   const [duration, setDuration] = useState(0)
 
   const { toolbar } = usePlayableItemToolbar(dto, duration)
+  const { playerProps, toolbarProps } = useMediaAnnotationControls(id)
 
   return (
-    <TapestryItem id={id} halo={toolbar}>
+    <TapestryItem
+      id={id}
+      halo={toolbar}
+      overlay={<AnnotationToolbar itemId={id} {...toolbarProps} />}
+    >
       <VideoItemPlayer
         id={id}
+        {...playerProps}
         mediaType={itemUpload.type(src)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
       />
