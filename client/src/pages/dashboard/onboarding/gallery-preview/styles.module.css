@@ -1,0 +1,45 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+
+    @media screen and (width <= 600px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .title {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .subtitle {
+    color: var(--theme-text-tertiary);
+  }
+
+  .view-all {
+    --text-color: var(--theme-text-brand);
+    --icon-color: var(--theme-text-brand);
+
+    flex-direction: row-reverse;
+    white-space: nowrap;
+  }
+
+  .cards {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(var(--column-count), 1fr);
+
+    @media screen and (width <= 600px) {
+      grid-template-columns: minmax(200px, 375px);
+      justify-content: center;
+    }
+  }
+}

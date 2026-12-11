@@ -15,7 +15,11 @@ export const users: RESTResourceImpl<Resources['users'], never> = {
         where: { id },
         include: parseIncludes('User', query.include),
       })
-      return serialize('User', dbUser)
+      const deletion = await prisma.tapestryDeletion.findFirst({
+        where: { ownerId: id },
+        select: { id: true },
+      })
+      return { ...(await serialize('User', dbUser)), hasDeletedTapestries: !!deletion }
     },
   },
 }

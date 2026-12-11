@@ -74,6 +74,7 @@ const ICONS = [
   'fullscreen',
   'fullscreen_exit',
   'globe',
+  'globe_book',
   'grid_view',
   'group',
   'group_add',
