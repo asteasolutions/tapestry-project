@@ -4,6 +4,12 @@ import { ItemType } from 'tapestry-core/src/data-format/schemas/item'
 
 export const MEDIA_ANNOTATION_ITEM_TYPES: ItemType[] = ['video', 'audio']
 
+export const SUPPORTING_ANNOTATION_ITEM_TYPES: ItemType[] = [
+  'text',
+  'pdf',
+  ...MEDIA_ANNOTATION_ITEM_TYPES,
+]
+
 export const MAX_SOURCE_FILE_SIZE = 500 * 1000 * 1000 // 500 MB
 
 export function userToPublicProfileDto(user: UserDto): PublicUserProfileDto {

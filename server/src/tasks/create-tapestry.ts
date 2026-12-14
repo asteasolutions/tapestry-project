@@ -3,10 +3,16 @@ import { JobTypeMap } from './index.js'
 import { prisma, Tx } from '../db.js'
 import { generateItemKey, s3Service, tapestryKey } from '../services/s3-service.js'
 import { omit, sumBy, compact } from 'lodash-es'
-import { actionMap, TapestryImportService } from '../services/tapestry-import-service.js'
+import {
+  actionMap,
+  internalLinkMapper,
+  TapestryImportService,
+} from '../services/tapestry-import-service.js'
 import { ACTION_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
-import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
+import { TiptapEditorService } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
+import { TEXT_ITEM_EXTENSIONS_MASK } from 'tapestry-core/src/tiptap/index.js'
+import { AnnotationExtension } from 'tapestry-core/src/tiptap/annotation-extension.js'
 
 export async function createTapestry({ tapestryCreateJobId }: JobTypeMap['create-tapestry']) {
   const job = await prisma.tapestryCreateJob.findFirstOrThrow({
@@ -212,7 +218,13 @@ async function cloneItems(
       groupId: groupIdMap[item.groupId ?? ''],
       tapestryId: newTapestryId,
       thumbnailId: thumbnailIdMap[item.thumbnailId ?? ''],
-      text: item.type === 'text' ? removeAllHTMLAnnotations(item.text ?? '') : item.text,
+      text:
+        item.type === 'text'
+          ? new TiptapEditorService(item.text ?? '', TEXT_ITEM_EXTENSIONS_MASK)
+              .unsetMark(AnnotationExtension.name)
+              .updateLinks(internalLinkMapper(itemIdMap, groupIdMap))
+              .toHTML()
+          : item.text,
     })),
   })
 

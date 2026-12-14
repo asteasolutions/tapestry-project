@@ -1,0 +1,22 @@
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+
+  .highlight {
+    position: absolute;
+    background-color: var(--color-warning-200);
+    mix-blend-mode: multiply;
+
+    &.focused {
+      background-color: var(--color-warning-400);
+    }
+  }
+
+  .pending {
+    position: absolute;
+    background-color: var(--color-primary-100);
+  }
+}
