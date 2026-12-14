@@ -3,7 +3,7 @@ import { Button, IconButton } from 'tapestry-core-client/src/components/lib/butt
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import styles from './styles.module.css'
 import { ReactNode, useRef, useState } from 'react'
-import { JoinTapestriesModal } from '../join-tapestries-modal'
+import { SignInButton } from '../sign-in-button'
 import clsx from 'clsx'
 import {
   RichTextEditor,
@@ -53,7 +53,6 @@ export function MessageInput({
   onCancel,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
-  const [joinPopup, setJoinPopup] = useState(false)
   const { user } = useSession()
 
   const [selectionState, setSelectionState] = useState<SelectionState | undefined>(undefined)
@@ -200,11 +199,8 @@ export function MessageInput({
           </div>
         </>
       ) : (
-        <Button variant="primary" style={{ width: '100%' }} onClick={() => setJoinPopup(true)}>
-          {signInButtonText ?? 'Sign in to comment'}
-        </Button>
+        <SignInButton>{signInButtonText ?? 'Sign in to comment'}</SignInButton>
       )}
-      {joinPopup && <JoinTapestriesModal onClose={() => setJoinPopup(false)} />}
     </div>
   )
 }

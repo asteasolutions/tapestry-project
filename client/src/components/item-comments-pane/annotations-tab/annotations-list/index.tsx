@@ -12,6 +12,8 @@ import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useCallback, useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import { useSession } from '../../../../layouts/session'
+import { SignInButton } from '../../../sign-in-button'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -31,6 +33,7 @@ export function AnnotationsList({
   } = useNavigationState<TapestrySearchParams>()
 
   const [pendingDeletionId, setPendingDeletionId] = useState<string>()
+  const { user } = useSession()
 
   const { reload: tapestryReload } = useTapestryDataSyncCommands()
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
@@ -88,6 +91,11 @@ export function AnnotationsList({
         }
         loadingIndicator={null}
       />
+      {!user && (
+        <div className={styles.signIn}>
+          <SignInButton>Sign in to comment</SignInButton>
+        </div>
+      )}
       {pendingDeletionId && (
         <SimpleModal
           title="Delete annotation"
