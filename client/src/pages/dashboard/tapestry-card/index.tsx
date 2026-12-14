@@ -22,7 +22,7 @@ import { TapestryInfoDialog } from 'tapestry-core-client/src/components/tapestry
 import { Icon } from 'tapestry-core-client/src/components/lib/icon/index'
 import { tapestryPath } from '../../../utils/paths'
 import { TapestryListItem } from '../tapestry-list'
-import { useTapestryBookmark } from '../../../hooks/use-tapestry-bookmark'
+import { useToggleTapestryBookmark } from '../../../hooks/use-tapestry-bookmark'
 
 interface TapestryCardProps {
   tapestry: TapestryListItem
@@ -71,14 +71,8 @@ export function TapestryCard({
   const editUrl = tapestryPath(tapestry.owner.username, tapestry.slug, 'edit')
   const canForkTapestry = canEdit || tapestry.allowForking
 
-  const {
-    isBookmarked,
-    loading: loadingBookmark,
-    toggleBookmark,
-  } = useTapestryBookmark({
-    tapestryId: tapestry.id,
-    userId: viewingInfo ? user?.id : undefined,
-  })
+  const [isBookmarked, setIsBookmarked] = useState(tapestry.isBookmarked)
+  const { toggleBookmark, loading: loadingBookmark } = useToggleTapestryBookmark(tapestry.id)
 
   return (
     <div className={styles.root}>
@@ -259,7 +253,8 @@ export function TapestryCard({
                   variant="secondary"
                   disabled={loadingBookmark}
                   onClick={async () => {
-                    await toggleBookmark()
+                    await toggleBookmark(isBookmarked)
+                    setIsBookmarked((b) => !b)
                     setBookmarkToggled((t) => !t)
                   }}
                 >

@@ -17,8 +17,3 @@ export const PublicUserProfileSchema = UserSchema.omit({
   role: true,
   hasDeletedTapestries: true,
 })
-
-export const UsernameAvailabilitySchema = z.object({
-  username: z.string(),
-  available: z.boolean(),
-})

@@ -25,7 +25,7 @@ export function BookmarksEmptyState({ onTapestryModified }: BookmarksEmptyStateP
   return (
     <div className={styles.root}>
       <OnboardingHero
-        title="Bookmark а Tapestry"
+        title="Bookmark a Tapestry"
         description={
           <>
             Bookmarking tapestries lets you come back to your favorites. Bookmark any tapestry from

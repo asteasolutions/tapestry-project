@@ -15,8 +15,3 @@ export interface UserDto extends BaseResourceDto {
 }
 
 export type PublicUserProfileDto = Omit<UserDto, 'email' | 'role' | 'hasDeletedTapestries'>
-
-export interface UsernameAvailabilityDto {
-  username: string
-  available: boolean
-}
