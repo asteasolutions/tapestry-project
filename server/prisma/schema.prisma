@@ -476,6 +476,8 @@ model ItemAnnotation {
   isHighlight Boolean   @default(false)
   startTime   Int?
   comments    Comment[]
+  pdfRegions  Json?
+  quote       String?
 
   @@index(itemId)
   @@index(authorId)
