@@ -14,6 +14,7 @@ import { useCallback, useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { useSession } from '../../../../layouts/session'
 import { SignInButton } from '../../../sign-in-button'
+import { AnnotationNotFound } from '../annotation-comments-list/annotation-not-found'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -65,10 +66,11 @@ export function AnnotationsList({
         autoReload={false}
         className={styles.root}
         requestItems={requestItems}
-        renderItem={({ data, id }) =>
+        renderItem={({ data, id, text }) =>
           data ? (
             <AnnotationItem
               annotation={data}
+              text={text}
               itemDto={itemDto}
               isActive={annotationId === id}
               isDeleting={deletingAnnotation}
@@ -77,7 +79,7 @@ export function AnnotationsList({
               onDelete={() => setPendingDeletionId(id)}
             />
           ) : (
-            <Text>MISSING ANNOTATION</Text>
+            <AnnotationNotFound />
           )
         }
         emptyPlaceholder={
