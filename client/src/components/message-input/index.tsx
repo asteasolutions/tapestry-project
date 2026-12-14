@@ -200,7 +200,7 @@ export function MessageInput({
           </div>
         </>
       ) : (
-        <Button variant="secondary" onClick={() => setJoinPopup(true)}>
+        <Button variant="primary" style={{ width: '100%' }} onClick={() => setJoinPopup(true)}>
           {signInButtonText ?? 'Sign in to comment'}
         </Button>
       )}
