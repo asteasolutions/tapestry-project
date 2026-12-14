@@ -13,41 +13,47 @@ import { formatMediaTime } from 'tapestry-core/src/lib/string'
 import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
 import { resource } from '../../../../services/rest-resources'
 import { Avatar } from '../../../avatar'
+import { HighlightQuote } from '../../highlight-quote'
 import { CommentActionsMenu } from '../../../comment-actions-menu'
 import styles from './styles.module.css'
 
-interface PinEntryProps {
-  pin: AnnotationDto
+interface HighlightEntryProps {
+  highlight: AnnotationDto
+  // the highlighted text, for highlights in text items
+  text?: string
   onDelete: () => void
 }
 
-export function PinEntry({ pin, onDelete }: PinEntryProps) {
+export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProps) {
   const { user } = useSession()
   const ownerId = useTapestryData('ownerId')
-  const canDelete = pin.authorId === user?.id || ownerId === user?.id
+  const canDelete = highlight.authorId === user?.id || ownerId === user?.id
 
+  const label = text === undefined ? 'pin' : 'highlight'
   const [deleting, setDeleting] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
-  const { trigger: deletePin, loading: deleteInProgress } = useAsyncAction(async ({ signal }) => {
-    await resource('annotations').destroy({ id: pin.id }, { signal })
-    setDeleting(false)
-    onDelete()
-  })
+  const { trigger: deleteHighlight, loading: deleteInProgress } = useAsyncAction(
+    async ({ signal }) => {
+      await resource('annotations').destroy({ id: highlight.id }, { signal })
+      setDeleting(false)
+      onDelete()
+    },
+  )
 
   return (
     <div className={styles.root}>
       <div className={clsx(styles.header, typographyClassName('bodyXs'))}>
-        {pin.author && (
+        {highlight.author && (
           <>
-            <Avatar size="small" user={pin.author} />
-            <span className={styles.author}>{fullName(pin.author)}</span>
-            {ownerId === pin.authorId && <span className={styles.authorChip}>Author</span>}
+            <Avatar size="small" user={highlight.author} />
+            <span className={styles.author}>{fullName(highlight.author)}</span>
+            {ownerId === highlight.authorId && <span className={styles.authorChip}>Author</span>}
           </>
         )}
         <span style={{ flex: 1 }} />
         <span className={styles.date}>
-          {intlFormat(pin.createdAt, {
+          {intlFormat(highlight.createdAt, {
             day: 'numeric',
             month: 'short',
             hour: 'numeric',
@@ -55,31 +61,35 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
           })}
         </span>
         <CommentActionsMenu
-          linkParams={{ focus: pin.itemId, annotationId: pin.id }}
+          linkParams={{ focus: highlight.itemId, annotationId: highlight.id }}
           onDelete={canDelete ? () => setDeleting(true) : undefined}
           isOpen={isMenuOpen}
           setIsOpen={setIsMenuOpen}
         />
       </div>
-      <Text component="div" variant="bodySm" className={styles.content}>
-        <Icon icon="keep" size={16} />
-        <strong>Pin</strong>
-        {typeof pin.startTime === 'number' && (
-          <em className={styles.time}>{formatMediaTime(pin.startTime)}</em>
-        )}
-      </Text>
+      {text !== undefined ? (
+        <HighlightQuote text={text} className={styles.content} />
+      ) : (
+        <Text component="div" variant="bodySm" className={styles.content}>
+          <Icon icon="keep" size={16} />
+          <strong>Pin</strong>
+          {typeof highlight.startTime === 'number' && (
+            <em className={styles.time}>{formatMediaTime(highlight.startTime)}</em>
+          )}
+        </Text>
+      )}
       {deleting && (
         <SimpleModal
-          title="Delete pin"
+          title={`Delete ${label}`}
           cancel={{ onClick: () => setDeleting(false) }}
           confirm={{
             text: 'Delete',
             variant: 'primary-negative',
             disabled: deleteInProgress,
-            onClick: deletePin,
+            onClick: deleteHighlight,
           }}
         >
-          <Text>Are you sure you want to delete this pin? This can’t be undone.</Text>
+          <Text>Are you sure you want to delete this {label}? This can’t be undone.</Text>
         </SimpleModal>
       )}
     </div>

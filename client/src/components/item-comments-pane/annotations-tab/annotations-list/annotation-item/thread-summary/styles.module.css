@@ -1,0 +1,12 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  .comments-count {
+    margin-left: 5px;
+    padding: 0;
+
+    --text-color: var(--theme-text-link);
+  }
+}

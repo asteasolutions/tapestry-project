@@ -1,5 +1,5 @@
 import { CommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, ReactNode, useCallback, useMemo, useState } from 'react'
 import styles from './styles.module.css'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import clsx from 'clsx'
@@ -20,6 +20,7 @@ export interface CommentsListProps {
   contextId: string
   className?: string
   onCommentsModified?: React.RefObject<() => void>
+  emptyPlaceholder?: ReactNode
   repliesExpandedByDefault?: boolean
   annotationItemId?: string
 }
@@ -47,6 +48,13 @@ export const CommentsList = memo(
     contextId,
     className,
     onCommentsModified,
+    emptyPlaceholder = (
+      <div className={styles.emptyPlaceholder}>
+        <Text component="p" variant="bodySm">
+          Be the first to write a comment!
+        </Text>
+      </div>
+    ),
     repliesExpandedByDefault,
     annotationItemId,
   }: CommentsListProps) => {
@@ -120,13 +128,7 @@ export const CommentsList = memo(
               />
             </>
           )}
-          emptyPlaceholder={
-            <div className={styles.emptyPlaceholder}>
-              <Text component="p" variant="bodySm">
-                Be the first to write a comment!
-              </Text>
-            </div>
-          }
+          emptyPlaceholder={emptyPlaceholder}
           loadingIndicator={<LoadingLogoIcon className={styles.loadingIndicator} />}
           autoScrollFirstElements
         />
