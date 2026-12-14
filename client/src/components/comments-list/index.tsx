@@ -132,6 +132,7 @@ export const CommentsList = memo(
         />
         <MessageInput
           placeholder="Add comment"
+          clearable
           onSubmit={async (text) => {
             await resource('comments').create({ tapestryId, contextType, contextId, text })
             void commentsLoader?.reload()

@@ -185,6 +185,8 @@ export function Comment({
           onSubmit={editComment}
           className={styles.editComment}
           value={comment.text}
+          autoFocus
+          onCancel={() => setEditing(false)}
         />
       ) : (
         <CommentContent {...comment} />

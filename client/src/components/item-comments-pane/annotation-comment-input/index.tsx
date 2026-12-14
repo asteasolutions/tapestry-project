@@ -9,7 +9,6 @@ import {
 import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { setPendingAnnotation } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
-import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import { formatMediaTime } from 'tapestry-core/src/lib/string'
 
 interface AnnotationCommentInputProps {
@@ -56,21 +55,13 @@ export function AnnotationCommentInput({
             ? `Commenting at ${formatMediaTime(pendingAnnotation.startTime)}`
             : 'Commenting on selection'}
         </Text>
-        <Button
-          variant="tertiary"
-          size="small"
-          className={styles.cancelButton}
-          disabled={loading}
-          onClick={() => dispatch(setPendingAnnotation(null))}
-        >
-          Cancel
-        </Button>
       </div>
       <MessageInput
         onSubmit={createAnnotation}
         disabled={loading}
         className={styles.commentInput}
         autoFocus
+        onCancel={() => dispatch(setPendingAnnotation(null))}
       />
     </div>
   )
