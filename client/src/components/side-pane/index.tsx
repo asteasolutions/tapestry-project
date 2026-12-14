@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import Gemini from '../../assets/icons/gemini.svg?react'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
@@ -25,9 +25,12 @@ import {
   DEFAULT_ACTIONS,
 } from 'tapestry-core-client/src/components/tapestry/help-pane/shortcuts-pane'
 import { deepFreeze } from 'tapestry-core/src/utils'
-import { EditorSidePaneType } from '../../pages/tapestry/view-model'
+import { EditorSidePaneType, TapestrySearchParams } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
+import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
+import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
+import { omit } from 'lodash-es'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -142,6 +145,29 @@ export function SidePane() {
       dispatch(setSidePane(null))
     }
   }, [type, isRelSelected, dispatch])
+
+  const navigation = useNavigationState<TapestrySearchParams>()
+  const navigationRef = usePropRef(navigation)
+  const { commentId, focus } = navigation.params
+  const isDiscussionLinked = !!commentId && !focus
+  const isLinkedPaneOpen = isDiscussionLinked && type === EditorSidePaneType.Discussion
+  const wasLinkedPaneOpenRef = useRef(isLinkedPaneOpen)
+
+  useEffect(() => {
+    const wasLinkedPaneOpen = wasLinkedPaneOpenRef.current
+    wasLinkedPaneOpenRef.current = isLinkedPaneOpen
+
+    if (!isDiscussionLinked) {
+      return
+    }
+
+    if (wasLinkedPaneOpen && !isLinkedPaneOpen) {
+      const { params, locationState, setNavigationState } = navigationRef.current
+      void setNavigationState(omit(params, 'commentId'), { state: locationState })
+    } else if (!wasLinkedPaneOpen && !isLinkedPaneOpen) {
+      dispatch(setSidePane(EditorSidePaneType.Discussion))
+    }
+  }, [isDiscussionLinked, isLinkedPaneOpen, navigationRef, dispatch])
 
   // Item comments are displayed in a panel docked next to the item (see `ItemCommentsPanel`)
   const isDockedToItem = isItemCommentsPaneType(type)

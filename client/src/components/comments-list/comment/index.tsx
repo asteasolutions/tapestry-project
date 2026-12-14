@@ -7,8 +7,7 @@ import { Avatar } from '../../avatar'
 import { fullName } from '../../../model/data/utils'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { useSession } from '../../../layouts/session'
-import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { resource } from '../../../services/rest-resources'
@@ -18,6 +17,9 @@ import { Tooltip } from 'tapestry-core-client/src/components/lib/tooltip/index'
 import { RichTextEditor } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { useNavigate } from 'react-router'
 import { useTapestryPath } from '../../../hooks/use-tapestry-path'
+import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
+import { TapestrySearchParams } from '../../../pages/tapestry/view-model'
+import { CommentActionsMenu } from '../../comment-actions-menu'
 
 interface CommentContentProps {
   text: string
@@ -65,6 +67,7 @@ interface CommentProps {
   onDelete?: () => void
   onEdit?: (newComment: CommentDto) => void
   isReply?: boolean
+  linkParams?: Record<string, string>
 }
 
 function CommentContent({ createdAt, updatedAt, deletedAt, text }: CommentDto) {
@@ -106,6 +109,7 @@ export function Comment({
   onDelete,
   onEdit,
   isReply,
+  linkParams,
 }: CommentProps) {
   const { user } = useSession()
 
@@ -116,8 +120,22 @@ export function Comment({
 
   const { id } = comment
 
-  const [showEditControls, setShowEditControls] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  const { params, locationState } = useNavigationState<TapestrySearchParams>()
+  const isLinked = params.commentId === id
+  const navigationTimestamp = locationState?.timestamp
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  // Scroll to the comment when a link to it is opened
+  useEffect(() => {
+    if (!isLinked) return
+    const timeout = setTimeout(() =>
+      rootRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+    )
+    return () => clearTimeout(timeout)
+  }, [isLinked, navigationTimestamp])
 
   const { trigger: deleteComment, loading: deleteInProgress } = useAsyncAction(
     async ({ signal }) => {
@@ -133,48 +151,32 @@ export function Comment({
     onEdit?.(newComment)
   })
 
-  const showingEditControls = (showEditControls || isEditing) && canModify
   const noun = isReply ? 'reply' : 'comment'
   const replyCount = comment.contextType === 'comment' ? 0 : (comment.replies?.length ?? 0)
 
   return (
-    <div
-      onMouseOver={() => setShowEditControls(true)}
-      onMouseOut={() => setShowEditControls(false)}
-    >
+    <div ref={rootRef}>
       <div className={clsx(styles.commentHeader, typographyClassName('bodyXs'))}>
         <Avatar size="small" user={comment.author!} />
         <span className={styles.commentAuthor}>{fullName(comment.author!)}</span>
         {tapestryAuthorId === comment.authorId && <span className={styles.authorChip}>Author</span>}
         <span style={{ flex: 1 }} />
-        {showingEditControls ? (
-          <div className={styles.buttonsContainer}>
-            {isAuthor && (
-              <IconButton
-                size="small"
-                icon="edit"
-                aria-label={`Edit ${noun}`}
-                onClick={() => setEditing(!isEditing)}
-                tooltip={{ side: 'bottom', children: 'Edit' }}
-              />
-            )}
-            <IconButton
-              size="small"
-              icon="delete"
-              aria-label={`Delete ${noun}`}
-              onClick={() => setDeleting(true)}
-              tooltip={{ side: 'bottom', children: 'Delete' }}
-            />
-          </div>
-        ) : (
-          <span className={styles.commentDate}>
-            {intlFormat(comment.createdAt, {
-              day: 'numeric',
-              month: 'short',
-              hour: 'numeric',
-              minute: 'numeric',
-            })}
-          </span>
+        <span className={styles.commentDate}>
+          {intlFormat(comment.createdAt, {
+            day: 'numeric',
+            month: 'short',
+            hour: 'numeric',
+            minute: 'numeric',
+          })}
+        </span>
+        {!isDeleted && (
+          <CommentActionsMenu
+            linkParams={linkParams && { ...linkParams, commentId: id }}
+            onEdit={isAuthor ? () => setEditing(!isEditing) : undefined}
+            onDelete={canModify ? () => setDeleting(true) : undefined}
+            isOpen={isMenuOpen}
+            setIsOpen={setIsMenuOpen}
+          />
         )}
       </div>
       {isEditing ? (
@@ -201,7 +203,8 @@ export function Comment({
           <Text>
             Are you sure you want to delete this {noun}?
             {replyCount > 0 &&
-              ` Its ${replyCount === 1 ? 'reply' : `${replyCount} replies`} will stay under a deleted placeholder.`}
+              ` Its ${replyCount === 1 ? 'reply' : `${replyCount} replies`} will stay under a deleted placeholder.`}{' '}
+            This can’t be undone.
           </Text>
         </SimpleModal>
       )}

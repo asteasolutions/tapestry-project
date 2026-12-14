@@ -1,4 +1,4 @@
-import { CSSProperties, useMemo, useState } from 'react'
+import { CSSProperties, useEffect, useMemo, useState } from 'react'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
@@ -9,6 +9,7 @@ import {
   FloatingSidePaneType,
 } from '../../pages/tapestry/view-model'
 import { setSidePane } from '../../pages/tapestry/view-model/store-commands/tapestry'
+import { focusItems } from '../../pages/tapestry/view-model/store-commands/viewport'
 import { ItemCommentsPane } from '../item-comments-pane'
 import styles from './styles.module.css'
 import { useItemCommentsPaneSync } from './use-item-comments-pane-sync'
@@ -53,6 +54,9 @@ export function ItemCommentsPanel() {
           ? displaySidePane.data?.annotationId
           : undefined
       }
+      openedFromLink={
+        !!displaySidePane && 'data' in displaySidePane && !!displaySidePane.data?.openedFromLink
+      }
     />
   )
 }
@@ -61,13 +65,14 @@ interface DockedPanelProps {
   itemId: string
   type: FloatingSidePaneType
   annotationId?: string
+  openedFromLink: boolean
 }
 
 /**
  * The panel is attached to the right edge of the item: it follows the item when the viewport is
  * panned or zoomed and when the item is moved, even if this takes it outside the visible area.
  */
-function DockedPanel({ itemId, type, annotationId }: DockedPanelProps) {
+function DockedPanel({ itemId, type, annotationId, openedFromLink }: DockedPanelProps) {
   const dispatch = useDispatch()
   const { scale, translation } = useTapestryData('viewport.transform')
   const itemDto = useTapestryData(`items.${itemId}.dto`)!
@@ -83,6 +88,13 @@ function DockedPanel({ itemId, type, annotationId }: DockedPanelProps) {
 
   useItemCommentsPanelFit({ element, itemDto })
   useItemCommentsPanelObstruction({ element })
+
+  useEffect(() => {
+    if (element && openedFromLink) {
+      dispatch(focusItems([itemId], { addToolbarPadding: true }))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [element, itemId])
 
   return (
     <aside

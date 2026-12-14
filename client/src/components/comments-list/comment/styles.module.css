@@ -14,14 +14,6 @@
     border-radius: 4px;
   }
 
-  .buttons-container {
-    display: flex;
-
-    button :global(.button-icon) {
-      color: var(--theme-text-tertiary);
-    }
-  }
-
   .comment-date {
     color: var(--theme-text-tertiary);
   }

@@ -5,8 +5,6 @@ import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { formatMediaTime } from 'tapestry-core/src/lib/string'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
-import { useSession } from '../../../../../layouts/session'
-import { useTapestryData } from '../../../../../pages/tapestry/tapestry-providers'
 import { Avatar } from '../../../../avatar'
 import { CommentTextContent } from '../../../../comments-list/comment'
 import { MomentThumbnail } from '../../moment-thumbnail'
@@ -16,39 +14,19 @@ interface AnnotationItemProps {
   annotation: AnnotationDto
   itemDto: ItemDto
   isActive: boolean
-  isDeleting: boolean
   onFocus: () => void
   onOpenComments: (annotationId: string) => void
-  onDelete: () => void
 }
 
 export function AnnotationItem({
   annotation,
   itemDto,
   isActive,
-  isDeleting,
   onFocus,
   onOpenComments,
-  onDelete,
 }: AnnotationItemProps) {
-  const { user } = useSession()
-  const tapestryOwnerId = useTapestryData('ownerId')
-
-  const { id, isHighlight, startTime, author, authorId, commentThread } = annotation
+  const { id, isHighlight, startTime, author, commentThread } = annotation
   const hasMoment = startTime !== null
-  const canDelete = !!user && (authorId === user.id || tapestryOwnerId === user.id)
-
-  const deleteButton = canDelete && (
-    <Button
-      disabled={isDeleting}
-      size="small"
-      icon="delete"
-      variant="tertiary-negative"
-      aria-label="Delete annotation"
-      onClick={onDelete}
-      tooltip={{ side: 'bottom', children: 'Delete' }}
-    />
-  )
 
   return (
     <div
@@ -79,7 +57,6 @@ export function AnnotationItem({
                 </span>
                 <span className={styles.spacer} />
                 {author && <Avatar user={author} size="small" />}
-                {deleteButton}
               </>
             )}
           </Text>
@@ -108,7 +85,6 @@ export function AnnotationItem({
               <Icon icon="chat_bubble" size={12} />
               {commentThread.size} comment{commentThread.size === 1 ? '' : 's'}
             </Button>
-            {!isHighlight && deleteButton}
           </div>
         )}
       </div>

@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import { intlFormat } from 'date-fns'
 import { useState } from 'react'
-import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal/index'
@@ -14,6 +13,7 @@ import { formatMediaTime } from 'tapestry-core/src/lib/string'
 import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
 import { resource } from '../../../../services/rest-resources'
 import { Avatar } from '../../../avatar'
+import { CommentActionsMenu } from '../../../comment-actions-menu'
 import styles from './styles.module.css'
 
 interface PinEntryProps {
@@ -27,6 +27,7 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
   const canDelete = pin.authorId === user?.id || ownerId === user?.id
 
   const [deleting, setDeleting] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const { trigger: deletePin, loading: deleteInProgress } = useAsyncAction(async ({ signal }) => {
     await resource('annotations').destroy({ id: pin.id }, { signal })
@@ -53,16 +54,12 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
             minute: 'numeric',
           })}
         </span>
-        {canDelete && (
-          <IconButton
-            size="small"
-            icon="delete"
-            aria-label="Delete pin"
-            className={styles.deleteButton}
-            onClick={() => setDeleting(true)}
-            tooltip={{ side: 'bottom', children: 'Delete' }}
-          />
-        )}
+        <CommentActionsMenu
+          linkParams={{ focus: pin.itemId, annotationId: pin.id }}
+          onDelete={canDelete ? () => setDeleting(true) : undefined}
+          isOpen={isMenuOpen}
+          setIsOpen={setIsMenuOpen}
+        />
       </div>
       <Text component="div" variant="bodySm" className={styles.content}>
         <Icon icon="keep" size={16} />
@@ -82,7 +79,7 @@ export function PinEntry({ pin, onDelete }: PinEntryProps) {
             onClick: deletePin,
           }}
         >
-          <Text>Are you sure you want to delete this pin?</Text>
+          <Text>Are you sure you want to delete this pin? This can’t be undone.</Text>
         </SimpleModal>
       )}
     </div>

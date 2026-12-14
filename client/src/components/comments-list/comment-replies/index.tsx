@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import styles from './styles.module.css'
@@ -8,6 +8,8 @@ import { resource } from '../../../services/rest-resources'
 import { useSession } from '../../../layouts/session'
 import { useDispatch } from '../../../pages/tapestry/tapestry-providers'
 import { setSnackbar } from '../../../pages/tapestry/view-model/store-commands/tapestry'
+import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
+import { TapestrySearchParams } from '../../../pages/tapestry/view-model'
 
 interface CommentRepliesProps {
   comment: CommentDto
@@ -16,6 +18,7 @@ interface CommentRepliesProps {
   replying: boolean
   setReplying: (value: boolean) => void
   onRepliesChanged: () => unknown
+  linkParams?: Record<string, string>
 }
 
 export function CommentReplies({
@@ -25,13 +28,21 @@ export function CommentReplies({
   replying,
   setReplying,
   onRepliesChanged,
+  linkParams,
 }: CommentRepliesProps) {
   const { user } = useSession()
   const dispatch = useDispatch()
+  const { params, locationState } = useNavigationState<TapestrySearchParams>()
+  const replies = comment.contextType === 'comment' ? [] : (comment.replies ?? [])
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [editingReplyId, setEditingReplyId] = useState<string | null>(null)
 
-  const replies = comment.contextType === 'comment' ? [] : (comment.replies ?? [])
+  const isReplyLinked = replies.some((reply) => reply.id === params.commentId)
+  const navigationTimestamp = locationState?.timestamp
+  useEffect(() => {
+    if (isReplyLinked) setExpanded(true)
+  }, [isReplyLinked, navigationTimestamp])
+
   const canReply = !!user && !comment.deletedAt && comment.contextType !== 'comment'
 
   if (replies.length === 0 && !canReply) {
@@ -95,6 +106,7 @@ export function CommentReplies({
               key={reply.id}
               comment={reply}
               isReply
+              linkParams={linkParams}
               tapestryAuthorId={tapestryAuthorId}
               isEditing={editingReplyId === reply.id}
               setEditing={(value) => setEditingReplyId(value ? reply.id : null)}

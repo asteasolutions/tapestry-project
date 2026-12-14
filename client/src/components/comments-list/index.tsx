@@ -1,5 +1,5 @@
 import { CommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
-import { memo, useCallback, useState } from 'react'
+import { memo, useCallback, useMemo, useState } from 'react'
 import styles from './styles.module.css'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import clsx from 'clsx'
@@ -21,6 +21,24 @@ export interface CommentsListProps {
   className?: string
   onCommentsModified?: React.RefObject<() => void>
   repliesExpandedByDefault?: boolean
+  annotationItemId?: string
+}
+
+function contextLinkParams(
+  contextType: CommentsListProps['contextType'],
+  contextId: string,
+  annotationItemId?: string,
+): Record<string, string> | undefined {
+  if (contextType === 'rel') {
+    return undefined
+  }
+  if (contextType === 'tapestry') {
+    return {}
+  }
+  if (contextType === 'itemAnnotation') {
+    return { ...(annotationItemId ? { focus: annotationItemId } : {}), annotationId: contextId }
+  }
+  return { focus: contextId }
 }
 
 export const CommentsList = memo(
@@ -30,12 +48,17 @@ export const CommentsList = memo(
     className,
     onCommentsModified,
     repliesExpandedByDefault,
+    annotationItemId,
   }: CommentsListProps) => {
     const { id: tapestryId, ownerId } = useTapestryData(['id', 'ownerId'])
     const { reloadCommentThreads } = useTapestryDataSyncCommands()
     const [commentsLoader, setCommentsLoader] = useState<LazyListLoader<CommentDto> | null>()
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
     const [replyingToCommentId, setReplyingToCommentId] = useState<string | null>(null)
+    const linkParams = useMemo(
+      () => contextLinkParams(contextType, contextId, annotationItemId),
+      [contextType, contextId, annotationItemId],
+    )
 
     const loadComments = useCallback<LazyListRequestItems<CommentDto>>(
       (skip, limit, signal) =>
@@ -67,6 +90,7 @@ export const CommentsList = memo(
             <>
               <Comment
                 comment={comment}
+                linkParams={linkParams}
                 tapestryAuthorId={ownerId}
                 isEditing={editingCommentId === comment.id}
                 setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
@@ -83,6 +107,7 @@ export const CommentsList = memo(
               />
               <CommentReplies
                 comment={comment}
+                linkParams={linkParams}
                 tapestryAuthorId={ownerId}
                 defaultExpanded={repliesExpandedByDefault}
                 replying={replyingToCommentId === comment.id}
