@@ -1,16 +1,11 @@
 import clsx from 'clsx'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
-import { Icon } from 'tapestry-core-client/src/components/lib/icon'
-import { Text } from 'tapestry-core-client/src/components/lib/text'
-import { formatMediaTime } from 'tapestry-core/src/lib/string'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { useSession } from '../../../../../layouts/session'
 import { useTapestryData } from '../../../../../pages/tapestry/tapestry-providers'
-import { Avatar } from '../../../../avatar'
-import { CommentTextContent } from '../../../../comments-list/comment'
-import { MomentThumbnail } from '../../moment-thumbnail'
-import { HighlightQuote } from '../../../highlight-quote'
+import { HighlightPreview } from './highlight-preview'
+import { CommentPreview } from './comment-preview'
 import styles from './styles.module.css'
 
 interface AnnotationItemProps {
@@ -37,8 +32,7 @@ export function AnnotationItem({
   const { user } = useSession()
   const tapestryOwnerId = useTapestryData('ownerId')
 
-  const { id, isHighlight, startTime, author, authorId, commentThread } = annotation
-  const hasMoment = startTime !== null
+  const { id, authorId } = annotation
   const canDelete = !!user && (authorId === user.id || tapestryOwnerId === user.id)
 
   const deleteButton = canDelete && (
@@ -65,60 +59,21 @@ export function AnnotationItem({
       }}
     >
       <div className={styles.preview}>
-        {(hasMoment || isHighlight) && (
-          <Text component="div" variant="bodySm" className={styles.header}>
-            {hasMoment && (
-              <>
-                <MomentThumbnail itemDto={itemDto} time={startTime} />
-                <Icon icon="play_arrow" filled size={14} />
-                {formatMediaTime(startTime)}
-              </>
-            )}
-            {isHighlight && (
-              <>
-                {text !== undefined ? (
-                  <HighlightQuote text={text} className={styles.spacer} />
-                ) : (
-                  <>
-                    <span className={styles.highlightLabel}>
-                      <Icon icon={hasMoment ? 'keep' : 'format_ink_highlighter'} size={14} />
-                      {hasMoment ? 'Pin' : 'Highlight'}
-                    </span>
-                    <span className={styles.spacer} />
-                  </>
-                )}
-                {author && <Avatar user={author} size="small" />}
-                {deleteButton}
-              </>
-            )}
-          </Text>
-        )}
-
-        {!isHighlight &&
-          (commentThread?.firstComment.deletedAt ? (
-            <Text component="div" variant="bodySm">
-              <em>[Deleted]</em>
-            </Text>
-          ) : (
-            <CommentTextContent text={commentThread?.firstComment.text ?? ''} />
-          ))}
-
-        {commentThread && (
-          <div className={styles.thread}>
-            {commentThread.authors.map((threadAuthor) => (
-              <Avatar user={threadAuthor} size="small" key={threadAuthor.id} />
-            ))}
-            <Button
-              className={styles.commentsCount}
-              typography="bodyXs"
-              variant="tertiary"
-              onClick={() => onOpenComments(id)}
-            >
-              <Icon icon="chat_bubble" size={12} />
-              {commentThread.size} comment{commentThread.size === 1 ? '' : 's'}
-            </Button>
-            {!isHighlight && deleteButton}
-          </div>
+        {annotation.isHighlight ? (
+          <HighlightPreview
+            annotation={annotation}
+            text={text}
+            itemDto={itemDto}
+            deleteButton={deleteButton}
+            onOpenComments={() => onOpenComments(id)}
+          />
+        ) : (
+          <CommentPreview
+            annotation={annotation}
+            itemDto={itemDto}
+            deleteButton={deleteButton}
+            onOpenComments={() => onOpenComments(id)}
+          />
         )}
       </div>
 

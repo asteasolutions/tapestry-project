@@ -1,0 +1,10 @@
+.label {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.spacer {
+  flex: 1;
+}
