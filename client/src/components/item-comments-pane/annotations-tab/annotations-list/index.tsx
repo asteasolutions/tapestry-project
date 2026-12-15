@@ -13,7 +13,7 @@ import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
 import { useCallback, useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { useSession } from '../../../../layouts/session'
-import { SignInButton } from '../../../sign-in-button'
+import { SignInSection } from '../../../sign-in-section'
 import { AnnotationNotFound } from '../annotation-comments-list/annotation-not-found'
 
 export interface AnnotationsListProps {
@@ -93,7 +93,7 @@ export function AnnotationsList({
         }
         loadingIndicator={null}
       />
-      {!user && <SignInButton>Sign in to comment</SignInButton>}
+      {!user && <SignInSection>Sign in to comment</SignInSection>}
       {pendingDeletionId && (
         <SimpleModal
           title="Delete annotation"

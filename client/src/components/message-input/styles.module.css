@@ -6,10 +6,6 @@
   gap: 12px;
   margin: 20px 15px 33px;
 
-  &.signed-out {
-    margin: 0;
-  }
-
   .message-input-wrapper {
     flex: 1;
     display: flex;

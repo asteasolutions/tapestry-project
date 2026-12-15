@@ -3,11 +3,11 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import { JoinTapestriesModal } from '../join-tapestries-modal'
 import styles from './styles.module.css'
 
-interface SignInButtonProps {
+interface SignInSectionProps {
   children: ReactNode
 }
 
-export function SignInButton({ children }: SignInButtonProps) {
+export function SignInSection({ children }: SignInSectionProps) {
   const [joinPopup, setJoinPopup] = useState(false)
 
   return (
