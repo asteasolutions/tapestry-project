@@ -1,5 +1,5 @@
 import styles from './styles.module.css'
-import { useMemo, useRef, useState } from 'react'
+import { ReactNode, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useParams } from 'react-router'
 import { useSession } from '../../layouts/session'
 import { LazyListLoader } from '../../components/lazy-list/lazy-list-loader'
@@ -22,6 +22,11 @@ import { TapestryListControls } from './tapestry-list-controls'
 import { dashboardPath } from '../../utils/paths'
 import { CreateTapestryDialog } from '../../components/create-tapestry-dialog'
 import { useWeavingCircleBanner, WeavingCircleBannerCard } from './weaving-circle-banner-card'
+import { HomeEmptyState, HomeGalleryPreview } from './onboarding/home-empty-state'
+import { BookmarksEmptyState, BookmarksGalleryPreview } from './onboarding/bookmarks-empty-state'
+import { SharedEmptyState } from './onboarding/shared-empty-state'
+
+const GALLERY_PREVIEW_HIDE_THRESHOLD = 3
 
 const SORT_BY = ['latest', 'title', 'lastSeen'] as const
 
@@ -149,16 +154,47 @@ export function Dashboard() {
     )
   }
 
-  const tapestryListControls = (
+  // The banner is counted as an item of the list
+  const tapestryCount = tapestryListState
+    ? tapestryListState.total - (showBanner && tapestryListState.total > 0 ? 1 : 0)
+    : 0
+  const listLoaded = tapestryListState?.state === 'idle' || tapestryListState?.state === 'reload'
+  const showOnboarding = searchTerm === '' && section !== 'public'
+  const showEmptyState = showOnboarding && listLoaded && tapestryCount === 0
+  const showGalleryPreview =
+    showOnboarding &&
+    listLoaded &&
+    tapestryCount > 0 &&
+    tapestryCount < GALLERY_PREVIEW_HIDE_THRESHOLD
+
+  const banner = showBanner && <WeavingCircleBannerCard onRemindLater={weavingCircleBanner.hide} />
+
+  let emptyState: ReactNode
+  let galleryPreview: ReactNode
+  if (showOnboarding) {
+    if (section === 'home') {
+      emptyState = (
+        <HomeEmptyState
+          banner={banner}
+          onNewTapestry={() => setCreatingTapestry(true)}
+          onTapestryModified={() => tapestryLoader?.reload()}
+        />
+      )
+      galleryPreview = <HomeGalleryPreview onTapestryModified={() => tapestryLoader?.reload()} />
+    } else if (section === 'bookmarks') {
+      emptyState = <BookmarksEmptyState onTapestryModified={() => tapestryLoader?.reload()} />
+      galleryPreview = (
+        <BookmarksGalleryPreview onTapestryModified={() => tapestryLoader?.reload()} />
+      )
+    } else {
+      emptyState = <SharedEmptyState onNewTapestry={() => setCreatingTapestry(true)} />
+    }
+  }
+
+  const tapestryListControls = !showEmptyState && (
     <TapestryListControls
       section={section}
-      tapestryListState={
-        tapestryListState && {
-          ...tapestryListState,
-          // The banner is counted as an item of the list
-          total: tapestryListState.total - (showBanner && tapestryListState.total > 0 ? 1 : 0),
-        }
-      }
+      tapestryListState={tapestryListState && { ...tapestryListState, total: tapestryCount }}
       onSearchChanged={setSearchTerm}
       sortCriterion={sortCriterion}
       onSortCriterionChanged={setSortCriterion}
@@ -193,10 +229,13 @@ export function Dashboard() {
           onLoaderInitialized={setTapestryLoader}
           onNewTapestry={() => setCreatingTapestry(true)}
           showNewTapestryButton={section === 'home' && searchTerm === ''}
-          banner={
-            showBanner && <WeavingCircleBannerCard onRemindLater={weavingCircleBanner.hide} />
-          }
+          banner={banner}
           header={smOrLess && tapestryListControls}
+          emptyPlaceholder={emptyState}
+          galleryPreview={
+            showGalleryPreview &&
+            galleryPreview && <div className={styles.galleryPreview}>{galleryPreview}</div>
+          }
         />
       </DropArea>
       {creatingTapestry && <CreateTapestryDialog onCancel={() => setCreatingTapestry(false)} />}
