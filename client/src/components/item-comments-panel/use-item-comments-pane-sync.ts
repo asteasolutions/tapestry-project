@@ -14,24 +14,32 @@ import {
  * - closes the panel and drops the pending annotation when they no longer match the selected item;
  * - keeps the `annotationId` and `commentId` search params and the tabs of the panel in sync.
  */
-export function useItemCommentsPaneSync(isItemCommentsPane: boolean, selectedItemId?: string) {
+export function useItemCommentsPaneSync(
+  isItemCommentsPane: boolean,
+  isOpenForSelectedItem: boolean,
+  selectedItemId?: string,
+) {
   const sidePaneType = useTapestryData('displaySidePane')?.type
 
-  useSelectionSync(isItemCommentsPane, selectedItemId)
+  useSelectionSync(isItemCommentsPane, isOpenForSelectedItem, selectedItemId)
   useSearchParamSync(sidePaneType, selectedItemId)
 }
 
-function useSelectionSync(isItemCommentsPane: boolean, selectedItemId?: string) {
+function useSelectionSync(
+  isItemCommentsPane: boolean,
+  isOpenForSelectedItem: boolean,
+  selectedItemId?: string,
+) {
   const pendingAnnotation = useTapestryData('pendingAnnotation')
   const dispatch = useDispatch()
 
-  // The panel shows the comments of the selected item, so close it when no item is selected
-  // (e.g. the selection was cleared or a rel was selected).
+  // The panel shows the comments of the item it was opened for, so close it when no item is selected
+  // (e.g. the selection was cleared or a rel was selected) or another item is selected.
   useEffect(() => {
-    if (isItemCommentsPane && !selectedItemId) {
+    if (isItemCommentsPane && (!selectedItemId || !isOpenForSelectedItem)) {
       dispatch(setSidePane(null))
     }
-  }, [isItemCommentsPane, selectedItemId, dispatch])
+  }, [isItemCommentsPane, isOpenForSelectedItem, selectedItemId, dispatch])
 
   // A pending annotation is a text selection waiting for its first comment, which is typed in the
   // panel. Drop it once the panel is closed or another item is selected, so that its highlight

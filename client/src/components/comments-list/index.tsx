@@ -14,6 +14,7 @@ import {
 import { Comment } from './comment'
 import { CommentReplies } from './comment-replies'
 import { LoadingLogoIcon } from '../loading-logo-icon'
+import { useLinkedCommentIndex } from './use-linked-comment-index'
 
 export interface CommentsListProps {
   contextType: Exclude<CommentDto['contextType'], 'comment'>
@@ -87,51 +88,59 @@ export const CommentsList = memo(
       [tapestryId, contextType, contextId],
     )
 
+    const linkedComment = useLinkedCommentIndex(tapestryId, contextType, contextId)
+    const loadingIndicator = <LoadingLogoIcon className={styles.loadingIndicator} />
+
     return (
       <div className={clsx(styles.root, className)}>
-        <LazyList
-          reversed
-          key={contextId}
-          onLoaderInitialized={setCommentsLoader}
-          requestItems={loadComments}
-          renderItem={(comment) => (
-            <>
-              <Comment
-                comment={comment}
-                linkParams={linkParams}
-                tapestryAuthorId={ownerId}
-                isEditing={editingCommentId === comment.id}
-                setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
-                onDelete={() => {
-                  void commentsLoader?.reload()
-                  reloadCommentThreads()
-                  if (editingCommentId === comment.id) setEditingCommentId(null)
-                  onCommentsModified?.current()
-                }}
-                onEdit={async () => {
-                  await commentsLoader?.reload()
-                  onCommentsModified?.current()
-                }}
-              />
-              <CommentReplies
-                comment={comment}
-                linkParams={linkParams}
-                tapestryAuthorId={ownerId}
-                defaultExpanded={repliesExpandedByDefault}
-                replying={replyingToCommentId === comment.id}
-                setReplying={(value) =>
-                  setReplyingToCommentId((current) =>
-                    value ? comment.id : current === comment.id ? null : current,
-                  )
-                }
-                onRepliesChanged={() => commentsLoader?.reload()}
-              />
-            </>
-          )}
-          emptyPlaceholder={emptyPlaceholder}
-          loadingIndicator={<LoadingLogoIcon className={styles.loadingIndicator} />}
-          autoScrollFirstElements
-        />
+        {!linkedComment ? (
+          loadingIndicator
+        ) : (
+          <LazyList
+            reversed
+            key={`${contextId}:${linkedComment.commentId ?? ''}`}
+            initialWindowStart={linkedComment.index}
+            onLoaderInitialized={setCommentsLoader}
+            requestItems={loadComments}
+            renderItem={(comment) => (
+              <>
+                <Comment
+                  comment={comment}
+                  linkParams={linkParams}
+                  tapestryAuthorId={ownerId}
+                  isEditing={editingCommentId === comment.id}
+                  setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
+                  onDelete={() => {
+                    void commentsLoader?.reload()
+                    reloadCommentThreads()
+                    if (editingCommentId === comment.id) setEditingCommentId(null)
+                    onCommentsModified?.current()
+                  }}
+                  onEdit={async () => {
+                    await commentsLoader?.reload()
+                    onCommentsModified?.current()
+                  }}
+                />
+                <CommentReplies
+                  comment={comment}
+                  linkParams={linkParams}
+                  tapestryAuthorId={ownerId}
+                  defaultExpanded={repliesExpandedByDefault}
+                  replying={replyingToCommentId === comment.id}
+                  setReplying={(value) =>
+                    setReplyingToCommentId((current) =>
+                      value ? comment.id : current === comment.id ? null : current,
+                    )
+                  }
+                  onRepliesChanged={() => commentsLoader?.reload()}
+                />
+              </>
+            )}
+            emptyPlaceholder={emptyPlaceholder}
+            loadingIndicator={loadingIndicator}
+            autoScrollFirstElements
+          />
+        )}
         <MessageInput
           placeholder="Add comment"
           clearable

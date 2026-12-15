@@ -38,10 +38,17 @@ export function ItemCommentsPanel() {
   const type = displaySidePane?.type
   const isItemCommentsPane = isItemCommentsPaneType(type)
 
-  // This component is always mounted, so it also takes care of opening and closing the panel
-  useItemCommentsPaneSync(isItemCommentsPane, itemId)
+  const [panelOwner, setPanelOwner] = useState({ displaySidePane, itemId })
+  if (panelOwner.displaySidePane !== displaySidePane) {
+    setPanelOwner({ displaySidePane, itemId })
+  }
+  const isOpenForSelectedItem =
+    panelOwner.displaySidePane !== displaySidePane || panelOwner.itemId === itemId
 
-  if (!isItemCommentsPane || !itemId || !hasItem) {
+  // This component is always mounted, so it also takes care of opening and closing the panel
+  useItemCommentsPaneSync(isItemCommentsPane, isOpenForSelectedItem, itemId)
+
+  if (!isItemCommentsPane || !isOpenForSelectedItem || !itemId || !hasItem) {
     return null
   }
 
@@ -94,7 +101,7 @@ function DockedPanel({ itemId, type, annotationId, openedFromLink }: DockedPanel
       dispatch(focusItems([itemId], { addToolbarPadding: true }))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [element, itemId])
+  }, [element])
 
   return (
     <aside
