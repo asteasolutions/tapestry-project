@@ -111,8 +111,8 @@ export function Comment({
 
   const isDeleted = !!comment.deletedAt
   const isAuthor = comment.authorId === user?.id
-  const canEditTapestry = useTapestryData('userAccess') === 'edit'
-  const canModify = !isDeleted && (isAuthor || canEditTapestry)
+  const isTapestryOwner = !!user && tapestryAuthorId === user.id
+  const canModify = !isDeleted && (isAuthor || isTapestryOwner)
 
   const { id } = comment
 
