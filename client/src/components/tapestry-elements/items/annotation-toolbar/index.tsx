@@ -7,6 +7,7 @@ import { useDispatch, useTapestryData } from '../../../../pages/tapestry/tapestr
 import { useSession } from '../../../../layouts/session'
 import { EditorSidePaneType } from '../../../../pages/tapestry/view-model'
 import { setSidePane } from '../../../../pages/tapestry/view-model/store-commands/tapestry'
+import { toggleInlineCommentsVisibility } from '../../../../pages/tapestry/view-model/store-commands/items'
 import { COMMENT_INDICATOR_HEIGHT } from '../../../../stage/renderer/comments-indicator-container'
 import { COMMENTS_INDICATOR_OFFSET } from '../../../../stage/renderer/item-renderer'
 import styles from './styles.module.css'
@@ -32,7 +33,10 @@ export function AnnotationToolbar({
     'interactiveElement',
     'screenshotMode',
   ])
-  const commentsCount = useTapestryData(`items.${itemId}.commentThread`)?.size ?? 0
+  const commentThread = useTapestryData(`items.${itemId}.commentThread`)
+  const commentsCount = commentThread?.size ?? 0
+  const hasInlineComments = (commentThread?.inlineCommentsCount ?? 0) > 0
+  const annotationsHidden = useTapestryData(`items.${itemId}.inlineCommentsHidden`)
   const viewportScale = useTapestryData('viewport.transform.scale')
 
   if (interactiveElement?.modelId !== itemId || screenshotMode) {
@@ -78,14 +82,25 @@ export function AnnotationToolbar({
         </div>
       )}
       {commentsCount > 0 && (
-        <Text
-          component="button"
-          className={styles.commentsIndicator}
-          onClick={() => dispatch(setSidePane(EditorSidePaneType.ItemComments))}
-        >
-          <Icon icon="chat_bubble" size={16} />
-          {commentsCount} Comment{commentsCount === 1 ? '' : 's'}
-        </Text>
+        <div className={styles.commentsIndicator}>
+          <Text
+            component="button"
+            className={styles.indicatorButton}
+            onClick={() => dispatch(setSidePane(EditorSidePaneType.ItemComments))}
+          >
+            <Icon icon="chat_bubble" size={16} />
+            {commentsCount} Comment{commentsCount === 1 ? '' : 's'}
+          </Text>
+          {hasInlineComments && (
+            <button
+              className={styles.indicatorButton}
+              aria-label={annotationsHidden ? 'Show inline comments' : 'Hide inline comments'}
+              onClick={() => dispatch(toggleInlineCommentsVisibility(itemId))}
+            >
+              <Icon icon={annotationsHidden ? 'visibility_off' : 'visibility'} size={16} />
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

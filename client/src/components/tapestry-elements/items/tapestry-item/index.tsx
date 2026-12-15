@@ -9,10 +9,14 @@ import {
   useTapestryData,
   useTapestryDataSyncCommands,
 } from '../../../../pages/tapestry/tapestry-providers'
-import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import {
+  MEDIA_ANNOTATION_ITEM_TYPES,
+  SUPPORTING_ANNOTATION_ITEM_TYPES,
+} from 'tapestry-shared/src/utils'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
+import { CommentsIndicator } from '../comments-indicator'
 import styles from './styles.module.css'
 
 export interface TapestryItemProps {
@@ -25,14 +29,19 @@ export interface TapestryItemProps {
 export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
   const resizeState = useTapestryData(`items.${id}.resizeState`)
-  const { interactiveElement, interactionMode } = useTapestryData([
+  const { interactiveElement, interactionMode, screenshotMode } = useTapestryData([
     'interactiveElement',
     'interactionMode',
+    'screenshotMode',
     'viewport',
   ])
   const isEditMode = interactionMode === 'edit'
 
   const isContentInteractive = id === interactiveElement?.modelId
+  const commentsCount = useTapestryData(`items.${id}.commentThread`)?.size ?? 0
+  const showCommentsIndicator =
+    !screenshotMode &&
+    (isContentInteractive ? !MEDIA_ANNOTATION_ITEM_TYPES.includes(dto.type) : commentsCount > 0)
 
   const { reload } = useTapestryDataSyncCommands()
   const shouldLoadAnnotations =
@@ -66,6 +75,7 @@ export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps)
               maxSize={resizeState.maxSize}
             />
           )}
+          {showCommentsIndicator && <CommentsIndicator itemId={id} />}
           {overlay}
         </>
       }

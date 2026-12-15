@@ -12,7 +12,11 @@ import {
 import { Point } from 'tapestry-core/src/lib/geometry'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
-import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import {
+  displayPersistedState,
+  hasPersistedState,
+  shouldDisplayDom,
+} from 'tapestry-core-client/src/components/tapestry/tapestry-canvas'
 
 const COMMENT_INDICATOR_Z_INDEX = 2000
 
@@ -61,7 +65,6 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
     const {
       commentThread,
       dto: { size, position },
-      inlineCommentsHidden,
     } = state.viewModel
 
     const bgColor = THEMES[state.theme].color('background.primary')
@@ -74,24 +77,18 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
       bgColor,
       fgColor: CommentsIndicatorContainer.getDefaultFgColor(bgColor, THEMES[state.theme]),
       commentsCount: commentThread?.size ?? 0,
-      inlineCommentsVisible:
-        (commentThread?.inlineCommentsCount ?? 0) > 0 && state.isInteractive
-          ? !inlineCommentsHidden
-          : null,
+      inlineCommentsVisible: null,
     }
   }
 
   private updateCommentIndicator(state: ItemRenderState<T>) {
     const indicatorState = this.obtainCommentIndicatorContainerState(state)
 
-    const isShownByMediaAnnotations =
-      state.isInteractive && MEDIA_ANNOTATION_ITEM_TYPES.includes(state.viewModel.dto.type)
+    const isDisplayedInDom =
+      shouldDisplayDom(state, state.viewModel) ||
+      (hasPersistedState(state.viewModel) && displayPersistedState)
 
-    if (
-      (indicatorState.commentsCount === 0 && !state.isInteractive) ||
-      this.screenshotMode ||
-      isShownByMediaAnnotations
-    ) {
+    if (indicatorState.commentsCount === 0 || this.screenshotMode || isDisplayedInDom) {
       if (!this.commentsIndicator) {
         return
       }

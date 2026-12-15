@@ -18,6 +18,7 @@ import { useFocusedItemAnnotation } from './use-focused-item-annotation'
 export function useMediaAnnotationControls(itemId: string) {
   const dispatch = useDispatch()
   const annotations = useTapestryData(`items.${itemId}.dto`)?.annotations ?? []
+  const annotationsHidden = useTapestryData(`items.${itemId}.inlineCommentsHidden`)
   const { reload } = useTapestryDataSyncCommands()
 
   const apiRef = useRef<MediaPlayerApi>(null)
@@ -60,7 +61,7 @@ export function useMediaAnnotationControls(itemId: string) {
     }
   })
 
-  const markers: MediaMarker[] = annotations.map((a) => ({
+  const markers: MediaMarker[] = (annotationsHidden ? [] : annotations).map((a) => ({
     id: a.id,
     time: a.startTime ?? 0,
     shape: a.isHighlight ? 'diamond' : 'circle',
