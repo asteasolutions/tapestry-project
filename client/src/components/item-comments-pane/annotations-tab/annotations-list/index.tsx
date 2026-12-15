@@ -93,11 +93,7 @@ export function AnnotationsList({
         }
         loadingIndicator={null}
       />
-      {!user && (
-        <div className={styles.signIn}>
-          <SignInButton>Sign in to comment</SignInButton>
-        </div>
-      )}
+      {!user && <SignInButton>Sign in to comment</SignInButton>}
       {pendingDeletionId && (
         <SimpleModal
           title="Delete annotation"

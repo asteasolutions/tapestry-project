@@ -112,7 +112,7 @@ export function MessageInput({
   const isDisabled = !!disabled || isSubmitting || !hasContent
 
   return (
-    <div className={clsx(styles.root, className)}>
+    <div className={clsx(styles.root, !user ? [styles.signedOut] : [], className)}>
       {user ? (
         <>
           {/* XXX: Start and end adornments are currently not very dynamic. Some specific dimensions for them are

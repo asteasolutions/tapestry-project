@@ -11,11 +11,11 @@ export function SignInButton({ children }: SignInButtonProps) {
   const [joinPopup, setJoinPopup] = useState(false)
 
   return (
-    <>
-      <Button variant="primary" className={styles.root} onClick={() => setJoinPopup(true)}>
+    <div className={styles.root}>
+      <Button variant="primary" className={styles.button} onClick={() => setJoinPopup(true)}>
         {children}
       </Button>
       {joinPopup && <JoinTapestriesModal onClose={() => setJoinPopup(false)} />}
-    </>
+    </div>
   )
 }
