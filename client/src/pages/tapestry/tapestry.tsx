@@ -27,6 +27,7 @@ import { ImportToolbar } from '../../components/toolbars/import'
 import { UndoToolbar } from '../../components/toolbars/undo'
 import { UserToolbar } from '../../components/toolbars/user'
 import { ZoomToolbar } from '../../components/toolbars/zoom'
+import { HelpToolbar } from '../../components/toolbars/help'
 import { ViewerTitleBar } from '../../components/viewer-title-bar'
 import { useTapestryPathParams } from '../../hooks/use-tapestry-path'
 import { EditorLifecycleController } from '../../stage/controller'
@@ -154,6 +155,7 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
       <div className={styles.bottomToolbars}>
         <ViewportDebugData debug={false} />
         <ZoomToolbar />
+        <HelpToolbar />
       </div>
       <OfflineIndicator className={styles.offlineIndicator} />
       <LeaveTapestryDialog />

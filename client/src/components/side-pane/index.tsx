@@ -28,6 +28,7 @@ import { deepFreeze } from 'tapestry-core/src/utils'
 import { EditorSidePaneType } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
+import { FirstStepsPane } from '../first-steps-pane'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -114,6 +115,7 @@ const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   'rel-comments': 'Comments',
   shortcuts: 'Help',
   guide: 'Help',
+  'first-steps': 'First steps',
   'ai-chat': (
     <div style={{ display: 'flex', gap: '5px' }}>
       <SvgIcon Icon={Gemini} size={24} />
@@ -170,6 +172,8 @@ export function SidePane() {
         guide={interactionMode === 'edit' ? EDITOR_GUIDE : DEFAULT_GUIDE}
         shortcuts={interactionMode === 'edit' ? EDITOR_ACTIONS : VIEWER_ACTIONS}
       />
+    ) : type === EditorSidePaneType.FirstSteps ? (
+      <FirstStepsPane />
     ) : type === EditorSidePaneType.Search ? (
       <SearchPane />
     ) : undefined

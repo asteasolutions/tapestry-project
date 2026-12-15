@@ -33,6 +33,7 @@ const ICONS = [
   'chat_bubble',
   'check',
   'check_circle',
+  'checklist',
   'chevron_left',
   'chevron_right',
   'close',
@@ -76,6 +77,7 @@ const ICONS = [
   'grid_view',
   'group',
   'group_add',
+  'help',
   'hide_image',
   'history',
   'horizontal_rule',
@@ -122,6 +124,7 @@ const ICONS = [
   'pinch_zoom_in',
   'play_arrow',
   'play_circle',
+  'polyline',
   'public',
   'publish',
   'radio_button_checked',
@@ -167,6 +170,7 @@ const ICONS = [
   'wand_stars',
   'web',
   'wifi_off',
+  'zoom_in',
 ] as const
 export type IconName = (typeof ICONS)[number]
 
