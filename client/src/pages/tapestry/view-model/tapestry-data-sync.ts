@@ -94,6 +94,7 @@ export class TapestryDataSync {
   private rtcManager: RTCManager<TapestryRTCMessage>
 
   readonly reload: TapestryResourcesRepo['pull']
+  readonly flush: TapestryResourcesRepo['flush']
 
   constructor(
     private tapestryId: string,
@@ -130,6 +131,7 @@ export class TapestryDataSync {
     })
     this.commentThreadsRepo = new CommentThreadsRepo(tapestryId)
     this.reload = this.tapestryRepo.pull.bind(this.tapestryRepo)
+    this.flush = this.tapestryRepo.flush.bind(this.tapestryRepo)
   }
 
   async init(signal?: AbortSignal) {
