@@ -43,6 +43,7 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
   })
 
   const inlineCommentsCount: Record<string, number | undefined> = {}
+  const highlightsCount: Record<string, number | undefined> = {}
 
   if (contextType === 'item') {
     const inlineCommentsCountsResult = await prisma.comment.groupBy({
@@ -51,6 +52,13 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
       where: { AND: [where, { contextType: 'itemAnnotation' }] },
     })
     inlineCommentsCountsResult.forEach((c) => (inlineCommentsCount[c.itemId ?? ''] = c._count))
+
+    const highlights = await prisma.itemAnnotation.groupBy({
+      by: ['itemId'],
+      _count: true,
+      where: { isHighlight: true, item: { tapestryId } },
+    })
+    highlights.forEach((h) => (highlightsCount[h.itemId] = h._count))
   }
 
   return await Promise.all(
@@ -61,12 +69,15 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
           createdAt: firstComment.createdAt,
           updatedAt: latestComments.find((c) => c[idField] === firstComment[idField])!.updatedAt,
           firstComment: await serialize('Comment', firstComment),
-          size: threadSizes.find((t) => t[idField] === firstComment[idField])!._count,
+          size:
+            threadSizes.find((t) => t[idField] === firstComment[idField])!._count +
+            (highlightsCount[firstComment.itemId ?? ''] ?? 0),
           contextType,
           contextId: firstComment[idField]!,
           inlineCommentsCount:
             contextType === 'item'
-              ? (inlineCommentsCount[firstComment.itemId ?? ''] ?? 0)
+              ? (inlineCommentsCount[firstComment.itemId ?? ''] ?? 0) +
+                (highlightsCount[firstComment.itemId ?? ''] ?? 0)
               : undefined,
         }) as CommentThreadDto & { contextType: T },
     ),
