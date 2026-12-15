@@ -3,6 +3,7 @@ import { prisma } from '../db.js'
 import { RESTResourceImpl } from './base-resource.js'
 import { parseIncludes } from './utils.js'
 import { serialize } from '../transformers/index.js'
+import { hasDeletedTapestries } from './tapestries.js'
 
 export const users: RESTResourceImpl<Resources['users'], never> = {
   accessPolicy: {
@@ -15,11 +16,10 @@ export const users: RESTResourceImpl<Resources['users'], never> = {
         where: { id },
         include: parseIncludes('User', query.include),
       })
-      const deletion = await prisma.tapestryDeletion.findFirst({
-        where: { ownerId: id },
-        select: { id: true },
-      })
-      return { ...(await serialize('User', dbUser)), hasDeletedTapestries: !!deletion }
+      return {
+        ...(await serialize('User', dbUser)),
+        hasDeletedTapestries: await hasDeletedTapestries(id),
+      }
     },
   },
 }

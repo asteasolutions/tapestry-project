@@ -229,14 +229,21 @@ export async function ownsTapestry(userId: string | null, tapestryId: string) {
   )
 }
 
+export async function hasDeletedTapestries(userId: string) {
+  return !!(await prisma.tapestryDeletion.findFirst({
+    where: { ownerId: userId },
+    select: { id: true },
+  }))
+}
+
 async function isFirstTapestry(tapestry: Tapestry, userId: string | null) {
   if (!userId || tapestry.ownerId !== userId || tapestry.parentId) return false
 
-  const [ownedCount, deletionsCount] = await Promise.all([
+  const [ownedCount, hasDeleted] = await Promise.all([
     prisma.tapestry.count({ where: { ownerId: userId } }),
-    prisma.tapestryDeletion.count({ where: { ownerId: userId } }),
+    hasDeletedTapestries(userId),
   ])
-  return ownedCount === 1 && deletionsCount === 0
+  return ownedCount === 1 && !hasDeleted
 }
 
 async function withBookmarkFlags(
