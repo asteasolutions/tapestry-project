@@ -37,11 +37,12 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
   const bubbleMenuRef = useRef<HTMLDivElement>(null)
   const editor = editorAPI.current?.editor()
 
-  const { reload } = useTapestryDataSyncCommands()
+  const { reload, flush } = useTapestryDataSyncCommands()
 
   const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
     async ({ signal }, from: number, to: number) => {
       try {
+        await flush()
         const { id: annotationId } = await resource('annotations').create(
           { itemId, from, to, annotationType: 'text', isHighlight: true },
           undefined,
