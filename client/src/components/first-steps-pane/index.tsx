@@ -1,8 +1,6 @@
 import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Icon, IconName } from 'tapestry-core-client/src/components/lib/icon/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
-import { useDispatch } from '../../pages/tapestry/tapestry-providers'
-import { setSidePane } from '../../pages/tapestry/view-model/store-commands/tapestry'
 import styles from './styles.module.css'
 
 interface Step {
@@ -39,9 +37,11 @@ const STEPS: Step[] = [
   },
 ]
 
-export function FirstStepsPane() {
-  const dispatch = useDispatch()
+interface FirstStepsPaneProps {
+  onDismiss: () => void
+}
 
+export function FirstStepsPane({ onDismiss }: FirstStepsPaneProps) {
   return (
     <div className={styles.root}>
       <div className={styles.content}>
@@ -65,7 +65,7 @@ export function FirstStepsPane() {
         ))}
       </div>
       <div className={styles.footer}>
-        <Button variant="tertiary" onClick={() => dispatch(setSidePane(null))}>
+        <Button variant="tertiary" onClick={onDismiss}>
           Got it
         </Button>
       </div>

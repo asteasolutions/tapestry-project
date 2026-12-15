@@ -5,7 +5,11 @@ import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
 import { AIChat } from '../ai-chat'
 import { isItemCommentsPaneType } from '../item-comments-panel'
 import { HelpPane } from 'tapestry-core-client/src/components/tapestry/help-pane'
-import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
+import {
+  useDispatch,
+  useTapestryData,
+  useTapestryStore,
+} from '../../pages/tapestry/tapestry-providers'
 import {
   hideEditControls,
   setSidePane,
@@ -29,6 +33,12 @@ import { EditorSidePaneType } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
 import { FirstStepsPane } from '../first-steps-pane'
+import firstStepsStyles from '../first-steps-pane/styles.module.css'
+import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
+import { resource } from '../../services/rest-resources'
+import { useSession } from '../../layouts/session'
+import { userSettings } from '../../services/user-settings'
+import clsx from 'clsx'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -124,17 +134,49 @@ const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   ),
 }
 
-export function SidePane() {
+interface SidePaneProps {
+  isHelpMenuOpen?: boolean
+}
+
+export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
   const {
     id: tapestryId,
+    ownerId,
     displaySidePane,
     interactionMode,
     interactiveElement,
-  } = useTapestryData(['id', 'displaySidePane', 'interactionMode', 'interactiveElement'])
+  } = useTapestryData(['id', 'ownerId', 'displaySidePane', 'interactionMode', 'interactiveElement'])
   const [isMinimized, setIsMinimized] = useState(false)
   const dispatch = useDispatch()
+  const userId = useSession().user?.id
+  const store = useTapestryStore()
 
   const type = displaySidePane?.type
+
+  const isOwnerEditing = !!userId && userId === ownerId && interactionMode === 'edit'
+  useAsync(
+    async ({ signal }) => {
+      if (!isOwnerEditing || userSettings.currentSettings.firstStepsDismissed) return
+
+      const { isFirstTapestry } = await resource('tapestries').read(
+        { id: tapestryId },
+        { include: ['isFirstTapestry'] },
+        { signal },
+      )
+      if (isFirstTapestry && !store.get('displaySidePane')) {
+        dispatch(setSidePane(EditorSidePaneType.FirstSteps))
+      }
+    },
+    [tapestryId, isOwnerEditing, store, dispatch],
+  )
+
+  const isFirstSteps = type === EditorSidePaneType.FirstSteps
+  const [isFadingOut, setIsFadingOut] = useState(false)
+  useEffect(() => setIsFadingOut(false), [type])
+  const dismissFirstSteps = () => {
+    userSettings.update({ firstStepsDismissed: true })
+    setIsFadingOut(true)
+  }
 
   // The rel comments pane shows the comments of the selected rel, so close it when no rel is
   // selected. Item comments are synced with the selection by `ItemCommentsPanel`.
@@ -173,7 +215,7 @@ export function SidePane() {
         shortcuts={interactionMode === 'edit' ? EDITOR_ACTIONS : VIEWER_ACTIONS}
       />
     ) : type === EditorSidePaneType.FirstSteps ? (
-      <FirstStepsPane />
+      <FirstStepsPane onDismiss={dismissFirstSteps} />
     ) : type === EditorSidePaneType.Search ? (
       <SearchPane />
     ) : undefined
@@ -183,6 +225,16 @@ export function SidePane() {
       heading={type && headerText[type]}
       isMinimized={isMinimized}
       isShown={!!displaySidePane && !isDockedToItem}
+      className={clsx(
+        isFirstSteps && firstStepsStyles.sidePane,
+        isFirstSteps && (isFadingOut || isHelpMenuOpen) && firstStepsStyles.fadedOut,
+      )}
+      onClose={isFirstSteps ? dismissFirstSteps : undefined}
+      onTransitionEnd={(event) => {
+        if (isFadingOut && event.propertyName === 'opacity') {
+          dispatch(setSidePane(null))
+        }
+      }}
     >
       {content}
     </BaseSidePane>

@@ -25,6 +25,7 @@ export interface TapestryDto extends Omit<Tapestry, 'items' | 'rels' | 'groups'>
   userInvitations?: Omit<TapestryInvitationDto, 'tapestryId'>[] | null
   allowForking: boolean
   isBookmarked?: boolean | null
+  isFirstTapestry?: boolean | null
 }
 
 type TapestryReadonlyProps =
@@ -39,6 +40,7 @@ type TapestryReadonlyProps =
   | 'groups'
   | 'featured'
   | 'isBookmarked'
+  | 'isFirstTapestry'
 
 export type TapestryCreateDto = Omit<
   TapestryDto,

@@ -121,6 +121,7 @@ const tapestryIncludes = [
   'userAccess',
   'userInvitations',
   'isBookmarked',
+  'isFirstTapestry',
 ] as const
 
 export const resources = {

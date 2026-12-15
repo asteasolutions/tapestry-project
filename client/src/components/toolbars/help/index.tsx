@@ -1,4 +1,5 @@
 import clsx from 'clsx'
+import { useEffect } from 'react'
 import { IconButton, MenuItemButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useKeyboardShortcuts } from 'tapestry-core-client/src/components/lib/hooks/use-keyboard-shortcuts'
 import { useSingleChoice } from 'tapestry-core-client/src/components/lib/hooks/use-single-choice'
@@ -12,13 +13,17 @@ import styles from './styles.module.css'
 
 interface HelpToolbarProps {
   className?: string
+  onOpenChange?: (isOpen: boolean) => void
 }
 
-export function HelpToolbar({ className }: HelpToolbarProps) {
+export function HelpToolbar({ className, onOpenChange }: HelpToolbarProps) {
   const obstruction = useViewportObstruction({ clear: { bottom: true, right: true } })
   const { interactionMode, screenshotMode } = useTapestryData(['interactionMode', 'screenshotMode'])
   const dispatch = useDispatch()
   const [selectedSubmenu, selectSubmenu, closeSubmenu] = useSingleChoice<string>()
+
+  const isOpen = selectedSubmenu === 'help'
+  useEffect(() => onOpenChange?.(isOpen), [isOpen, onOpenChange])
 
   const openSidePane = (type: EditorSidePaneType) => {
     dispatch(setSidePane(type))

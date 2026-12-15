@@ -219,6 +219,16 @@ export async function ownsTapestry(userId: string | null, tapestryId: string) {
   )
 }
 
+async function isFirstTapestry(tapestry: Tapestry, userId: string | null) {
+  if (!userId || tapestry.ownerId !== userId || tapestry.parentId) return false
+
+  const [ownedCount, deletionsCount] = await Promise.all([
+    prisma.tapestry.count({ where: { ownerId: userId } }),
+    prisma.tapestryDeletion.count({ where: { ownerId: userId } }),
+  ])
+  return ownedCount === 1 && deletionsCount === 0
+}
+
 async function withBookmarkFlags(
   tapestries: TapestryDto[],
   userId: string | null,
@@ -350,7 +360,10 @@ export const tapestries: RESTResourceImpl<Resources['tapestries'], Prisma.Tapest
         await logAdminOpenedTapestry(userId!, tapestry)
       }
 
-      return serialize('Tapestry', tapestry)
+      const dto = await serialize('Tapestry', tapestry)
+      return query.include?.includes('isFirstTapestry')
+        ? { ...dto, isFirstTapestry: await isFirstTapestry(tapestry, userId) }
+        : dto
     },
 
     update: async ({ pathParams: { id }, query, body: tapestry }, context) => {

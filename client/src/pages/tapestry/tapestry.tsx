@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import Color from 'color'
 import 'pixi.js/math-extras'
 import 'pixi.js/ktx2'
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
@@ -78,6 +78,7 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
     'screenshotMode',
   ])
   const documentTitle = `Tapestry - ${title}`
+  const [isHelpMenuOpen, setIsHelpMenuOpen] = useState(false)
   const dispatch = useDispatch()
 
   const store = useTapestryStore()
@@ -151,11 +152,11 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
           <CollaboratorCursors />
         </>
       )}
-      <SidePane />
+      <SidePane isHelpMenuOpen={isHelpMenuOpen} />
       <div className={styles.bottomToolbars}>
         <ViewportDebugData debug={false} />
         <ZoomToolbar />
-        <HelpToolbar />
+        <HelpToolbar onOpenChange={setIsHelpMenuOpen} />
       </div>
       <OfflineIndicator className={styles.offlineIndicator} />
       <LeaveTapestryDialog />
