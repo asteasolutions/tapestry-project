@@ -13,6 +13,9 @@ import { ConcreteWall } from '../../../components/positioned-component'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import { clickTracking } from '../../../services/analytics'
 
+export const DEMO_VIDEO_URL =
+  'https://drive.google.com/file/d/110DthOEk0mQJOVXy_UDjUsFWp-0YafMc/view?usp=drive_link'
+
 export function MediaSection() {
   const {
     media: { title, subtitle, subsections },
@@ -42,7 +45,7 @@ export function MediaSection() {
           <Button
             component="a"
             variant="secondary"
-            href="https://drive.google.com/file/d/110DthOEk0mQJOVXy_UDjUsFWp-0YafMc/view?usp=drive_link"
+            href={DEMO_VIDEO_URL}
             {...clickTracking('Landing Watch demo')}
             target="_blank"
           >

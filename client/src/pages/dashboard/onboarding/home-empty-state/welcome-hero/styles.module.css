@@ -1,0 +1,33 @@
+.demo {
+  --text-color: var(--theme-text-brand);
+}
+
+.how-to {
+  display: flex;
+  flex-direction: column;
+  width: 260px;
+  padding: 8px;
+  border: 1px solid var(--theme-border-subtle);
+  border-radius: 12px;
+
+  @media screen and (width <= 600px) {
+    width: 100%;
+  }
+
+  img {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .how-to-title {
+    margin: 12px 4px 8px;
+    font-weight: 600;
+  }
+
+  .how-to-description {
+    margin: 0 4px 12px;
+    color: var(--theme-text-tertiary);
+  }
+}

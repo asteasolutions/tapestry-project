@@ -9,6 +9,11 @@ export const UserSchema = BaseResourceSchema.extend({
   username: z.string(),
   avatar: z.string().nullish(),
   role: z.enum(USER_ROLES),
+  hasDeletedTapestries: z.boolean().optional(),
 })
 
-export const PublicUserProfileSchema = UserSchema.omit({ email: true, role: true })
+export const PublicUserProfileSchema = UserSchema.omit({
+  email: true,
+  role: true,
+  hasDeletedTapestries: true,
+})
