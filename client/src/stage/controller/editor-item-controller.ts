@@ -58,7 +58,7 @@ import {
 } from '../utils'
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
-import { determineItemCommentsPanel } from '../../components/item-comments-panel'
+import { determineItemCommentsPanel } from '../../components/tapestry-elements/items/comments-indicator'
 
 type EventTypesMap = {
   resizeHandler: EventTypes<DomDragHandler>

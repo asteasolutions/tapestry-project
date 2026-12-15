@@ -4,37 +4,49 @@
   bottom: calc(100% + var(--indicator-offset));
   display: flex;
   align-items: stretch;
-  min-height: var(--indicator-height);
-  box-sizing: border-box;
-  border-radius: 8px;
-  background-color: var(--theme-background-primary);
-  box-shadow: var(--box-shadow);
+  gap: 8px;
   transform: scale(var(--indicator-scale));
   transform-origin: 100% 100%;
   white-space: nowrap;
   pointer-events: auto;
 
-  .button {
+  .indicator {
     display: flex;
-    align-items: center;
-    gap: 4px;
-    padding: 0 8px;
-    border: none;
-    background: none;
-    color: var(--theme-text-primary);
-    cursor: pointer;
+    align-items: stretch;
+    min-height: var(--indicator-height);
+    box-sizing: border-box;
+    border-radius: 8px;
+    background-color: var(--theme-background-primary);
+    box-shadow: var(--box-shadow);
 
-    & + .button {
+    .button {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+      border: none;
+      background: none;
+      color: var(--theme-text-primary);
+      cursor: pointer;
+    }
+
+    .visibility-toggle {
       position: relative;
-      padding: 0 12px;
+      align-self: center;
+      margin: 0 8px 0 9px;
+
+      :global(.button-icon) {
+        font-size: 16px;
+      }
 
       &::before {
         content: '';
         position: absolute;
-        left: 0;
-        top: 10px;
-        bottom: 10px;
+        left: -9px;
+        top: 50%;
         width: 1px;
+        height: 20px;
+        transform: translateY(-50%);
         background-color: var(--theme-text-primary);
       }
     }

@@ -9,10 +9,7 @@ import {
   useTapestryData,
   useTapestryDataSyncCommands,
 } from '../../../../pages/tapestry/tapestry-providers'
-import {
-  MEDIA_ANNOTATION_ITEM_TYPES,
-  SUPPORTING_ANNOTATION_ITEM_TYPES,
-} from 'tapestry-shared/src/utils'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
@@ -23,10 +20,10 @@ export interface TapestryItemProps {
   id: string
   children: ReactNode
   halo: ReactNode
-  overlay?: ReactNode
+  commentsIndicatorActions?: ReactNode
 }
 
-export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps) {
+export function TapestryItem({ id, children, halo, commentsIndicatorActions }: TapestryItemProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
   const resizeState = useTapestryData(`items.${id}.resizeState`)
   const { interactiveElement, interactionMode, screenshotMode } = useTapestryData([
@@ -39,9 +36,7 @@ export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps)
 
   const isContentInteractive = id === interactiveElement?.modelId
   const commentsCount = useTapestryData(`items.${id}.commentThread`)?.size ?? 0
-  const showCommentsIndicator =
-    !screenshotMode &&
-    (isContentInteractive ? !MEDIA_ANNOTATION_ITEM_TYPES.includes(dto.type) : commentsCount > 0)
+  const showCommentsIndicator = !screenshotMode && (isContentInteractive || commentsCount > 0)
 
   const { reload } = useTapestryDataSyncCommands()
   const shouldLoadAnnotations =
@@ -75,8 +70,11 @@ export function TapestryItem({ id, children, halo, overlay }: TapestryItemProps)
               maxSize={resizeState.maxSize}
             />
           )}
-          {showCommentsIndicator && <CommentsIndicator itemId={id} />}
-          {overlay}
+          {showCommentsIndicator && (
+            <CommentsIndicator itemId={id}>
+              {isContentInteractive && commentsIndicatorActions}
+            </CommentsIndicator>
+          )}
         </>
       }
     >

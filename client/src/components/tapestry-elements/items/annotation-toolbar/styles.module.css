@@ -1,86 +1,38 @@
 .root {
-  position: absolute;
-  right: calc(var(--active-border-width) + var(--indicator-offset));
-  bottom: calc(100% + var(--indicator-offset));
   display: flex;
-  align-items: stretch;
-  gap: 8px;
-  transform: scale(var(--indicator-scale));
-  transform-origin: 100% 100%;
-  white-space: nowrap;
-  pointer-events: auto;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--indicator-height);
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 8px;
+  background-color: var(--theme-background-primary);
+  box-shadow: var(--box-shadow);
 
-  .card,
-  .comments-indicator {
-    display: flex;
-    align-items: center;
-    min-height: var(--indicator-height);
-    box-sizing: border-box;
-    border-radius: 8px;
-    background-color: var(--theme-background-primary);
+  .time {
+    color: var(--theme-text-tertiary);
+    font-variant-numeric: tabular-nums;
+    margin: 0 4px 0 6px;
   }
 
-  .card {
-    gap: 4px;
-    padding: 4px;
-    box-shadow: var(--box-shadow);
+  .action {
+    --border-width: 1px;
+    --text-color: var(--theme-text-brand);
+    --icon-color: var(--theme-text-brand);
+    --hover-bg-color: var(--theme-background-neutral);
+    --hover-border-color: transparent;
 
-    .time {
-      color: var(--theme-text-tertiary);
-      font-variant-numeric: tabular-nums;
-      margin: 0 4px 0 6px;
+    padding: 4px 10px;
+
+    :global(.button-icon) {
+      font-size: 16px;
     }
 
-    .action {
-      --border-width: 1px;
-      --text-color: var(--theme-text-brand);
-      --icon-color: var(--theme-text-brand);
-      --hover-bg-color: var(--theme-background-neutral);
-      --hover-border-color: transparent;
+    &:focus-visible {
+      --border-color: var(--theme-border-brand);
+      --hover-border-color: var(--theme-border-brand);
 
-      padding: 4px 10px;
-
-      :global(.button-icon) {
-        font-size: 16px;
-      }
-
-      &:focus-visible {
-        --border-color: var(--theme-border-brand);
-        --hover-border-color: var(--theme-border-brand);
-
-        outline: none;
-      }
-    }
-  }
-
-  .comments-indicator {
-    align-items: stretch;
-    border: 1px solid var(--color-neutral-200);
-
-    .indicator-button {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 0 8px;
-      border: none;
-      background: none;
-      color: var(--theme-text-primary);
-      cursor: pointer;
-
-      & + .indicator-button {
-        position: relative;
-        padding: 0 12px;
-
-        &::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 10px;
-          bottom: 10px;
-          width: 1px;
-          background-color: var(--theme-text-primary);
-        }
-      }
+      outline: none;
     }
   }
 }

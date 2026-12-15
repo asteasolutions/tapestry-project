@@ -2,11 +2,8 @@ import { CSSProperties, useMemo, useState } from 'react'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
-import { TapestryElementRef } from 'tapestry-core-client/src/view-model'
-import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
 import {
-  EditableItemViewModel,
   EditorSidePaneType,
   FLOATING_SIDE_PANE_TYPES,
   FloatingSidePaneType,
@@ -27,30 +24,6 @@ export function isItemCommentsPaneType(
   type: EditorSidePaneType | undefined | null,
 ): type is FloatingSidePaneType {
   return type ? (FLOATING_SIDE_PANE_TYPES as readonly EditorSidePaneType[]).includes(type) : false
-}
-
-export function determineItemCommentsPanel(
-  item?: EditableItemViewModel,
-  interactiveElement?: TapestryElementRef | null,
-  currentSidePane?: EditorSidePaneType,
-) {
-  if (
-    interactiveElement &&
-    interactiveElement.modelId === item?.dto.id &&
-    isItemCommentsPaneType(currentSidePane)
-  ) {
-    return null
-  }
-
-  if (
-    item &&
-    SUPPORTING_ANNOTATION_ITEM_TYPES.includes(item.dto.type) &&
-    ((item.commentThread?.inlineCommentsCount ?? 0) > 0 || (item.commentThread?.size ?? 0) === 0)
-  ) {
-    return EditorSidePaneType.ItemAnnotations
-  }
-
-  return EditorSidePaneType.ItemComments
 }
 
 export function ItemCommentsPanel() {
