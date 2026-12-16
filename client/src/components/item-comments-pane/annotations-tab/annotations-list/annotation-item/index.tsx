@@ -31,7 +31,7 @@ export function AnnotationItem({
       tabIndex={0}
       role="button"
       onClick={(e) => {
-        if (!(e.target instanceof HTMLElement && e.target.closest('button'))) {
+        if (!(e.target instanceof HTMLElement && e.target.closest('button, a'))) {
           onFocus()
         }
       }}

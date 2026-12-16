@@ -29,7 +29,7 @@ function sharedWithFilters(userId: string): Prisma.TapestryWhereInput[] {
   ]
 }
 
-type CustomFilterProp = 'sharedWith' | 'bookmarkedBy' | 'featured'
+type CustomFilterProp = 'sharedWith' | 'bookmarkedBy' | 'featured' | 'suggestedFor'
 
 const customFilters: CustomFilters<CustomFilterProp, Prisma.TapestryWhereInput> = {
   sharedWith: ({ op, value }) => {
@@ -46,6 +46,16 @@ const customFilters: CustomFilters<CustomFilterProp, Prisma.TapestryWhereInput> 
     checkOpSupport({ op: 'eq', valueType: 'string' }, op, value)
 
     return { featured: value === 'true' }
+  },
+  // Excludes tapestries the user owns, has bookmarked or has duplicated
+  suggestedFor: ({ op, value }) => {
+    checkOpSupport({ op: 'eq', valueType: 'string' }, op, value)
+
+    return {
+      ownerId: { not: value },
+      bookmarks: { none: { userId: value } },
+      children: { none: { ownerId: value } },
+    }
   },
 }
 

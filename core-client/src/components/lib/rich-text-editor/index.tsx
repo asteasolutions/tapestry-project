@@ -1,7 +1,7 @@
 import { Editor, EditorContent, FocusPosition, MarkViewRenderer, useEditor } from '@tiptap/react'
 import clsx from 'clsx'
 import { mapValues } from 'lodash-es'
-import { MouseEventHandler, useEffect, useRef } from 'react'
+import { MouseEventHandler, useEffect, useLayoutEffect, useRef } from 'react'
 import {
   Controls,
   createSelectionState,
@@ -97,30 +97,38 @@ export function RichTextEditor({
       onUpdate: ({ editor }) => {
         eventsRef.current?.onChange?.(editor.getHTML())
       },
-      // useEditor destroys the editor in an effect, after useImperativeHandle has run, and the
-      // new editor reaches it only on the next render. Clear the API right away, so the effects
-      // of parent components never use a destroyed editor.
-      onDestroy: () => {
-        if (apiRef) {
-          apiRef.current = undefined
-        }
-      },
       onBlur: () => eventsRef.current?.onBlur?.(),
     },
     [isEditable],
   )
+
+  useLayoutEffect(() => {
+    if (!apiRef || editor.isDestroyed) {
+      return
+    }
+
+    const api = getRichTextEditorApi(editor, (state) =>
+      eventsRef.current?.onSelectionChanged?.(state),
+    )
+    const clearApi = () => {
+      if (apiRef.current === api) {
+        apiRef.current = undefined
+      }
+    }
+    apiRef.current = api
+    editor.on('destroy', clearApi)
+
+    return () => {
+      editor.off('destroy', clearApi)
+      clearApi()
+    }
+  }, [editor, apiRef])
 
   useEffect(() => {
     if (!editor.isDestroyed && value !== editor.getHTML()) {
       editor.commands.setContent(value, { emitUpdate: false })
     }
   }, [editor, value])
-
-  if (apiRef && !editor.isDestroyed) {
-    apiRef.current = getRichTextEditorApi(editor, (state) =>
-      eventsRef.current?.onSelectionChanged?.(state),
-    )
-  }
 
   return (
     <div

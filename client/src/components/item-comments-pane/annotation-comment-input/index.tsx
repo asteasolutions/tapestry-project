@@ -23,11 +23,12 @@ export function AnnotationCommentInput({
   onError,
 }: AnnotationCommentInputProps) {
   const dispatch = useDispatch()
-  const { reload } = useTapestryDataSyncCommands()
+  const { reload, flush } = useTapestryDataSyncCommands()
 
   const { trigger: createAnnotation, loading } = useAsyncAction(
     async ({ signal }, commentText: string) => {
       try {
+        await flush()
         const newAnnotation = await resource('annotations').create(
           { ...pendingAnnotation, commentText },
           undefined,

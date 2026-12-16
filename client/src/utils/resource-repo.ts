@@ -222,6 +222,14 @@ export abstract class ResourceRepo<
     })
   }
 
+  async flush() {
+    if (this.pushTimeout) {
+      clearTimeout(this.pushTimeout)
+      this.enqueueRequest(() => this.push())
+    }
+    await this.requestQueue
+  }
+
   private enqueueRequest(action: () => Promise<void>) {
     this.requestQueue = this.requestQueue.then(async () => {
       try {

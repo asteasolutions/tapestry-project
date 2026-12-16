@@ -3,7 +3,7 @@ import { Button, IconButton } from 'tapestry-core-client/src/components/lib/butt
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import styles from './styles.module.css'
 import { ReactNode, useRef, useState } from 'react'
-import { JoinTapestriesModal } from '../join-tapestries-modal'
+import { SignInSection } from '../sign-in-section'
 import clsx from 'clsx'
 import {
   RichTextEditor,
@@ -57,7 +57,6 @@ export function MessageInput({
   clearable,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
-  const [joinPopup, setJoinPopup] = useState(false)
   const { user } = useSession()
 
   const [selectionState, setSelectionState] = useState<SelectionState | undefined>(undefined)
@@ -147,106 +146,101 @@ export function MessageInput({
   const isDisabled = !!disabled || isSubmitting || !hasContent
   const cancel = onCancel ?? (clearable && hasContent ? clearInput : undefined)
 
+  if (!user) {
+    return <SignInSection>{signInButtonText ?? 'Sign in to comment'}</SignInSection>
+  }
+
   return (
     <div className={clsx(styles.root, className)}>
-      {user ? (
-        <>
-          {/* XXX: Start and end adornments are currently not very dynamic. Some specific dimensions for them are
-          assumed and if, for example, the adornments are much larger or smaller than 32px, they may look bad or overlap
-          other content. If we want to extend the "adornment" abstraction, we need to figure out how to fix this. */}
-          <div
-            className={clsx(styles.messageInputWrapper, {
-              [styles.withStartAdornment]: !!startAdornment,
-              [styles.withEndAdornment]: !!endAdornment,
-            })}
-            data-value={input}
-          >
-            {startAdornment && <div className={styles.startAdornment}>{startAdornment}</div>}
+      {/* XXX: Start and end adornments are currently not very dynamic. Some specific dimensions for them are
+      assumed and if, for example, the adornments are much larger or smaller than 32px, they may look bad or overlap
+      other content. If we want to extend the "adornment" abstraction, we need to figure out how to fix this. */}
+      <div
+        className={clsx(styles.messageInputWrapper, {
+          [styles.withStartAdornment]: !!startAdornment,
+          [styles.withEndAdornment]: !!endAdornment,
+        })}
+        data-value={input}
+      >
+        {startAdornment && <div className={styles.startAdornment}>{startAdornment}</div>}
 
-            {isEditorReady && (
-              <div className={styles.editorToolbar}>
-                <Toolbar
-                  isOpen={true}
-                  items={menuItems}
-                  selectedSubmenu={isFormatMenuOpen ? FORMAT_SUBMENU_ID : undefined}
-                  onSubmenuFocusOut={() => setIsFormatMenuOpen(false)}
-                />
-                <div className={styles.toolbarActions}>
-                  {endAdornment}
-                  {cancel && (
-                    <Button
-                      variant="tertiary"
-                      size="small"
-                      className={styles.cancelButton}
-                      onClick={cancel}
-                    >
-                      Cancel
-                    </Button>
-                  )}
-                  <Button
-                    variant="primary"
-                    icon={{ name: 'send', fill: true }}
-                    aria-label="Send"
-                    disabled={isDisabled}
-                    tooltip={{ side: 'bottom', children: 'Send' }}
-                    onClick={submitMessage}
-                  />
-                </div>
-              </div>
-            )}
-
-            <RichTextEditor
-              className={styles.messageInput}
-              value={value ?? ''}
-              isEditable={true}
-              apiRef={editorApiRef}
-              placeholder={placeholder}
-              controls={MESSAGE_CONTROLS_MASK}
-              events={{
-                onCreate: (editor) => {
-                  setIsEditorReady(true)
-                  if (autoFocus && !editor.isDestroyed) {
-                    // Don't scroll: the input may be in a panel that is still being moved into view
-                    editor.commands.focus('end', { scrollIntoView: false })
-                  }
-                },
-                onChange: setInput,
-                onSelectionChanged: (state) => {
-                  setSelectionState(state)
-                  closeLinkModal()
-                },
-                onCreateLink: () => {
-                  addLink()
-                  return true
-                },
-                onClick: (e) => {
-                  const anchor = (e.target as HTMLElement).closest('a')
-                  if (!e.isDefaultPrevented() && anchor) {
-                    editorApiRef.current?.editor().chain().extendMarkRange('link').run()
-                    addLink()
-                  }
-                },
-                onKeyDown: (e) => {
-                  if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
-                    e.preventDefault()
-                    void submitMessage()
-                  } else if (e.key === 'Escape' && cancel) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    cancel()
-                  }
-                },
-              }}
+        {isEditorReady && (
+          <div className={styles.editorToolbar}>
+            <Toolbar
+              isOpen={true}
+              items={menuItems}
+              selectedSubmenu={isFormatMenuOpen ? FORMAT_SUBMENU_ID : undefined}
+              onSubmenuFocusOut={() => setIsFormatMenuOpen(false)}
             />
-            {linkModalUi}
+            <div className={styles.toolbarActions}>
+              {endAdornment}
+              {cancel && (
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  className={styles.cancelButton}
+                  onClick={cancel}
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button
+                variant="primary"
+                icon={{ name: 'send', fill: true }}
+                aria-label="Send"
+                disabled={isDisabled}
+                tooltip={{ side: 'bottom', children: 'Send' }}
+                onClick={submitMessage}
+              />
+            </div>
           </div>
-        </>
-      ) : (
-        <Button variant="secondary" onClick={() => setJoinPopup(true)}>
-          {signInButtonText ?? 'Sign in to comment'}
-        </Button>
-      )}
-      {joinPopup && <JoinTapestriesModal onClose={() => setJoinPopup(false)} />}
+        )}
+
+        <RichTextEditor
+          className={styles.messageInput}
+          value={value ?? ''}
+          isEditable={true}
+          apiRef={editorApiRef}
+          placeholder={placeholder}
+          controls={MESSAGE_CONTROLS_MASK}
+          events={{
+            onCreate: (editor) => {
+              setIsEditorReady(true)
+              if (autoFocus && !editor.isDestroyed) {
+                // Don't scroll: the input may be in a panel that is still being moved into view
+                editor.commands.focus('end', { scrollIntoView: false })
+              }
+            },
+            onChange: setInput,
+            onSelectionChanged: (state) => {
+              setSelectionState(state)
+              closeLinkModal()
+            },
+            onCreateLink: () => {
+              addLink()
+              return true
+            },
+            onClick: (e) => {
+              const anchor = (e.target as HTMLElement).closest('a')
+              if (!e.isDefaultPrevented() && anchor) {
+                editorApiRef.current?.editor().chain().extendMarkRange('link').run()
+                addLink()
+              }
+            },
+            onKeyDown: (e) => {
+              if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
+                e.preventDefault()
+                void submitMessage()
+              } else if (e.key === 'Escape' && cancel) {
+                e.preventDefault()
+                e.stopPropagation()
+                cancel()
+              }
+            },
+          }}
+        />
+        {linkModalUi}
+      </div>
     </div>
   )
 }

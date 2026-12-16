@@ -12,7 +12,7 @@
 
   &:not(.hide-annotations) {
     .focused-annotation {
-      background-color: var(--color-warning-400);
+      background-color: var(--color-warning-500);
       text-decoration: underline solid 2px var(--theme-background-brand);
       text-underline-offset: 4px;
     }

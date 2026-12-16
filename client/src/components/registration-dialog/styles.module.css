@@ -1,0 +1,20 @@
+.root {
+  :global(.modal-title-bar) {
+    align-items: flex-start;
+  }
+
+  .secondary-text {
+    color: var(--theme-text-tertiary);
+  }
+
+  .left-button {
+    --text-color: var(--theme-text-brand);
+    --icon-color: var(--theme-background-brand-secondary);
+
+    margin-right: auto;
+  }
+
+  .icon-after {
+    flex-direction: row-reverse;
+  }
+}

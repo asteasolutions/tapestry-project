@@ -1,0 +1,24 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .secondary-text {
+    color: var(--theme-text-tertiary);
+  }
+
+  .label {
+    font-weight: 600;
+  }
+
+  .taken-icon {
+    color: var(--theme-icon-negative);
+  }
+
+  .names {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 12px;
+  }
+}
