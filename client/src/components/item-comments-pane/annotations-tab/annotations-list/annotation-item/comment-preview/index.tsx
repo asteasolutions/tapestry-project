@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
@@ -8,12 +9,14 @@ import { ThreadSummary } from '../thread-summary'
 interface CommentPreviewProps {
   annotation: AnnotationDto
   itemDto: ItemDto
+  deleteButton: ReactNode
   onOpenComments: () => void
 }
 
 export function CommentPreview({
   annotation: { startTime, commentThread },
   itemDto,
+  deleteButton,
   onOpenComments,
 }: CommentPreviewProps) {
   return (
@@ -27,10 +30,9 @@ export function CommentPreview({
         <CommentTextContent text={commentThread?.firstComment.text ?? ''} />
       )}
       {commentThread && (
-        <ThreadSummary
-          commentThread={commentThread}
-          onOpenComments={onOpenComments}
-        ></ThreadSummary>
+        <ThreadSummary commentThread={commentThread} onOpenComments={onOpenComments}>
+          {deleteButton}
+        </ThreadSummary>
       )}
     </>
   )
