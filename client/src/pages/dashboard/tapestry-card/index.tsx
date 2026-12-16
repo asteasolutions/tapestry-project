@@ -50,10 +50,10 @@ export function TapestryCard({
   const [viewingInfo, setViewingInfo] = useState(false)
 
   const { perform: edit, error } = useAsyncAction(
-    ({ signal }, { title, slug, description }: TapestryInfo) =>
+    ({ signal }, { title, description }: TapestryInfo) =>
       resource('tapestries').update(
         { id: tapestry.id },
-        { title, slug, description: description ?? '' },
+        { title, description: description ?? '' },
         undefined,
         { signal },
       ),
@@ -211,7 +211,6 @@ export function TapestryCard({
         <EditTapestryDialog
           tapestryInfo={{
             title: tapestry.title,
-            slug: tapestry.slug,
             description: tapestry.description ?? undefined,
           }}
           onClose={() => setEditingTapestry(false)}

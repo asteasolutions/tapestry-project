@@ -9,17 +9,26 @@ import clsx from 'clsx'
 
 interface ForkingPermissionsProps {
   tapestry: TapestryDto
+  onMessage: (message: string) => void
 }
 
-export function ForkingPermissions({ tapestry }: ForkingPermissionsProps) {
+export function ForkingPermissions({ tapestry, onMessage }: ForkingPermissionsProps) {
   const isOwner = useSession().user?.id === tapestry.ownerId
   const {
     perform: updateForkingPermissions,
     data: lastUpdatedTapestry,
     loading: updatingForkingPermissions,
   } = useAsyncAction(
-    async ({ signal }, allowForking: TapestryDto['allowForking']) =>
-      resource('tapestries').update({ id: tapestry.id }, { allowForking }, {}, { signal }),
+    async ({ signal }, allowForking: TapestryDto['allowForking']) => {
+      const lastUpdate = await resource('tapestries').update(
+        { id: tapestry.id },
+        { allowForking },
+        {},
+        { signal },
+      )
+      onMessage(`${allowForking ? 'Allowed' : 'Disallowed'} forking`)
+      return lastUpdate
+    },
     { clearDataOnReload: false },
   )
 

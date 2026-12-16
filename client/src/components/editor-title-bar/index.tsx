@@ -35,7 +35,6 @@ export function EditorTitleBar() {
   const obstruction = useViewportObstruction({ clear: { left: true, top: true } })
   const {
     title,
-    slug,
     id: tapestryId,
     ownerId,
     description,
@@ -228,14 +227,13 @@ export function EditorTitleBar() {
       {editingTapestry && (
         <EditTapestryDialog
           onCancel={() => setEditingTapestry(false)}
-          handleSubmit={({ title, slug, description }) => {
-            dispatch(updateTapestry({ title, slug, description }))
+          handleSubmit={({ title, description }) => {
+            dispatch(updateTapestry({ title, description }))
             setEditingTapestry(false)
             return Promise.resolve()
           }}
           tapestryInfo={{
             title,
-            slug,
             description: description ?? undefined,
           }}
         />

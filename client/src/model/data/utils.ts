@@ -83,9 +83,7 @@ export const EDITABLE_TAPESTRY_PROPS = [
   'startView',
   'theme',
   'title',
-  'slug',
   'description',
-  'visibility',
 ] as const satisfies (keyof TapestryDto & keyof TapestryUpdateDto)[]
 export type EditableTapestryProps = (typeof EDITABLE_TAPESTRY_PROPS)[number]
 

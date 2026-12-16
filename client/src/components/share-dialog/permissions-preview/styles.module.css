@@ -1,0 +1,31 @@
+.root {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .people-with-access-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .avatars-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .avatars-container {
+        display: flex;
+        align-items: center;
+
+        :global(.avatar) {
+          border: 2px solid var(--theme-border-inverse);
+
+          &:not(:first-of-type) {
+            margin-left: -10px;
+          }
+        }
+      }
+    }
+  }
+}

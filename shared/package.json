@@ -9,6 +9,9 @@
   "author": "",
   "license": "ISC",
   "description": "",
+  "dependencies": {
+    "any-ascii": "^0.3.3"
+  },
   "peerDependencies": {
     "lodash-es": "^4.17.21",
     "tapestry-core": "^1.0.0",

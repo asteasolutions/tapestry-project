@@ -9,6 +9,22 @@
       padding: 12px 16px;
     }
 
+    .url-preview {
+      margin-top: 4px;
+      display: flex;
+      color: var(--theme-text-tertiary);
+      align-items: center;
+    }
+
+    .link-icon {
+      font-size: 18px;
+      margin-right: 5px;
+    }
+
+    .edit-link-button {
+      --text-color: var(--theme-text-brand);
+    }
+
     .label-text {
       font-weight: 600;
 

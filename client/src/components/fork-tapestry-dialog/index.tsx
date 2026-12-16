@@ -98,7 +98,6 @@ export function ForkTapestryDialog({ onClose, tapestryId, tapestryInfo }: ForkTa
           }}
           submitText="Duplicate"
           onCancel={onClose}
-          hideSlug
           error={error}
         />
       )}

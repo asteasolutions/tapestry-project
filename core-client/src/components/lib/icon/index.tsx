@@ -165,6 +165,7 @@ const ICONS = [
   'volume_up',
   'wallpaper',
   'wand_stars',
+  'warning',
   'web',
   'wifi_off',
 ] as const

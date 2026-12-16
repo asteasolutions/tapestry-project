@@ -3,7 +3,11 @@ import { JobTypeMap } from './index.js'
 import { prisma, Tx } from '../db.js'
 import { generateItemKey, s3Service, tapestryKey } from '../services/s3-service.js'
 import { omit, sumBy, compact } from 'lodash-es'
-import { actionMap, TapestryImportService } from '../services/tapestry-import-service.js'
+import {
+  actionMap,
+  generateSlug,
+  TapestryImportService,
+} from '../services/tapestry-import-service.js'
 import { ACTION_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
 import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
@@ -115,6 +119,8 @@ async function cloneTapestry(
 ): Promise<string> {
   const tapestryId = crypto.randomUUID()
 
+  const newTitle = title ?? getCopyName(tapestry.title)
+
   const createInput: Prisma.TapestryCreateInput = {
     ...omit(
       tapestry,
@@ -134,8 +140,8 @@ async function cloneTapestry(
       'galleryPosition',
     ),
     id: tapestryId,
-    slug: tapestryId,
-    title: title ?? getCopyName(tapestry.title),
+    slug: await generateSlug(tx, userId, newTitle, tapestryId),
+    title: newTitle,
     description,
     owner: { connect: { id: userId } },
     parent: { connect: { id: tapestry.id } },
