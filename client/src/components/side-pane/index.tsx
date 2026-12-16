@@ -33,12 +33,12 @@ import { EditorSidePaneType } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
 import { FirstStepsPane } from '../first-steps-pane'
-import firstStepsStyles from '../first-steps-pane/styles.module.css'
 import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
 import { resource } from '../../services/rest-resources'
 import { useSession } from '../../layouts/session'
 import { userSettings } from '../../services/user-settings'
 import clsx from 'clsx'
+import styles from './styles.module.css'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -225,10 +225,10 @@ export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
       heading={type && headerText[type]}
       isMinimized={isMinimized}
       isShown={!!displaySidePane && !isDockedToItem}
-      className={clsx(
-        isFirstSteps && firstStepsStyles.sidePane,
-        isFirstSteps && (isFadingOut || isHelpMenuOpen) && firstStepsStyles.fadedOut,
-      )}
+      className={clsx({
+        [styles.firstSteps]: isFirstSteps,
+        [styles.fadedOut]: isFirstSteps && (isFadingOut || isHelpMenuOpen),
+      })}
       onClose={isFirstSteps ? dismissFirstSteps : undefined}
       onTransitionEnd={(event) => {
         if (isFadingOut && event.propertyName === 'opacity') {

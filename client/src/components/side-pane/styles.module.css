@@ -1,0 +1,10 @@
+.first-steps {
+  transition:
+    right var(--transition-duration),
+    opacity var(--transition-duration);
+
+  &.faded-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

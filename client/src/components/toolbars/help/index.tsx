@@ -1,5 +1,4 @@
 import clsx from 'clsx'
-import { useEffect } from 'react'
 import { IconButton, MenuItemButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useKeyboardShortcuts } from 'tapestry-core-client/src/components/lib/hooks/use-keyboard-shortcuts'
 import { useSingleChoice } from 'tapestry-core-client/src/components/lib/hooks/use-single-choice'
@@ -23,11 +22,11 @@ export function HelpToolbar({ className, onOpenChange }: HelpToolbarProps) {
   const [selectedSubmenu, selectSubmenu, closeSubmenu] = useSingleChoice<string>()
 
   const isOpen = selectedSubmenu === 'help'
-  useEffect(() => onOpenChange?.(isOpen), [isOpen, onOpenChange])
 
   const openSidePane = (type: EditorSidePaneType) => {
     dispatch(setSidePane(type))
     closeSubmenu()
+    onOpenChange?.(false)
   }
 
   useKeyboardShortcuts({
@@ -43,7 +42,10 @@ export function HelpToolbar({ className, onOpenChange }: HelpToolbarProps) {
       wrapperRef={obstruction.ref}
       isOpen
       className={clsx(className, styles.root)}
-      onSubmenuFocusOut={closeSubmenu}
+      onSubmenuFocusOut={() => {
+        closeSubmenu()
+        onOpenChange?.(false)
+      }}
       selectedSubmenu={selectedSubmenu}
       items={[
         {
@@ -53,8 +55,11 @@ export function HelpToolbar({ className, onOpenChange }: HelpToolbarProps) {
               <IconButton
                 icon="help"
                 aria-label="Help"
-                onClick={() => selectSubmenu('help')}
-                isActive={selectedSubmenu === 'help'}
+                onClick={() => {
+                  selectSubmenu('help')
+                  onOpenChange?.(!isOpen)
+                }}
+                isActive={isOpen}
               />
             ),
             tooltip: { side: 'top', children: 'Help', align: 'end', arrowFollowsAlignment: true },
@@ -80,7 +85,12 @@ export function HelpToolbar({ className, onOpenChange }: HelpToolbarProps) {
               Keyboard shortcuts
             </MenuItemButton>,
             'separator',
-            <BugReportButton onClick={() => closeSubmenu()} />,
+            <BugReportButton
+              onClick={() => {
+                selectSubmenu('help')
+                onOpenChange?.(!isOpen)
+              }}
+            />,
           ],
         },
       ]}

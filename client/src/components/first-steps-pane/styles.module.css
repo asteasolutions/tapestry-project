@@ -58,14 +58,3 @@
     border-top: 1px solid var(--theme-border-subtle);
   }
 }
-
-.side-pane {
-  transition:
-    right var(--transition-duration),
-    opacity var(--transition-duration);
-
-  &.faded-out {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
