@@ -85,7 +85,9 @@ export function AnnotationsTab({
     dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
   }
 
-  return annotationId ? (
+  const isItemAnnotation = annotations.some((a) => a.id === annotationId)
+
+  return annotationId && isItemAnnotation ? (
     <AnnotationCommentsList
       annotationId={annotationId}
       annotations={annotations}
