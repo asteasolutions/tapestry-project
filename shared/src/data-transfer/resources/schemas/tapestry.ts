@@ -64,14 +64,6 @@ export const TapestrySchema = z
         'Whether the current user has bookmarked this tapestry. Only present when requested via the ' +
           '"isBookmarked" include in list requests.',
       ),
-    isFirstTapestry: z
-      .boolean()
-      .nullish()
-      .describe(
-        'Whether this is the first tapestry of a new user: the current user owns it, it is their only ' +
-          'tapestry, it is not a fork and they have never deleted a tapestry. Only present when ' +
-          'requested via the "isFirstTapestry" include in read requests.',
-      ),
   })
   .describe(
     'A Tapestry is a digital format describing an endless canvas that hosts a variety of interconnected ' +
@@ -88,7 +80,6 @@ export const TapestryCreateSchema = TapestrySchema.omit({
   allowForking: true,
   featured: true,
   isBookmarked: true,
-  isFirstTapestry: true,
 })
   .extend({
     items: ItemCreateInTapestrySchema.array(),
@@ -111,7 +102,6 @@ export const TapestryUpdateSchema = TapestrySchema.omit({
   userAccess: true,
   featured: true,
   isBookmarked: true,
-  isFirstTapestry: true,
 })
   .partial()
   .describe('Parameters used to modify an existing tapestry.')

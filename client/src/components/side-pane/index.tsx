@@ -33,9 +33,6 @@ import { EditorSidePaneType } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
 import { FirstStepsPane } from '../first-steps-pane'
-import { useAsync } from 'tapestry-core-client/src/components/lib/hooks/use-async'
-import { resource } from '../../services/rest-resources'
-import { useSession } from '../../layouts/session'
 import { userSettings } from '../../services/user-settings'
 import clsx from 'clsx'
 import styles from './styles.module.css'
@@ -141,34 +138,26 @@ interface SidePaneProps {
 export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
   const {
     id: tapestryId,
-    ownerId,
     displaySidePane,
     interactionMode,
     interactiveElement,
-  } = useTapestryData(['id', 'ownerId', 'displaySidePane', 'interactionMode', 'interactiveElement'])
+  } = useTapestryData(['id', 'displaySidePane', 'interactionMode', 'interactiveElement'])
   const [isMinimized, setIsMinimized] = useState(false)
   const dispatch = useDispatch()
-  const userId = useSession().user?.id
   const store = useTapestryStore()
 
   const type = displaySidePane?.type
 
-  const isOwnerEditing = !!userId && userId === ownerId && interactionMode === 'edit'
-  useAsync(
-    async ({ signal }) => {
-      if (!isOwnerEditing || userSettings.currentSettings.firstStepsDismissed) return
-
-      const { isFirstTapestry } = await resource('tapestries').read(
-        { id: tapestryId },
-        { include: ['isFirstTapestry'] },
-        { signal },
-      )
-      if (isFirstTapestry && !store.get('displaySidePane')) {
-        dispatch(setSidePane(EditorSidePaneType.FirstSteps))
-      }
-    },
-    [tapestryId, isOwnerEditing, store, dispatch],
-  )
+  const isEditMode = interactionMode === 'edit'
+  useEffect(() => {
+    if (
+      isEditMode &&
+      !userSettings.currentSettings.firstStepsDismissed &&
+      !store.get('displaySidePane')
+    ) {
+      dispatch(setSidePane(EditorSidePaneType.FirstSteps))
+    }
+  }, [tapestryId, isEditMode, store, dispatch])
 
   const isFirstSteps = type === EditorSidePaneType.FirstSteps
   const [isFadingOut, setIsFadingOut] = useState(false)
@@ -211,8 +200,8 @@ export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
     ) : type === EditorSidePaneType.Guide || type === EditorSidePaneType.Shortcuts ? (
       <HelpPane
         sidePaneType={type}
-        guide={interactionMode === 'edit' ? EDITOR_GUIDE : DEFAULT_GUIDE}
-        shortcuts={interactionMode === 'edit' ? EDITOR_ACTIONS : VIEWER_ACTIONS}
+        guide={isEditMode ? EDITOR_GUIDE : DEFAULT_GUIDE}
+        shortcuts={isEditMode ? EDITOR_ACTIONS : VIEWER_ACTIONS}
       />
     ) : type === EditorSidePaneType.FirstSteps ? (
       <FirstStepsPane onDismiss={dismissFirstSteps} />
