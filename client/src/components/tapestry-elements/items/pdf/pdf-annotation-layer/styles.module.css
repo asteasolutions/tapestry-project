@@ -7,11 +7,12 @@
 
   .highlight {
     position: absolute;
-    background-color: var(--color-warning-200);
+    background-color: color-mix(in hsl, var(--color-warning-200), transparent 40%);
     mix-blend-mode: multiply;
 
     &.focused {
-      background-color: var(--color-warning-400);
+      background-color: var(--color-warning-500);
+      border-bottom: 2px solid var(--theme-background-brand);
     }
   }
 
