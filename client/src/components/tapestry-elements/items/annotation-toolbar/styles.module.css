@@ -7,7 +7,9 @@
   padding: 4px;
   border-radius: 8px;
   background-color: var(--theme-background-primary);
-  box-shadow: var(--box-shadow);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 15%),
+    0 1px 2px rgb(0 0 0 / 30%);
 
   .time {
     color: var(--theme-text-tertiary);
