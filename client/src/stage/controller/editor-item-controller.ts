@@ -24,14 +24,12 @@ import {
   HoveredGroup,
   HoveredItem,
   HoveredMultiselection,
-  TapestryElementRef,
 } from 'tapestry-core-client/src/view-model'
 import { getSelectionItems, isItemInSelection } from 'tapestry-core-client/src/view-model/utils'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { translate, vector } from 'tapestry-core/src/lib/geometry'
 import { router } from '../../main'
 import {
-  EditableItemViewModel,
   EditorSidePaneType,
   InteractionMode,
   TapestryEditorStore,
@@ -60,8 +58,7 @@ import {
 } from '../utils'
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
-import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
-import { isItemCommentsPaneType } from '../../components/item-comments-panel'
+import { determineItemCommentsPanel } from '../../components/tapestry-elements/items/comments-indicator'
 
 type EventTypesMap = {
   resizeHandler: EventTypes<DomDragHandler>
@@ -83,30 +80,6 @@ function getDraggedItem(event: DragEvent<HoveredDragTarget> | DragStartEvent<Hov
   ) {
     return draggedElement
   }
-}
-
-function determineItemCommentsPanel(
-  item?: EditableItemViewModel,
-  interactiveElement?: TapestryElementRef | null,
-  currentSidePane?: EditorSidePaneType,
-) {
-  if (
-    interactiveElement &&
-    interactiveElement.modelId === item?.dto.id &&
-    isItemCommentsPaneType(currentSidePane)
-  ) {
-    return null
-  }
-
-  if (
-    item &&
-    SUPPORTING_ANNOTATION_ITEM_TYPES.includes(item.dto.type) &&
-    ((item.commentThread?.inlineCommentsCount ?? 0) > 0 || (item.commentThread?.size ?? 0) === 0)
-  ) {
-    return EditorSidePaneType.ItemAnnotations
-  }
-
-  return EditorSidePaneType.ItemComments
 }
 
 export class EditorItemController extends ItemController {
