@@ -5,7 +5,7 @@ import {
 import { useTapestryData } from '../../../pages/tapestry/tapestry-providers'
 import { isHoveredDragTarget } from '../../../stage/utils'
 
-const TOOLBAR_OFFSET = 50
+const TOOLBAR_OFFSET = 10
 
 export type EditorElementToolbarProps = Omit<ElementToolbarProps, 'lockOffsets'>
 
@@ -19,6 +19,6 @@ export function EditorElementToolbar(props: EditorElementToolbarProps) {
     pointerInteraction.target.uiComponent === 'dragHandle'
 
   return (
-    <ElementToolbar {...props} lockOffsets={shouldLockOffsets} toolbarOffset={TOOLBAR_OFFSET} />
+    <ElementToolbar toolbarOffset={TOOLBAR_OFFSET} {...props} lockOffsets={shouldLockOffsets} />
   )
 }
