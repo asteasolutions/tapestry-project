@@ -11,7 +11,10 @@ import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/
 import { useSession } from '../../../../layouts/session'
 import { fullName } from '../../../../model/data/utils'
 import { formatMediaTime } from 'tapestry-core/src/lib/string'
-import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
+import {
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../../../../pages/tapestry/tapestry-providers'
 import { resource } from '../../../../services/rest-resources'
 import { Avatar } from '../../../avatar'
 import { HighlightQuote } from '../../highlight-quote'
@@ -27,6 +30,7 @@ interface HighlightEntryProps {
 export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProps) {
   const { user } = useSession()
   const ownerId = useTapestryData('ownerId')
+  const { reloadCommentThreads } = useTapestryDataSyncCommands()
   const canDelete = highlight.authorId === user?.id || ownerId === user?.id
 
   const label = text === undefined ? 'pin' : 'highlight'
@@ -35,6 +39,7 @@ export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProp
   const { trigger: deleteHighlight, loading: deleteInProgress } = useAsyncAction(
     async ({ signal }) => {
       await resource('annotations').destroy({ id: highlight.id }, { signal })
+      reloadCommentThreads()
       setDeleting(false)
       onDelete()
     },
