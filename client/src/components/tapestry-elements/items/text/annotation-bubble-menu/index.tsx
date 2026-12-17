@@ -37,7 +37,7 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
   const bubbleMenuRef = useRef<HTMLDivElement>(null)
   const editor = editorAPI.current?.editor()
 
-  const { reload, flush } = useTapestryDataSyncCommands()
+  const { reload, reloadCommentThreads, flush } = useTapestryDataSyncCommands()
 
   const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
     async ({ signal }, from: number, to: number) => {
@@ -48,6 +48,7 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
           undefined,
           { signal },
         )
+        reloadCommentThreads()
         await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
         dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
       } catch {

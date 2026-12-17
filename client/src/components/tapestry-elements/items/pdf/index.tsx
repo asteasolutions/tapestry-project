@@ -207,7 +207,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
           )
         }
       />
-      {isInteractive && user && pdfDocument && (
+      {!isEdit && isInteractive && user && pdfDocument && (
         <PdfAnnotationMenu itemId={id} pdfDocument={pdfDocument} />
       )}
     </TapestryItem>

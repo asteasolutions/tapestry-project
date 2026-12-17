@@ -15,6 +15,7 @@ interface CommentRepliesProps {
   comment: CommentDto
   tapestryAuthorId: string
   defaultExpanded?: boolean
+  readOnly?: boolean
   replying: boolean
   setReplying: (value: boolean) => void
   onRepliesChanged: () => unknown
@@ -25,6 +26,7 @@ export function CommentReplies({
   comment,
   tapestryAuthorId,
   defaultExpanded = false,
+  readOnly,
   replying,
   setReplying,
   onRepliesChanged,
@@ -39,7 +41,7 @@ export function CommentReplies({
   )
   const [editingReplyId, setEditingReplyId] = useState<string | null>(null)
 
-  const canReply = !!user && !comment.deletedAt && comment.contextType !== 'comment'
+  const canReply = !readOnly && !!user && !comment.deletedAt && comment.contextType !== 'comment'
 
   if (replies.length === 0 && !canReply) {
     return null
@@ -63,7 +65,7 @@ export function CommentReplies({
     await onRepliesChanged()
   }
 
-  const showThread = expanded && (replies.length > 0 || replying)
+  const showThread = expanded && (replies.length > 0 || (replying && canReply))
 
   return (
     <div className={styles.root}>
@@ -102,6 +104,7 @@ export function CommentReplies({
               key={reply.id}
               comment={reply}
               isReply
+              readOnly={readOnly}
               linkParams={linkParams}
               tapestryAuthorId={tapestryAuthorId}
               isEditing={editingReplyId === reply.id}
@@ -113,7 +116,7 @@ export function CommentReplies({
               onEdit={() => void onRepliesChanged()}
             />
           ))}
-          {replying && (
+          {replying && canReply && (
             <MessageInput
               placeholder="Reply"
               autoFocus

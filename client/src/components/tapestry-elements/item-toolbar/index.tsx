@@ -47,6 +47,9 @@ import { EditorElementToolbar, EditorElementToolbarProps } from '../editor-eleme
 import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail-button'
 import styles from './styles.module.css'
 
+// leaves space for the comments indicator above the item
+const ITEM_TOOLBAR_OFFSET = 50
+
 const TITLE_SUBMENU_ID = 'title_submenu'
 export type TitleSubmenu = typeof TITLE_SUBMENU_ID
 const MORE_SUBMENU_ID = 'more_submenu'
@@ -124,6 +127,7 @@ export function ItemToolbar({
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}
+        toolbarOffset={ITEM_TOOLBAR_OFFSET}
         {...props}
       />
       {ui}

@@ -56,7 +56,7 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
   const [itemElement, setItemElement] = useState<HTMLElement | null>(null)
   const [position, setPosition] = useState<MenuPosition | null>(null)
   const rangeRef = useRef<Range | null>(null)
-  const { reload } = useTapestryDataSyncCommands()
+  const { reload, reloadCommentThreads } = useTapestryDataSyncCommands()
 
   const getSelectionAnchor = async () => {
     const selection = window.getSelection()
@@ -79,6 +79,7 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
         undefined,
         { signal },
       )
+      reloadCommentThreads()
       await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
       dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
     } catch {

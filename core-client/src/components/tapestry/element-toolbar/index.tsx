@@ -7,7 +7,7 @@ import { Viewport } from '../../../view-model'
 import { positionAtViewport } from '../../../view-model/utils'
 import { useTapestryConfig, ZOrder } from '..'
 
-const TOOLBAR_OFFSET = 40
+const TOOLBAR_OFFSET = 10
 const TOOLBAR_MARGIN = 10
 
 function useElementToolbarTransform(
@@ -54,7 +54,8 @@ function useElementToolbarTransform(
 
   const [lockedOffsets, setLockedOffsets] = useState<{ vertical: number; horizontal: number }>()
 
-  const baseVerticalOffset = -(toolbarOffset ?? TOOLBAR_OFFSET) / scale
+  const baseVerticalOffset =
+    toolbarOffset === undefined ? -TOOLBAR_OFFSET / Math.max(scale, 1) : -toolbarOffset / scale
 
   const verticalOffset = clamp(
     viewerRect.top - toolbarRect.top,

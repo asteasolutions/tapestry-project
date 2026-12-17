@@ -1,4 +1,6 @@
 .first-steps {
+  top: auto;
+  max-height: calc(100vh - var(--top) - var(--bottom));
   transition:
     right var(--transition-duration),
     opacity var(--transition-duration);

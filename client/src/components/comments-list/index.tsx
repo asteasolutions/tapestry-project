@@ -49,17 +49,16 @@ export const CommentsList = memo(
     contextId,
     className,
     onCommentsModified,
-    emptyPlaceholder = (
-      <div className={styles.emptyPlaceholder}>
-        <Text component="p" variant="bodySm">
-          Be the first to write a comment!
-        </Text>
-      </div>
-    ),
+    emptyPlaceholder,
     repliesExpandedByDefault,
     annotationItemId,
   }: CommentsListProps) => {
-    const { id: tapestryId, ownerId } = useTapestryData(['id', 'ownerId'])
+    const {
+      id: tapestryId,
+      ownerId,
+      interactionMode,
+    } = useTapestryData(['id', 'ownerId', 'interactionMode'])
+    const readOnly = interactionMode === 'edit'
     const { reloadCommentThreads } = useTapestryDataSyncCommands()
     const [commentsLoader, setCommentsLoader] = useState<LazyListLoader<CommentDto> | null>()
     const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
@@ -108,6 +107,7 @@ export const CommentsList = memo(
                   comment={comment}
                   linkParams={linkParams}
                   tapestryAuthorId={ownerId}
+                  readOnly={readOnly}
                   isEditing={editingCommentId === comment.id}
                   setEditing={(value) => setEditingCommentId(value ? comment.id : null)}
                   onDelete={() => {
@@ -125,6 +125,7 @@ export const CommentsList = memo(
                   comment={comment}
                   linkParams={linkParams}
                   tapestryAuthorId={ownerId}
+                  readOnly={readOnly}
                   defaultExpanded={repliesExpandedByDefault}
                   replying={replyingToCommentId === comment.id}
                   setReplying={(value) =>
@@ -136,13 +137,24 @@ export const CommentsList = memo(
                 />
               </>
             )}
-            emptyPlaceholder={emptyPlaceholder}
+            emptyPlaceholder={
+              emptyPlaceholder ?? (
+                <div className={styles.emptyPlaceholder}>
+                  <Text component="p" variant="bodySm">
+                    {readOnly
+                      ? 'Switch to viewer mode to add comments'
+                      : 'Be the first to write a comment!'}
+                  </Text>
+                </div>
+              )
+            }
             loadingIndicator={loadingIndicator}
             autoScrollFirstElements
           />
         )}
         <MessageInput
-          placeholder="Add comment"
+          readOnly={readOnly}
+          placeholder={readOnly ? 'Switch to viewer mode to add a comment' : 'Add comment'}
           clearable
           onSubmit={async (text) => {
             await resource('comments').create({ tapestryId, contextType, contextId, text })

@@ -67,6 +67,7 @@ interface CommentProps {
   onDelete?: () => void
   onEdit?: (newComment: CommentDto) => void
   isReply?: boolean
+  readOnly?: boolean
   linkParams?: Record<string, string>
 }
 
@@ -109,6 +110,7 @@ export function Comment({
   onDelete,
   onEdit,
   isReply,
+  readOnly,
   linkParams,
 }: CommentProps) {
   const { user } = useSession()
@@ -116,7 +118,7 @@ export function Comment({
   const isDeleted = !!comment.deletedAt
   const isAuthor = comment.authorId === user?.id
   const isTapestryOwner = !!user && tapestryAuthorId === user.id
-  const canModify = !isDeleted && (isAuthor || isTapestryOwner)
+  const canModify = !readOnly && !isDeleted && (isAuthor || isTapestryOwner)
 
   const { id } = comment
 
@@ -172,14 +174,14 @@ export function Comment({
         {!isDeleted && (
           <CommentActionsMenu
             linkParams={linkParams && { ...linkParams, commentId: id }}
-            onEdit={isAuthor ? () => setEditing(!isEditing) : undefined}
+            onEdit={isAuthor && canModify ? () => setEditing(!isEditing) : undefined}
             onDelete={canModify ? () => setDeleting(true) : undefined}
             isOpen={isMenuOpen}
             setIsOpen={setIsMenuOpen}
           />
         )}
       </div>
-      {isEditing ? (
+      {isEditing && canModify ? (
         <MessageInput
           placeholder={isReply ? 'Reply' : 'Add comment'}
           onSubmit={editComment}

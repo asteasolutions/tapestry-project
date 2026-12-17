@@ -19,7 +19,7 @@ export function useMediaAnnotationControls(itemId: string) {
   const dispatch = useDispatch()
   const annotations = useTapestryData(`items.${itemId}.dto`)?.annotations ?? []
   const annotationsHidden = useTapestryData(`items.${itemId}.inlineCommentsHidden`)
-  const { reload } = useTapestryDataSyncCommands()
+  const { reload, reloadCommentThreads } = useTapestryDataSyncCommands()
 
   const apiRef = useRef<MediaPlayerApi>(null)
   const [currentTime, setCurrentTime] = useState(0)
@@ -54,6 +54,7 @@ export function useMediaAnnotationControls(itemId: string) {
         undefined,
         { signal },
       )
+      reloadCommentThreads()
       reload({ items: [itemId] })
       openAnnotation(pin.id)
     } catch {

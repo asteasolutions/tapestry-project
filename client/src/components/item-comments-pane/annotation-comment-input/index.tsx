@@ -23,7 +23,7 @@ export function AnnotationCommentInput({
   onError,
 }: AnnotationCommentInputProps) {
   const dispatch = useDispatch()
-  const { reload, flush } = useTapestryDataSyncCommands()
+  const { reload, reloadCommentThreads, flush } = useTapestryDataSyncCommands()
 
   const { trigger: createAnnotation, loading } = useAsyncAction(
     async ({ signal }, commentText: string) => {
@@ -36,6 +36,7 @@ export function AnnotationCommentInput({
             signal,
           },
         )
+        reloadCommentThreads()
 
         await new Promise((res) =>
           reload({ items: [pendingAnnotation.itemId] }, undefined, () => res(true)),
