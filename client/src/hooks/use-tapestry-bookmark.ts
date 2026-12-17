@@ -30,31 +30,44 @@ export function useTapestryBookmark({ tapestryId, userId }: UseTapestryBookmarkO
     { initiallyLoading: true },
   )
 
-  const { perform: toggleBookmark, loading: toggling } = useAsyncAction(
-    async ({ signal }, bookmark: TapestryBookmarkDto | undefined) => {
-      if (bookmark) {
-        await resource('tapestryBookmarks').destroy(
-          { id: bookmark.id },
-          {
-            signal,
-          },
-        )
-        setBookmark(undefined)
-      } else {
-        setBookmark(
-          await resource('tapestryBookmarks').create({ tapestryId }, undefined, {
-            signal,
-          }),
-        )
-      }
-    },
-  )
+  const { toggleBookmark, loading: toggling } = useToggleTapestryBookmark(tapestryId)
 
   const loading = initiallyLoading || toggling
 
   return {
     isBookmarked: !!bookmark,
     loading,
-    toggleBookmark: () => !loading && toggleBookmark(bookmark),
+    toggleBookmark: async () => {
+      if (!loading) {
+        setBookmark(await toggleBookmark(!!bookmark, bookmark?.id))
+      }
+    },
   }
+}
+
+export function useToggleTapestryBookmark(tapestryId: string) {
+  const { perform, loading } = useAsyncAction(
+    async (
+      { signal },
+      isBookmarked: boolean,
+      bookmarkId?: string,
+    ): Promise<TapestryBookmarkDto | undefined> => {
+      if (!isBookmarked) {
+        return resource('tapestryBookmarks').create({ tapestryId }, undefined, { signal })
+      }
+      const id =
+        bookmarkId ??
+        (
+          await resource('tapestryBookmarks').list(
+            { filter: { 'tapestryId:eq': tapestryId }, limit: 1 },
+            { signal },
+          )
+        ).data.at(0)?.id
+      if (id) {
+        await resource('tapestryBookmarks').destroy({ id }, { signal })
+      }
+    },
+  )
+
+  return { toggleBookmark: perform, loading }
 }

@@ -69,6 +69,14 @@
         &:has(:global(.no-tapestries)) {
           padding: 0;
         }
+
+        &:has(+ .gallery-preview) {
+          padding-bottom: 40px;
+        }
+      }
+
+      .gallery-preview {
+        padding: 0 var(--padding-x) 128px;
       }
     }
   }

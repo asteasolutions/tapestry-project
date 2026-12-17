@@ -11,6 +11,7 @@ export interface InputProps extends ComponentProps<'input'> {
   error?: string
   ref?: RefObject<HTMLInputElement | null>
   name?: string
+  startAdornment?: ReactNode
   endAdornment?: ReactNode
 }
 
@@ -21,6 +22,7 @@ export function Input({
   error,
   name,
   ref,
+  startAdornment,
   endAdornment,
   ...props
 }: InputProps) {
@@ -31,6 +33,7 @@ export function Input({
           [styles.invalidInput]: error,
         })}
       >
+        {startAdornment}
         <input
           ref={ref}
           className={typographyClassName(typography)}

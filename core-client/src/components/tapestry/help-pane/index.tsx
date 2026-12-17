@@ -1,3 +1,4 @@
+import clsx from 'clsx'
 import { useTapestryConfig } from '..'
 import { Icon } from '../../../../src/components/lib/icon/index'
 import { TabPanel } from '../../../../src/components/lib/tab-panel/index'
@@ -16,6 +17,7 @@ interface HelpPaneProps {
 export function HelpPane({ sidePaneType, shortcuts, guide }: HelpPaneProps) {
   const { useDispatch } = useTapestryConfig()
   const dispatch = useDispatch()
+  const isGuide = sidePaneType === String(SidePaneType.Guide)
 
   return (
     <div className={styles.root}>
@@ -30,7 +32,7 @@ export function HelpPane({ sidePaneType, shortcuts, guide }: HelpPaneProps) {
           guide: (
             <>
               <Icon icon="menu_book" />
-              Getting started guide
+              Navigation guide
             </>
           ),
         }}
@@ -40,8 +42,16 @@ export function HelpPane({ sidePaneType, shortcuts, guide }: HelpPaneProps) {
         }}
         className={styles.tabPanel}
       />
-      {sidePaneType === String(SidePaneType.Shortcuts) && <ShortcutsPane actions={shortcuts} />}
-      {sidePaneType === String(SidePaneType.Guide) && <GuidePane guide={guide} />}
+      <div className={styles.content}>
+        <div className={clsx(styles.guide, { [styles.hidden]: !isGuide })} inert={!isGuide}>
+          <GuidePane guide={guide} />
+        </div>
+        {sidePaneType === String(SidePaneType.Shortcuts) && (
+          <div className={styles.shortcuts}>
+            <ShortcutsPane actions={shortcuts} />
+          </div>
+        )}
+      </div>
     </div>
   )
 }

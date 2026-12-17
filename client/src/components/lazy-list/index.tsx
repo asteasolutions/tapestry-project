@@ -26,6 +26,7 @@ export interface LazyListProps<T extends WithId> extends Partial<LazyListLoaderC
   style?: React.CSSProperties
   onLoaderInitialized?: (loader: LazyListLoader<T>) => void
   header?: ReactNode
+  footer?: ReactNode
 }
 
 const AUTOSCROLL_EDGE_TOLERANCE = 10
@@ -58,6 +59,7 @@ export function LazyList<T extends WithId>({
   style,
   onLoaderInitialized,
   header,
+  footer,
   ...loaderConfigInit
 }: LazyListProps<T>) {
   const listRef = useRef<HTMLDivElement>(null)
@@ -137,6 +139,7 @@ export function LazyList<T extends WithId>({
           ))}
       </div>
       {(reversed ? loadingBefore : loadingAfter) && <LoadingDots />}
+      {footer}
     </div>
   )
 }

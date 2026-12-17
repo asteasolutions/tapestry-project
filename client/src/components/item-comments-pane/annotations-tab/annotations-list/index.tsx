@@ -10,8 +10,11 @@ import { useTapestryDataSyncCommands } from '../../../../pages/tapestry/tapestry
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { MEDIA_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
+import { useSession } from '../../../../layouts/session'
+import { SignInSection } from '../../../sign-in-section'
+import { AnnotationNotFound } from '../annotation-comments-list/annotation-not-found'
 
 export interface AnnotationsListProps {
   annotations: AnnotationsListItem[]
@@ -31,6 +34,7 @@ export function AnnotationsList({
   } = useNavigationState<TapestrySearchParams>()
 
   const [pendingDeletionId, setPendingDeletionId] = useState<string>()
+  const { user } = useSession()
 
   const { reload: tapestryReload } = useTapestryDataSyncCommands()
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
@@ -45,23 +49,28 @@ export function AnnotationsList({
 
   const itemId = itemDto.id
 
+  const requestItems = useCallback(
+    (skip: number, limit: number) =>
+      Promise.resolve({
+        data: annotations.slice(skip, skip + limit),
+        total: annotations.length,
+        skip,
+      }),
+    [annotations],
+  )
+
   return (
     <>
       <LazyList<AnnotationsListItem>
         key={itemId}
         autoReload={false}
         className={styles.root}
-        requestItems={(skip, limit) =>
-          Promise.resolve({
-            data: annotations.slice(skip, skip + limit),
-            total: annotations.length,
-            skip,
-          })
-        }
-        renderItem={({ data, id }) =>
+        requestItems={requestItems}
+        renderItem={({ data, id, text }) =>
           data ? (
             <AnnotationItem
               annotation={data}
+              text={text}
               itemDto={itemDto}
               isActive={annotationId === id}
               isDeleting={deletingAnnotation}
@@ -70,7 +79,7 @@ export function AnnotationsList({
               onDelete={() => setPendingDeletionId(id)}
             />
           ) : (
-            <Text>MISSING ANNOTATION</Text>
+            <AnnotationNotFound />
           )
         }
         emptyPlaceholder={
@@ -84,6 +93,7 @@ export function AnnotationsList({
         }
         loadingIndicator={null}
       />
+      {!user && <SignInSection>Sign in to comment</SignInSection>}
       {pendingDeletionId && (
         <SimpleModal
           title="Delete annotation"

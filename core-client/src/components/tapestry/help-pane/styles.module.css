@@ -1,6 +1,6 @@
 .root {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
 
   .tab-panel {
@@ -9,6 +9,29 @@
 
     :global(.button-tertiary) {
       padding: 8px;
+    }
+  }
+
+  .content {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+
+    .guide {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+
+      &.hidden {
+        visibility: hidden;
+      }
+    }
+
+    .shortcuts {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
     }
   }
 }

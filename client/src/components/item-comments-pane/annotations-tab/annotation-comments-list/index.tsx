@@ -4,7 +4,8 @@ import { CommentsList } from '../../../comments-list'
 import { AnnotationsListItem } from '..'
 import { useMemo } from 'react'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
-import { PinEntry } from '../pin-entry'
+import { HighlightEntry } from '../highlight-entry'
+import { AnnotationNotFound } from './annotation-not-found'
 
 interface AnnotationCommentsListProps {
   annotationId: string
@@ -28,9 +29,9 @@ export function AnnotationCommentsList({
     [annotations, annotationId],
   )
 
-  const annotation = annotations[annotationIndex]?.data
-  if (!annotation) {
-    return 'MISSING ANNOTATION'
+  const { data: annotation, text } = annotations.at(annotationIndex) ?? {}
+  if (annotationIndex === -1 || !annotation) {
+    return <AnnotationNotFound />
   }
 
   return (
@@ -61,8 +62,9 @@ export function AnnotationCommentsList({
         )}
       </div>
       {annotation.isHighlight && (
-        <PinEntry
-          pin={annotation}
+        <HighlightEntry
+          highlight={annotation}
+          text={text}
           onDelete={() => {
             onCommentsChanged.current()
             onViewAll()
@@ -78,6 +80,8 @@ export function AnnotationCommentsList({
          - for example polling the comment thread resource for annotations when the panel is open 
           and having the comment thread resource support annotation comments */
         onCommentsModified={onCommentsChanged}
+        // the highlight above the list already counts as the first entry of the thread
+        emptyPlaceholder={annotation.isHighlight ? false : undefined}
       />
     </div>
   )

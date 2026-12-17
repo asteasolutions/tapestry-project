@@ -18,7 +18,7 @@ export const ErrorReasonSchema = z.enum([
   'IANotAccessible',
   'IAAccountNotAccessible',
   'InvalidIASession',
-  'UniqueConstraintViolation'
+  'UniqueConstraintViolation',
 ])
 
 export const BaseErrorResponseSchema = z.object({

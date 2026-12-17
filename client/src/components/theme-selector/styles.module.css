@@ -5,7 +5,9 @@
   gap: 15px;
   color: var(--theme-text-primary);
 
+  /* Dark theme is temporarily disabled.To restore it add here light/dark toggle 
   .toggle {
     align-self: start;
   }
+ */
 }
