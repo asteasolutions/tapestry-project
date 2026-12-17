@@ -5,7 +5,11 @@ import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
 import { AIChat } from '../ai-chat'
 import { isItemCommentsPaneType } from '../item-comments-panel'
 import { HelpPane } from 'tapestry-core-client/src/components/tapestry/help-pane'
-import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
+import {
+  useDispatch,
+  useTapestryData,
+  useTapestryStore,
+} from '../../pages/tapestry/tapestry-providers'
 import {
   hideEditControls,
   setSidePane,
@@ -28,6 +32,10 @@ import { deepFreeze } from 'tapestry-core/src/utils'
 import { EditorSidePaneType, TapestrySearchParams } from '../../pages/tapestry/view-model'
 import { DiscussionPane } from '../discussion-pane'
 import { RelCommentsPane } from '../rel-comments-pane'
+import { FirstStepsPane } from '../first-steps-pane'
+import { userSettings } from '../../services/user-settings'
+import clsx from 'clsx'
+import styles from './styles.module.css'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 import { omit } from 'lodash-es'
@@ -117,6 +125,7 @@ const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   'rel-comments': 'Comments',
   shortcuts: 'Help',
   guide: 'Help',
+  'first-steps': 'First steps',
   'ai-chat': (
     <div style={{ display: 'flex', gap: '5px' }}>
       <SvgIcon Icon={Gemini} size={24} />
@@ -125,7 +134,11 @@ const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
   ),
 }
 
-export function SidePane() {
+interface SidePaneProps {
+  isHelpMenuOpen?: boolean
+}
+
+export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
   const {
     id: tapestryId,
     displaySidePane,
@@ -134,8 +147,28 @@ export function SidePane() {
   } = useTapestryData(['id', 'displaySidePane', 'interactionMode', 'interactiveElement'])
   const [isMinimized, setIsMinimized] = useState(false)
   const dispatch = useDispatch()
+  const store = useTapestryStore()
 
   const type = displaySidePane?.type
+
+  const isEditMode = interactionMode === 'edit'
+  useEffect(() => {
+    if (
+      isEditMode &&
+      !userSettings.currentSettings.firstStepsDismissed &&
+      !store.get('displaySidePane')
+    ) {
+      dispatch(setSidePane(EditorSidePaneType.FirstSteps))
+    }
+  }, [tapestryId, isEditMode, store, dispatch])
+
+  const isFirstSteps = type === EditorSidePaneType.FirstSteps
+  const [isFadingOut, setIsFadingOut] = useState(false)
+  useEffect(() => setIsFadingOut(false), [type])
+  const dismissFirstSteps = () => {
+    userSettings.update({ firstStepsDismissed: true })
+    setIsFadingOut(true)
+  }
 
   // The rel comments pane shows the comments of the selected rel, so close it when no rel is
   // selected. Item comments are synced with the selection by `ItemCommentsPanel`.
@@ -193,9 +226,11 @@ export function SidePane() {
     ) : type === EditorSidePaneType.Guide || type === EditorSidePaneType.Shortcuts ? (
       <HelpPane
         sidePaneType={type}
-        guide={interactionMode === 'edit' ? EDITOR_GUIDE : DEFAULT_GUIDE}
-        shortcuts={interactionMode === 'edit' ? EDITOR_ACTIONS : VIEWER_ACTIONS}
+        guide={isEditMode ? EDITOR_GUIDE : DEFAULT_GUIDE}
+        shortcuts={isEditMode ? EDITOR_ACTIONS : VIEWER_ACTIONS}
       />
+    ) : type === EditorSidePaneType.FirstSteps ? (
+      <FirstStepsPane onDismiss={dismissFirstSteps} />
     ) : type === EditorSidePaneType.Search ? (
       <SearchPane />
     ) : undefined
@@ -205,6 +240,16 @@ export function SidePane() {
       heading={type && headerText[type]}
       isMinimized={isMinimized}
       isShown={!!displaySidePane && !isDockedToItem}
+      className={clsx({
+        [styles.firstSteps]: isFirstSteps,
+        [styles.fadedOut]: isFirstSteps && (isFadingOut || isHelpMenuOpen),
+      })}
+      onClose={isFirstSteps ? dismissFirstSteps : undefined}
+      onTransitionEnd={(event) => {
+        if (isFadingOut && event.propertyName === 'opacity') {
+          dispatch(setSidePane(null))
+        }
+      }}
     >
       {content}
     </BaseSidePane>

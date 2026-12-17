@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DocumentCallback } from 'react-pdf/src/shared/types.js'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
-import { useDispatch } from '../../../../../pages/tapestry/tapestry-providers'
+import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
+import {
+  useDispatch,
+  useTapestryDataSyncCommands,
+} from '../../../../../pages/tapestry/tapestry-providers'
 import { EditorSidePaneType } from '../../../../../pages/tapestry/view-model'
 import {
   setPendingAnnotation,
   setSidePane,
+  setSnackbar,
 } from '../../../../../pages/tapestry/view-model/store-commands/tapestry'
+import { resource } from '../../../../../services/rest-resources'
 import {
   PDF_TEXT_LAYER_SELECTOR,
   selectionEndRect,
@@ -50,6 +56,35 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
   const [itemElement, setItemElement] = useState<HTMLElement | null>(null)
   const [position, setPosition] = useState<MenuPosition | null>(null)
   const rangeRef = useRef<Range | null>(null)
+  const { reload } = useTapestryDataSyncCommands()
+
+  const getSelectionAnchor = async () => {
+    const selection = window.getSelection()
+    const anchor =
+      selection && rangeRef.current && (await selectionToPdfAnchor(selection, pdfDocument))
+    if (anchor) {
+      window.getSelection()?.removeAllRanges()
+    }
+    return anchor
+  }
+
+  const { trigger: createHighlight } = useAsyncAction(async ({ signal }) => {
+    const anchor = await getSelectionAnchor()
+    if (!anchor) {
+      return
+    }
+    try {
+      const { id: annotationId } = await resource('annotations').create(
+        { itemId, annotationType: 'pdf', isHighlight: true, ...anchor },
+        undefined,
+        { signal },
+      )
+      await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
+      dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
+    } catch {
+      dispatch(setSnackbar({ content: 'Error while creating highlight', variant: 'error' }))
+    }
+  })
 
   useEffect(() => {
     const element = document.querySelector<HTMLElement>(`[data-model-id="${itemId}"]`)
@@ -88,18 +123,25 @@ export function PdfAnnotationMenu({ itemId, pdfDocument }: PdfAnnotationMenuProp
       onMouseDown={(e) => e.preventDefault()}
     >
       <Button
+        icon="format_ink_highlighter"
+        aria-label="Highlight selection"
+        variant="tertiary"
+        className={styles.addCommentButton}
+        onClick={() => void createHighlight()}
+        tooltip={{ children: 'Highlight selection', side: 'bottom' }}
+      >
+        Highlight
+      </Button>
+      <Button
         icon="add_comment"
         aria-label="Comment on selection"
         variant="tertiary"
         className={styles.addCommentButton}
         onClick={async () => {
-          const selection = window.getSelection()
-          const anchor =
-            selection && rangeRef.current && (await selectionToPdfAnchor(selection, pdfDocument))
+          const anchor = await getSelectionAnchor()
           if (!anchor) {
             return
           }
-          window.getSelection()?.removeAllRanges()
           dispatch(
             setPendingAnnotation({
               itemId,

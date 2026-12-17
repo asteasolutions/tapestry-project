@@ -213,6 +213,7 @@ export enum EditorSidePaneType {
   RelComments = 'rel-comments',
   ItemAnnotations = 'item-annotations',
   AIChat = 'ai-chat',
+  FirstSteps = 'first-steps',
 }
 
 export const FLOATING_SIDE_PANE_TYPES = [

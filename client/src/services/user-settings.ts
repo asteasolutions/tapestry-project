@@ -22,6 +22,7 @@ interface UserSettingsData {
   tapestriesSettings: Partial<Record<string, Partial<TapestrySettings>>>
   sortBy: SortBy
   sortDirection: SortDirection
+  firstStepsDismissed: boolean
 }
 
 export const DEFAULT_USER_SETTINGS: UserSettingsData = {
@@ -29,6 +30,7 @@ export const DEFAULT_USER_SETTINGS: UserSettingsData = {
   tapestriesSettings: {},
   sortBy: 'latest',
   sortDirection: 'desc',
+  firstStepsDismissed: false,
 }
 
 const GUEST_ID = 'guest'

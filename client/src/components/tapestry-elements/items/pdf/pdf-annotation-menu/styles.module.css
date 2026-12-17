@@ -1,5 +1,6 @@
 .root {
   position: absolute;
+  display: flex;
   z-index: 4;
   width: max-content;
   margin-top: 4px;
