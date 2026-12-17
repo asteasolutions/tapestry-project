@@ -26,10 +26,6 @@ import { Path, WithOptional } from 'tapestry-core/src/type-utils.js'
 import { queue } from '../tasks/index.js'
 import { Item, Prisma } from '../../prisma/generated/prisma/client.js'
 import { includeCommentThreads } from './annotations.js'
-import {
-  removeDeletedHTMLAnnotations,
-  restoreHTMLAnnotations,
-} from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
 
 type ItemWithRequiredAssets = Prisma.ItemGetPayload<{
   include: { thumbnail: { include: { renditions: true } } }
@@ -258,20 +254,6 @@ export async function updateItems(
         }
 
         await processCustomThumbnailUpdate(dbItem, { thumbnail: update.thumbnail }, tx)
-
-        // Annotations are part of the text, so a client which hasn't received the latest ones would
-        // delete them, or bring back deleted ones, when saving its own version of the text
-        if (update.type === 'text' && update.text && dbItem.text) {
-          const annotations = await tx.itemAnnotation.findMany({
-            where: { itemId: id },
-            select: { id: true },
-          })
-          update.text = removeDeletedHTMLAnnotations(
-            restoreHTMLAnnotations(update.text, dbItem.text),
-            annotations.map((a) => a.id),
-          )
-        }
-
         const patch = itemDtoToDb(omit(update, 'thumbnail'), ['id', 'createdAt', 'updatedAt'])
         let updatedDbItem = (await tx.item.update({
           where: { id },

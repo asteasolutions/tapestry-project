@@ -24,7 +24,6 @@ export const AnnotationCreateInTextSchema = BaseAnnotationCreateSchema.extend({
   annotationType: z.literal('text'),
   from: z.number(),
   to: z.number(),
-  quote: z.string().nullish(),
 })
 
 export const AnnotationCreateInMediaSchema = BaseAnnotationCreateSchema.extend({

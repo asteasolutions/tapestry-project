@@ -10,7 +10,6 @@ import {
   useTapestryDataSyncCommands,
 } from '../../../../pages/tapestry/tapestry-providers'
 import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
-import { usePoll } from '../../../../hooks/use-poll'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
@@ -47,12 +46,6 @@ export function TapestryItem({ id, children, halo, commentsIndicatorActions }: T
       reload({ items: [id] })
     }
   }, [shouldLoadAnnotations, reload, id])
-
-  usePoll({
-    callback: () => reload({ items: [id] }),
-    interval: 10_000,
-    paused: isEditMode || !isContentInteractive || dto.type !== 'text',
-  })
 
   // @ts-expect-error TS wants us to check for a media item
   const item = useObservable(itemUpload).find((i) => i.objectUrl === dto.source)

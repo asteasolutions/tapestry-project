@@ -12,7 +12,6 @@ import { partition } from 'lodash-es'
 import { AnnotationDto } from 'tapestry-shared/src/data-transfer/resources/dtos/annotation'
 import { arrayToIdMap } from 'tapestry-core/src/utils'
 import {
-  getHTMLTextBetween,
   removeHTMLAnnotation,
   setHTMLAnnotation,
 } from 'tapestry-core/src/tiptap/tiptap-editor-service'
@@ -131,12 +130,6 @@ export const annotations: RESTResourceImpl<Resources['annotations'], never> = {
         if (item.type === 'text') {
           if (body.annotationType !== 'text') {
             throw new BadRequestError('Invalid annotation type')
-          }
-          if (
-            typeof body.quote === 'string' &&
-            body.quote !== getHTMLTextBetween(item.text!, body.from, body.to)
-          ) {
-            throw new BadRequestError('The text has changed. Please select it again')
           }
           const newAnnotationId = crypto.randomUUID()
 

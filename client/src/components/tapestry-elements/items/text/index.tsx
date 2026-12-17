@@ -244,7 +244,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
         })}
         apiRef={editorAPI}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
-        value={unsavedContent ?? dto.text}
+        value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
         placeholder={isEditable ? 'Add your text here...' : undefined}
         isEditable={isEditable}
         preventInternalLinkHandling={isEditMode}
