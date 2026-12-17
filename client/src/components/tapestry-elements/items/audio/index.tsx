@@ -22,7 +22,7 @@ export const AudioItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem
       id={id}
       halo={toolbar}
-      overlay={<AnnotationToolbar itemId={id} {...toolbarProps} />}
+      commentsIndicatorActions={<AnnotationToolbar {...toolbarProps} />}
     >
       <AudioItemPlayer
         id={id}

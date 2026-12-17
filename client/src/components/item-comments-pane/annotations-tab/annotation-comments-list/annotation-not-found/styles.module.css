@@ -1,0 +1,32 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--theme-text-primary);
+  border-bottom: 1px solid var(--theme-border-subtle);
+
+  .icon {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background-color: var(--theme-icon-negative);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-neutral-0);
+  }
+
+  .title {
+    font-weight: 600;
+    color: var(--theme-text-negative);
+  }
+
+  p {
+    max-width: 360px;
+    margin: 0;
+  }
+}
