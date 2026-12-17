@@ -44,6 +44,7 @@ export function AnnotationCommentInput({
 
         onCreate(newAnnotation.id)
       } catch (err) {
+        reload({ items: [pendingAnnotation.itemId] })
         onError(err)
       }
     },

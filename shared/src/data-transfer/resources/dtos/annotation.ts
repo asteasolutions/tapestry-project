@@ -24,6 +24,7 @@ export interface AnnotationCreateInTextDto extends BaseAnnotationCreateDto {
   annotationType: 'text'
   from: number
   to: number
+  quote?: string | null
 }
 
 export interface AnnotationCreateInMediaDto extends BaseAnnotationCreateDto {

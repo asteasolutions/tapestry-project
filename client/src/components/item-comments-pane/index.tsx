@@ -1,4 +1,5 @@
 import styles from './styles.module.css'
+import { APIError } from '../../errors'
 import { CommentsList } from '../comments-list'
 import { TabPanel } from 'tapestry-core-client/src/components/lib/tab-panel/index'
 import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
@@ -62,9 +63,15 @@ export function ItemCommentsPane({ commentsPaneType, annotationId }: ItemComment
               }),
             )
           }}
-          onError={() =>
+          onError={(error) =>
             dispatch(
-              setSnackbar({ content: 'Error while creating inline comment', variant: 'error' }),
+              setSnackbar({
+                content:
+                  error instanceof APIError && error.data.name === 'BadRequestError'
+                    ? error.message
+                    : 'Error while creating inline comment',
+                variant: 'error',
+              }),
             )
           }
         />

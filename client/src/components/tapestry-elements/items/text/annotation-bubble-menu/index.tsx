@@ -2,6 +2,7 @@ import { isTextSelection } from '@tiptap/react'
 import { BubbleMenu, BubbleMenuProps } from '@tiptap/react/menus'
 import { useCallback, useRef, useState } from 'react'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons'
+import { APIError } from '../../../../../errors'
 import styles from './styles.module.css'
 import editorStyles from '../styles.module.css'
 import 'tapestry-core/src/tiptap/decorations-map-extension'
@@ -40,18 +41,27 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
   const { reload, flush } = useTapestryDataSyncCommands()
 
   const { trigger: createHighlight, loading: creatingHighlight } = useAsyncAction(
-    async ({ signal }, from: number, to: number) => {
+    async ({ signal }, from: number, to: number, quote: string) => {
       try {
         await flush()
         const { id: annotationId } = await resource('annotations').create(
-          { itemId, from, to, annotationType: 'text', isHighlight: true },
+          { itemId, from, to, quote, annotationType: 'text', isHighlight: true },
           undefined,
           { signal },
         )
         await new Promise((res) => reload({ items: [itemId] }, undefined, () => res(true)))
         dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
-      } catch {
-        dispatch(setSnackbar({ content: 'Error while creating highlight', variant: 'error' }))
+      } catch (error) {
+        reload({ items: [itemId] })
+        dispatch(
+          setSnackbar({
+            content:
+              error instanceof APIError && error.data.name === 'BadRequestError'
+                ? error.message
+                : 'Error while creating highlight',
+            variant: 'error',
+          }),
+        )
       } finally {
         editorAPI.current?.editor().commands.setMeta(BUBBLE_MENU_PLUGIN_KEY, 'hide')
         window.getSelection()?.removeAllRanges()
@@ -105,7 +115,7 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
     window.getSelection()?.removeAllRanges()
 
     const { from, to } = editor.state.selection
-    return { from, to }
+    return { from, to, quote: editor.state.doc.textBetween(from, to, '\n') }
   }
 
   return (
@@ -133,7 +143,7 @@ export function AnnotationBubbleMenu({ editorAPI, itemId }: AnnotationBubbleMenu
         disabled={creatingHighlight}
         onClick={() => {
           const { from, to } = editor.state.selection
-          void createHighlight(from, to)
+          void createHighlight(from, to, editor.state.doc.textBetween(from, to, '\n'))
         }}
         tooltip={{ children: 'Highlight selection', side: 'bottom' }}
       >
