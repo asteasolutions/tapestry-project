@@ -26,7 +26,7 @@ export function ForkingPermissions({ tapestry, onMessage }: ForkingPermissionsPr
         {},
         { signal },
       )
-      onMessage(`${allowForking ? 'Allowed' : 'Disallowed'} forking`)
+      onMessage(`${allowForking ? 'Allowed' : 'Disallowed'} making a copy`)
       return lastUpdate
     },
     { clearDataOnReload: false },

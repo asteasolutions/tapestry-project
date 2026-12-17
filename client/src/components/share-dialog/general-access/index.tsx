@@ -14,6 +14,8 @@ import clsx from 'clsx'
 import { useState } from 'react'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal/index'
 
+const VISIBILITY_DESCRIPTION_CLASS = 'visibility-description'
+
 const VISIBILITY_DESCRIPTIONS = {
   private: {
     title: 'Only owner and collaborators',
@@ -37,7 +39,7 @@ function VisibilityLabel({ type, isMenu }: { type: TapestryDto['visibility']; is
         {VISIBILITY_DESCRIPTIONS[type].title}
       </Text>
       {isMenu && (
-        <Text variant="bodyXs" className={styles.visibilityOptionDescription} component="div">
+        <Text variant="bodyXs" className={VISIBILITY_DESCRIPTION_CLASS} component="div">
           {VISIBILITY_DESCRIPTIONS[type].description}
         </Text>
       )}
@@ -56,7 +58,10 @@ const VISIBILITY_OPTIONS: Options<Option> = [
   },
 ]
 
-export function getSelectVisibilityStyles<V>(): StylesConfig<V, false> {
+export function getSelectVisibilityStyles<V>(
+  descriptionClass: string,
+  menuAlignment: 'left' | 'right',
+): StylesConfig<V, false> {
   return {
     menu: (styles) => ({
       ...styles,
@@ -64,7 +69,7 @@ export function getSelectVisibilityStyles<V>(): StylesConfig<V, false> {
       padding: '8px',
       border: '1px solid var(--theme-border-subtle)',
       boxShadow: 'none',
-      left: 0,
+      [menuAlignment]: 0,
       width: 'max-content',
       maxWidth: '430px',
     }),
@@ -77,11 +82,17 @@ export function getSelectVisibilityStyles<V>(): StylesConfig<V, false> {
       ...styles,
       fontWeight: 600,
     }),
-    option: (styles, { isSelected }) => ({
-      ...styles,
+    option: (defaultStyles, { isSelected }) => ({
+      ...defaultStyles,
       display: 'block',
       borderRadius: '8px',
-      backgroundColor: isSelected ? 'var(--theme-background-hover)' : styles.backgroundColor,
+      backgroundColor: isSelected ? 'var(--theme-background-hover)' : defaultStyles.backgroundColor,
+      [`& .${descriptionClass}`]: {
+        color: 'var(--theme-text-disabled)',
+      },
+      [`&:active .${descriptionClass}`]: {
+        color: 'var(--theme-text-primary-inverse)',
+      },
     }),
     valueContainer: (styles) => ({
       ...styles,
@@ -161,9 +172,9 @@ export function GeneralAccess({
               }
             }}
             theme={{ colors: { primary: 'var(--theme-background-brand)' } }}
-            styles={getSelectVisibilityStyles<Option>()}
+            styles={getSelectVisibilityStyles<Option>(VISIBILITY_DESCRIPTION_CLASS, 'left')}
           />
-          <Text component="div" variant="bodyXs" className={styles.visibilityOptionDescription}>
+          <Text component="div" variant="bodyXs" className={styles.currentVisibilityDescription}>
             {VISIBILITY_DESCRIPTIONS[visibility].description}
           </Text>
         </div>

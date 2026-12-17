@@ -14,6 +14,8 @@ import { Snackbar } from 'tapestry-core-client/src/components/lib/snackbar'
 import { useState } from 'react'
 import { getSelectVisibilityStyles } from '../general-access'
 
+const PERIMSSION_DESCRIPTION_CLASS = 'permission-description'
+
 type PermissionValue = 'edit' | 'view' | 'none'
 
 const PERMISSIONS_OPTIONS: Options<SelectOption<PermissionValue>> = [
@@ -24,7 +26,7 @@ const PERMISSIONS_OPTIONS: Options<SelectOption<PermissionValue>> = [
         <Text variant="bodySm" className={styles.permissionsOptionTitle}>
           Editor
         </Text>
-        <Text variant="bodyXs" className={styles.permissionsOptionDescription} component="div">
+        <Text variant="bodyXs" className={PERIMSSION_DESCRIPTION_CLASS} component="div">
           Can view and edit the tapestry
         </Text>
       </>
@@ -37,7 +39,7 @@ const PERMISSIONS_OPTIONS: Options<SelectOption<PermissionValue>> = [
         <Text variant="bodySm" className={styles.permissionsOptionTitle}>
           Viewer
         </Text>
-        <Text variant="bodyXs" className={styles.permissionsOptionDescription} component="div">
+        <Text variant="bodyXs" className={PERIMSSION_DESCRIPTION_CLASS} component="div">
           Can view, but not edit
         </Text>
       </>
@@ -151,7 +153,10 @@ export function PermissionsDialog({
                       updatePermission({ id: p.id, access: o.value })
                     }
                   }}
-                  styles={getSelectVisibilityStyles<SelectOption<PermissionValue>>()}
+                  styles={getSelectVisibilityStyles<SelectOption<PermissionValue>>(
+                    PERIMSSION_DESCRIPTION_CLASS,
+                    'right',
+                  )}
                 />
               )
             )}

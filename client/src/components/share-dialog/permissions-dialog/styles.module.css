@@ -34,8 +34,4 @@
   .permissions-option-title {
     font-weight: 600;
   }
-
-  .permissions-option-description {
-    color: var(--theme-text-disabled);
-  }
 }

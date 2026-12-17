@@ -28,7 +28,7 @@
     font-weight: 600;
   }
 
-  .visibility-option-description {
+  .current-visibility-description {
     color: var(--theme-text-disabled);
   }
 

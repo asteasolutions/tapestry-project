@@ -51,9 +51,6 @@ export function PermissionsPreview({
 
   return (
     <div className={styles.root}>
-      <Text component="div" style={{ fontWeight: 600 }}>
-        {`People with Edit Privileges (${people.length})`}
-      </Text>
       <div className={styles.peopleWithAccessContent}>
         <div className={styles.avatarsWrapper}>
           <div className={styles.avatarsContainer}>
