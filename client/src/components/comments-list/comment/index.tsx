@@ -65,6 +65,7 @@ interface CommentProps {
   onDelete?: () => void
   onEdit?: (newComment: CommentDto) => void
   isReply?: boolean
+  readOnly?: boolean
 }
 
 function CommentContent({ createdAt, updatedAt, deletedAt, text }: CommentDto) {
@@ -106,13 +107,14 @@ export function Comment({
   onDelete,
   onEdit,
   isReply,
+  readOnly,
 }: CommentProps) {
   const { user } = useSession()
 
   const isDeleted = !!comment.deletedAt
   const isAuthor = comment.authorId === user?.id
   const isTapestryOwner = !!user && tapestryAuthorId === user.id
-  const canModify = !isDeleted && (isAuthor || isTapestryOwner)
+  const canModify = !readOnly && !isDeleted && (isAuthor || isTapestryOwner)
 
   const { id } = comment
 
@@ -177,7 +179,7 @@ export function Comment({
           </span>
         )}
       </div>
-      {isEditing ? (
+      {isEditing && canModify ? (
         <MessageInput
           placeholder={isReply ? 'Reply' : 'Add comment'}
           onSubmit={editComment}

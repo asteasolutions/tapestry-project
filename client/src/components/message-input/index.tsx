@@ -28,6 +28,7 @@ export interface MessageInputProps {
   onSubmit: (text: string) => unknown
   onPaste?: (data: DataTransfer) => string | undefined
   disabled?: boolean
+  readOnly?: boolean
   placeholder?: string
   signInButtonText?: string
   value?: string
@@ -43,6 +44,7 @@ const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
 export function MessageInput({
   onSubmit,
   disabled,
+  readOnly,
   placeholder,
   signInButtonText,
   value,
@@ -129,7 +131,7 @@ export function MessageInput({
       >
         {startAdornment && <div className={styles.startAdornment}>{startAdornment}</div>}
 
-        {isEditorReady && (
+        {isEditorReady && !readOnly && (
           <div className={styles.editorToolbar}>
             <Toolbar isOpen={true} items={menuItems} />
             <div className={styles.toolbarActions}>
@@ -157,7 +159,7 @@ export function MessageInput({
         <RichTextEditor
           className={styles.messageInput}
           value={value ?? ''}
-          isEditable={true}
+          isEditable={!readOnly}
           apiRef={editorApiRef}
           placeholder={placeholder}
           controls={MESSAGE_CONTROLS_MASK}

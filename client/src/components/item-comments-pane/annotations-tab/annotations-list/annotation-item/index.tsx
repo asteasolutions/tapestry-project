@@ -31,9 +31,10 @@ export function AnnotationItem({
 }: AnnotationItemProps) {
   const { user } = useSession()
   const tapestryOwnerId = useTapestryData('ownerId')
+  const isEdit = useTapestryData('interactionMode') === 'edit'
 
   const { id, authorId } = annotation
-  const canDelete = !!user && (authorId === user.id || tapestryOwnerId === user.id)
+  const canDelete = !isEdit && !!user && (authorId === user.id || tapestryOwnerId === user.id)
 
   const deleteButton = canDelete && (
     <Button
