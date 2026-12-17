@@ -1,4 +1,4 @@
-import { omit } from 'lodash-es'
+import { isEqual, omit } from 'lodash-es'
 import { useEffect, useRef } from 'react'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
@@ -12,7 +12,8 @@ import {
 /**
  * Keeps the item comments panel consistent with the selection and the URL:
  * - closes the panel and drops the pending annotation when they no longer match the selected item;
- * - keeps the `annotationId` and `commentId` search params and the tabs of the panel in sync.
+ * - keeps the `annotationId` and `commentId` search params in sync with the pane they point to. This
+ *   includes links to discussion comments, so that a single place decides which pane a link opens.
  */
 export function useItemCommentsPaneSync(
   isItemCommentsPane: boolean,
@@ -52,16 +53,16 @@ function useSelectionSync(
 }
 
 /**
- * The URL search params point to a part of an item's comments:
+ * The URL search params point to a comment:
  * - `focus=<itemId>&annotationId=<id>` to an annotation (inline comment), which the item highlights
  *   (see `useFocusedAnnotation` in the text item). `commentId` can also point to one of its comments;
- * - `focus=<itemId>&commentId=<id>` to a general comment of the item.
+ * - `focus=<itemId>&commentId=<id>` to a general comment of the item;
+ * - `commentId=<id>` without `focus` to a discussion comment.
  * The comments list scrolls to the comment of `commentId` (see `Comment`).
- * This hook keeps them in sync with the "Inline" and "General" tabs of the panel:
- * - opening such a URL (a link, or back/forward navigation) opens the tab;
- * - closing the tab (closing the panel, switching to the other tab or selecting another item)
+ * This hook keeps them in sync with the "Inline" and "General" tabs of the panel and the discussion:
+ * - opening such a URL (a link, or back/forward navigation) opens the pane;
+ * - closing the pane (or switching to another one, or selecting another item in case of a tab)
  *   removes `annotationId` and `commentId` from the URL, which also removes the highlight.
- * Links to discussion comments have no `focus` and are opened by `SidePane`.
  */
 function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: string) {
   const dispatch = useDispatch()
@@ -69,17 +70,19 @@ function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: 
   const navigationRef = usePropRef(navigation)
   const { annotationId, commentId, focus } = navigation.params
 
-  // The tab the URL points to
+  // The pane the URL points to
   const linkedPaneType = annotationId
     ? EditorSidePaneType.ItemAnnotations
-    : commentId && focus
-      ? EditorSidePaneType.ItemComments
+    : commentId
+      ? focus
+        ? EditorSidePaneType.ItemComments
+        : EditorSidePaneType.Discussion
       : undefined
   const isLinkedPaneOpen = !!linkedPaneType && sidePaneType === linkedPaneType
 
-  // The linked tab, if it was open the last time the effect ran. We react to the tab being opened
+  // The linked pane, if it was open the last time the effect ran. We react to the pane being opened
   // or closed, not to its current state: e.g. the panel must not reopen right after the user closes
-  // it just because `annotationId` is still in the URL. It is the tab and not just whether it was
+  // it just because `annotationId` is still in the URL. It is the pane and not just whether it was
   // open, so that a link to the other tab of the same item still opens it.
   const openLinkedPaneTypeRef = useRef(isLinkedPaneOpen ? linkedPaneType : undefined)
 
@@ -91,16 +94,23 @@ function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: 
       return
     }
 
-    const isLinkedItemSelected = !!focus && focus === selectedItemId
+    // The discussion doesn't belong to an item, so it doesn't depend on the selection
+    const isLinkedTargetReady =
+      linkedPaneType === EditorSidePaneType.Discussion || (!!focus && focus === selectedItemId)
 
-    if (wasLinkedPaneOpen && (!isLinkedPaneOpen || !isLinkedItemSelected)) {
-      // The tab was closed or now shows another item: the annotation or comment is no longer focused
+    if (wasLinkedPaneOpen && (!isLinkedPaneOpen || !isLinkedTargetReady)) {
+      // The pane was closed or now shows another item: the annotation or comment is no longer focused
       const { params, locationState, setNavigationState } = navigationRef.current
+      // A click on a highlight changes the URL and the pane together, but the pane may be rendered
+      // first. Don't overwrite the new URL with the old params.
+      if (!isEqual(Object.fromEntries(new URLSearchParams(window.location.search)), params)) {
+        return
+      }
       void setNavigationState(omit(params, 'annotationId', 'commentId'), { state: locationState })
-    } else if (!wasLinkedPaneOpen && isLinkedItemSelected) {
-      // The URL points to the comments of the selected item, but the tab is not open yet. This
-      // happens when the user follows a link or opens a tapestry from one: the item gets selected
-      // (from the `focus` param) after the page loads.
+    } else if (!wasLinkedPaneOpen && isLinkedTargetReady) {
+      // The URL points to the discussion or to the comments of the selected item, but the pane is not
+      // open yet. This happens when the user follows a link or opens a tapestry from one: the item
+      // gets selected (from the `focus` param) after the page loads.
       dispatch(
         setSidePane(
           annotationId
@@ -108,7 +118,9 @@ function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: 
                 type: EditorSidePaneType.ItemAnnotations,
                 data: { annotationId, openedFromLink: true },
               }
-            : { type: EditorSidePaneType.ItemComments, data: { openedFromLink: true } },
+            : linkedPaneType === EditorSidePaneType.ItemComments
+              ? { type: linkedPaneType, data: { openedFromLink: true } }
+              : { type: EditorSidePaneType.Discussion },
         ),
       )
     }

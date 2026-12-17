@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { CommentDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment'
 import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import styles from './styles.module.css'
@@ -32,16 +32,12 @@ export function CommentReplies({
 }: CommentRepliesProps) {
   const { user } = useSession()
   const dispatch = useDispatch()
-  const { params, locationState } = useNavigationState<TapestrySearchParams>()
+  const { params } = useNavigationState<TapestrySearchParams>()
   const replies = comment.contextType === 'comment' ? [] : (comment.replies ?? [])
-  const [expanded, setExpanded] = useState(defaultExpanded)
+  const [expanded, setExpanded] = useState(
+    defaultExpanded || replies.some((reply) => reply.id === params.commentId),
+  )
   const [editingReplyId, setEditingReplyId] = useState<string | null>(null)
-
-  const isReplyLinked = replies.some((reply) => reply.id === params.commentId)
-  const navigationTimestamp = locationState?.timestamp
-  useEffect(() => {
-    if (isReplyLinked) setExpanded(true)
-  }, [isReplyLinked, navigationTimestamp])
 
   const canReply = !!user && !comment.deletedAt && comment.contextType !== 'comment'
 
