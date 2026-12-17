@@ -71,7 +71,11 @@ export function AnnotationsTab({
       return [...annotationTexts].map(([id, text]) => ({ id, text, data: annotationsMap[id] }))
     }
     if (itemDto.type === 'pdf') {
-      return sortByPdfPosition(itemDto.annotations).map((data) => ({ id: data.id, data }))
+      return sortByPdfPosition(itemDto.annotations).map((data) => ({
+        id: data.id,
+        text: data.quote ?? undefined,
+        data,
+      }))
     }
   }, [itemDto.annotations, itemDto.type, annotationTexts])
 
