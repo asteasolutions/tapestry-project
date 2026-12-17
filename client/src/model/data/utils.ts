@@ -168,6 +168,11 @@ export function assignCommentThreads(
   tapestry: WritableDraft<EditableTapestryViewModel>,
   commentThreads: CommentThreadsDto,
 ) {
+  // Contexts whose last comment was deleted are missing from the response
+  for (const model of [tapestry, ...idMapToArray(tapestry.items), ...idMapToArray(tapestry.rels)]) {
+    delete model.commentThread
+  }
+
   for (const commentThread of commentThreads.threads) {
     const { contextType, contextId } = commentThread
     if (contextType === 'item') {

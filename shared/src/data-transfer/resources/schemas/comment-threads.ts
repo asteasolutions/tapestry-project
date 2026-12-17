@@ -20,10 +20,9 @@ export const TapestryCommentThreadSchema = BaseCommentThreadSchema.extend({
 
 export const ItemCommentThreadSchema = BaseCommentThreadSchema.extend({
   contextType: ItemCommentSchema.shape.contextType,
-  firstComment: z.discriminatedUnion('contextType', [
-    ItemCommentSchema,
-    ItemAnnotationCommentSchema,
-  ]),
+  firstComment: z
+    .discriminatedUnion('contextType', [ItemCommentSchema, ItemAnnotationCommentSchema])
+    .optional(),
   inlineCommentsCount: z.number(),
 })
 
