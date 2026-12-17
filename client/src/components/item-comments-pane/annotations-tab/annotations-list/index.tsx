@@ -6,7 +6,10 @@ import { useNavigationState } from 'tapestry-core-client/src/components/tapestry
 import { AnnotationsListItem } from '..'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { resource } from '../../../../services/rest-resources'
-import { useTapestryDataSyncCommands } from '../../../../pages/tapestry/tapestry-providers'
+import {
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../../../../pages/tapestry/tapestry-providers'
 import { ItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { AnnotationItem } from './annotation-item'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal'
@@ -35,6 +38,7 @@ export function AnnotationsList({
 
   const [pendingDeletionId, setPendingDeletionId] = useState<string>()
   const { user } = useSession()
+  const isEdit = useTapestryData('interactionMode') === 'edit'
 
   const { reload: tapestryReload } = useTapestryDataSyncCommands()
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
@@ -85,9 +89,11 @@ export function AnnotationsList({
         emptyPlaceholder={
           <div className={styles.emptyPlaceholder}>
             <Text component="p" variant="bodySm">
-              {MEDIA_ANNOTATION_ITEM_TYPES.includes(itemDto.type)
-                ? 'Pin or comment on a moment from the item’s top-right corner'
-                : 'Select some text to add a comment'}
+              {isEdit
+                ? 'Switch to viewer mode to add comments'
+                : MEDIA_ANNOTATION_ITEM_TYPES.includes(itemDto.type)
+                  ? 'Pin or comment on a moment from the item’s top-right corner'
+                  : 'Select some text to add a comment'}
             </Text>
           </div>
         }

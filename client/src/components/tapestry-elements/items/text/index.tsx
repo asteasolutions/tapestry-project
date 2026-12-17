@@ -320,7 +320,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
           },
         }}
       />
-      {extensionsMask.annotation && user && (
+      {!isEditMode && extensionsMask.annotation && user && (
         <AnnotationBubbleMenu editorAPI={editorAPI} itemId={id} />
       )}
       {linkModalUi}

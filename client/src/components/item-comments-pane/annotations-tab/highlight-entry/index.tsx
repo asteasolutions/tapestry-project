@@ -27,7 +27,8 @@ interface HighlightEntryProps {
 export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProps) {
   const { user } = useSession()
   const ownerId = useTapestryData('ownerId')
-  const canDelete = highlight.authorId === user?.id || ownerId === user?.id
+  const isEdit = useTapestryData('interactionMode') === 'edit'
+  const canDelete = !isEdit && (highlight.authorId === user?.id || ownerId === user?.id)
 
   const label = text === undefined ? 'pin' : 'highlight'
   const [deleting, setDeleting] = useState(false)

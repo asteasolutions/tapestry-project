@@ -2,6 +2,7 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { formatMediaTime } from 'tapestry-core/src/lib/string'
 import { useSession } from '../../../../layouts/session'
+import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
 import styles from './styles.module.css'
 
 interface AnnotationToolbarProps {
@@ -18,8 +19,9 @@ export function AnnotationToolbar({
   onComment,
 }: AnnotationToolbarProps) {
   const { user } = useSession()
+  const isEdit = useTapestryData('interactionMode') === 'edit'
 
-  if (!user) {
+  if (!user || isEdit) {
     return null
   }
 
