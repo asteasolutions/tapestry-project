@@ -33,10 +33,11 @@ export function AnnotationsList({
 
   const [pendingDeletionId, setPendingDeletionId] = useState<string>()
 
-  const { reload: tapestryReload } = useTapestryDataSyncCommands()
+  const { reload: tapestryReload, reloadCommentThreads } = useTapestryDataSyncCommands()
   const { trigger: deleteAnnotation, loading: deletingAnnotation } = useAsyncAction(
     async ({ signal }, annotationId: string) => {
       await resource('annotations').destroy({ id: annotationId }, { signal })
+      reloadCommentThreads()
       await new Promise((res) =>
         tapestryReload({ items: [itemDto.id] }, undefined, () => res(true)),
       )
