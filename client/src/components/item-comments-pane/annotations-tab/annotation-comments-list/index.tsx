@@ -10,8 +10,8 @@ import { AnnotationNotFound } from './annotation-not-found'
 interface AnnotationCommentsListProps {
   annotationId: string
   annotations: AnnotationsListItem[]
-  onPrev: (annoationId: string) => void
-  onNext: (annoationId: string) => void
+  onPrev: (annotationId: string) => void
+  onNext: (annotationId: string) => void
   onViewAll: () => void
   onCommentsChanged: React.RefObject<() => void>
 }
