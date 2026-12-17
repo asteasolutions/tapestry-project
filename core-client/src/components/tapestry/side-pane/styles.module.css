@@ -4,10 +4,10 @@
   --side-pane-border-radius: 16px;
 
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
   position: fixed;
-  top: var(--top);
   bottom: var(--bottom);
+  max-height: calc(100vh - var(--top) - var(--bottom));
   right: var(--right-offset);
   width: var(--width);
   max-width: calc(100vw - var(--right-offset) * 2);

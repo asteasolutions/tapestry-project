@@ -11,7 +11,6 @@ import {
 } from 'tapestry-core-client/src/components/tapestry/hooks/use-zoom-toolbar-items'
 import { useTapestryPath } from '../../../hooks/use-tapestry-path'
 import { useTapestryData } from '../../../pages/tapestry/tapestry-providers'
-import { BugReportButton } from './bug-report-button'
 import styles from './styles.module.css'
 
 interface ZoomControlsProps {
@@ -61,15 +60,7 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
         },
       },
     ],
-    [
-      <BugReportButton onClick={() => closeSubmenu()} />,
-      'separator',
-      'guide',
-      'shortcuts',
-      'separator',
-      'start-presentation',
-      'fullscreen',
-    ],
+    ['start-presentation', 'fullscreen'],
     submenu,
   )
 
