@@ -12,6 +12,7 @@ import { Select, SelectOption } from '../../select'
 import { Options } from 'react-select'
 import { Snackbar } from 'tapestry-core-client/src/components/lib/snackbar'
 import { useState } from 'react'
+import { getSelectVisibilityStyles } from '../general-access'
 
 type PermissionValue = 'edit' | 'view' | 'none'
 
@@ -150,44 +151,7 @@ export function PermissionsDialog({
                       updatePermission({ id: p.id, access: o.value })
                     }
                   }}
-                  styles={{
-                    menu: (styles) => ({
-                      ...styles,
-                      whiteSpace: 'initial',
-                      padding: '8px',
-                      border: '1px solid var(--theme-border-subtle)',
-                      boxShadow: 'none',
-                      width: 'max-content',
-                      right: 0,
-                      maxWidth: '430px',
-                    }),
-                    menuList: (styles) => ({
-                      ...styles,
-                      gap: '8px',
-                      padding: 0,
-                    }),
-                    singleValue: (styles) => ({
-                      ...styles,
-                      fontWeight: 600,
-                    }),
-                    option: (styles, { isSelected }) => ({
-                      ...styles,
-                      display: 'block',
-                      borderRadius: '8px',
-                      backgroundColor: isSelected
-                        ? 'var(--theme-background-hover)'
-                        : styles.backgroundColor,
-                    }),
-                    valueContainer: (styles) => ({
-                      ...styles,
-                      padding: '2px 0',
-                    }),
-                    dropdownIndicator: (styles) => ({
-                      ...styles,
-                      padding: 0,
-                      paddingLeft: '5px',
-                    }),
-                  }}
+                  styles={getSelectVisibilityStyles<SelectOption<PermissionValue>>()}
                 />
               )
             )}

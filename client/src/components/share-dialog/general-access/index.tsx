@@ -4,7 +4,7 @@ import { resource } from '../../../services/rest-resources'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import shareDialogStyles from '../styles.module.css'
 import styles from './styles.module.css'
-import { Options } from 'react-select'
+import { Options, StylesConfig } from 'react-select'
 import { Select, SelectOption } from '../../select'
 import { useSession } from '../../../layouts/session'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon/index'
@@ -56,6 +56,45 @@ const VISIBILITY_OPTIONS: Options<Option> = [
   },
 ]
 
+export function getSelectVisibilityStyles<V>(): StylesConfig<V, false> {
+  return {
+    menu: (styles) => ({
+      ...styles,
+      whiteSpace: 'initial',
+      padding: '8px',
+      border: '1px solid var(--theme-border-subtle)',
+      boxShadow: 'none',
+      left: 0,
+      width: 'max-content',
+      maxWidth: '430px',
+    }),
+    menuList: (styles) => ({
+      ...styles,
+      gap: '8px',
+      padding: 0,
+    }),
+    singleValue: (styles) => ({
+      ...styles,
+      fontWeight: 600,
+    }),
+    option: (styles, { isSelected }) => ({
+      ...styles,
+      display: 'block',
+      borderRadius: '8px',
+      backgroundColor: isSelected ? 'var(--theme-background-hover)' : styles.backgroundColor,
+    }),
+    valueContainer: (styles) => ({
+      ...styles,
+      padding: '2px 0',
+    }),
+    dropdownIndicator: (styles) => ({
+      ...styles,
+      padding: 0,
+      paddingLeft: '5px',
+    }),
+  }
+}
+
 interface GeneralAccessProps {
   tapestry: TapestryDto
   reloadingTapestry: boolean
@@ -79,7 +118,6 @@ export function GeneralAccess({
       onMessage(`Tapestry visibility set to "${VISIBILITY_DESCRIPTIONS[visibility].title}"`)
       reloadTapestry()
     },
-    { clearDataOnReload: false },
   )
 
   const isFeatured = tapestry.featured
@@ -123,44 +161,7 @@ export function GeneralAccess({
               }
             }}
             theme={{ colors: { primary: 'var(--theme-background-brand)' } }}
-            styles={{
-              menu: (styles) => ({
-                ...styles,
-                whiteSpace: 'initial',
-                padding: '8px',
-                border: '1px solid var(--theme-border-subtle)',
-                boxShadow: 'none',
-                left: 0,
-                width: 'max-content',
-                maxWidth: '430px',
-              }),
-              menuList: (styles) => ({
-                ...styles,
-                gap: '8px',
-                padding: 0,
-              }),
-              singleValue: (styles) => ({
-                ...styles,
-                fontWeight: 600,
-              }),
-              option: (styles, { isSelected }) => ({
-                ...styles,
-                display: 'block',
-                borderRadius: '8px',
-                backgroundColor: isSelected
-                  ? 'var(--theme-background-hover)'
-                  : styles.backgroundColor,
-              }),
-              valueContainer: (styles) => ({
-                ...styles,
-                padding: '2px 0',
-              }),
-              dropdownIndicator: (styles) => ({
-                ...styles,
-                padding: 0,
-                paddingLeft: '5px',
-              }),
-            }}
+            styles={getSelectVisibilityStyles<Option>()}
           />
           <Text component="div" variant="bodyXs" className={styles.visibilityOptionDescription}>
             {VISIBILITY_DESCRIPTIONS[visibility].description}

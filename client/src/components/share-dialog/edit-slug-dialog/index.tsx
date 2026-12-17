@@ -6,8 +6,7 @@ import { IconButton } from 'tapestry-core-client/src/components/lib/buttons'
 import { Input } from 'tapestry-core-client/src/components/lib/input'
 import { useState } from 'react'
 import { slugRegex } from 'tapestry-shared/src/data-transfer/resources/schemas/tapestry'
-import { INVALID_SLUG_MESSAGE, slugAlreadyExistsError } from '../../tapestry-dialog'
-import { getErrorMessage } from '../../../errors'
+import { parseSlugError } from '../../tapestry-dialog'
 import { useSession } from '../../../layouts/session'
 import { tapestryPath, tapestryShareLink } from '../../../utils/paths'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
@@ -17,7 +16,7 @@ import { TapestryDto } from 'tapestry-shared/src/data-transfer/resources/dtos/ta
 
 export interface EditSlugDialogProps {
   onClose: () => void
-  onGoBack: () => void
+  onGoBack: (message?: string) => void
   tapestryData: Pick<TapestryDto, 'visibility' | 'slug' | 'id'>
 }
 
@@ -40,14 +39,18 @@ export function EditSlugDialog({
 
   const submitSlug = async () => {
     await update(slug)
-    await navigate(tapestryPath(username!, slug, 'edit'))
+    if (window.location.pathname.startsWith(tapestryPath(username!, oldSlug))) {
+      await navigate(tapestryPath(username!, slug, 'edit'))
+    } else {
+      onGoBack('Tapestry link updated')
+    }
   }
 
   return (
     <SimpleModal
       title={
         <div className={styles.titleContainer}>
-          <IconButton onClick={onGoBack} aria-label="Go back" icon="arrow_back" />
+          <IconButton onClick={() => onGoBack()} aria-label="Go back" icon="arrow_back" />
           <Text variant="h6">People with access</Text>
         </div>
       }
@@ -78,15 +81,7 @@ export function EditSlugDialog({
         value={slug}
         onChange={(e) => setSlug(e.target.value)}
         name="slug"
-        error={
-          slugClientError
-            ? INVALID_SLUG_MESSAGE
-            : slugAlreadyExistsError(error) ||
-              getErrorMessage(error, 'slug', {
-                invalid: INVALID_SLUG_MESSAGE,
-              }) ||
-              undefined
-        }
+        error={parseSlugError(slugClientError, error)}
         className={styles.input}
         typography="body"
       />

@@ -41,13 +41,22 @@ function useTapestryInfo(initial?: Omit<TapestryInfo, 'slug'>) {
 }
 
 // this assumes only the slug can violate uniqueness in the whole request
-export function slugAlreadyExistsError(err: unknown) {
-  return (
-    err instanceof APIError &&
-    err.data.name === 'BadRequestError' &&
-    err.data.reason === 'UniqueConstraintViolation' &&
-    'This link already exists'
-  )
+export function parseSlugError(clientError?: boolean, serverError?: unknown) {
+  if (clientError) {
+    return INVALID_SLUG_MESSAGE
+  }
+
+  if (
+    serverError instanceof APIError &&
+    serverError.data.name === 'BadRequestError' &&
+    serverError.data.reason === 'UniqueConstraintViolation'
+  ) {
+    return 'This link already exists'
+  }
+
+  return getErrorMessage(serverError, 'slug', {
+    invalid: INVALID_SLUG_MESSAGE,
+  })
 }
 
 export interface TapestryInfo {
@@ -161,15 +170,7 @@ export function TapestryDialog({
                 setTapestryInfo({ slug: e.target.value })
               }}
               name="slug"
-              error={
-                clientErrors.slug
-                  ? INVALID_SLUG_MESSAGE
-                  : slugAlreadyExistsError(error) ||
-                    getErrorMessage(error, 'slug', {
-                      invalid: INVALID_SLUG_MESSAGE,
-                    }) ||
-                    undefined
-              }
+              error={parseSlugError(clientErrors.slug, error)}
               className={styles.input}
               typography="body"
             />

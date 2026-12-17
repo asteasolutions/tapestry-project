@@ -58,7 +58,12 @@ export function ShareDialog({ tapestryId, onClose }: ShareDialogProps) {
     return (
       <EditSlugDialog
         onClose={onClose}
-        onGoBack={() => setEditingSlug(false)}
+        onGoBack={(message) => {
+          if (message) {
+            setSnackbarText(message)
+          }
+          setEditingSlug(false)
+        }}
         tapestryData={tapestry}
       />
     )
