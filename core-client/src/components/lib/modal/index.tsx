@@ -42,7 +42,7 @@ export function Modal({
       ariaHideApp={ariaHideApp}
       shouldCloseOnEsc={closable}
       shouldCloseOnOverlayClick={closable}
-      onRequestClose={onClose}
+      onRequestClose={() => onClose()}
       className={clsx('modal', { 'modal-compact': compact }, root)}
       overlayClassName={clsx(styles.root, overlay)}
       style={style}
@@ -63,7 +63,7 @@ export function Modal({
               icon="close"
               aria-label="Close popup"
               disabled={!closable}
-              onClick={onClose}
+              onClick={() => onClose()}
               tooltip={{ side: 'bottom', children: 'Close' }}
             />
           </div>
@@ -106,11 +106,19 @@ export function SimpleModal({
       <hr className={styles.separator} />
       <div className="simple-modal-buttons-container">
         {extraButtons}
-        <Button variant="secondary" {...omit(cancel, 'text')}>
+        <Button
+          variant="secondary"
+          onClick={() => cancel.onClick()}
+          {...omit(cancel, 'text', 'onClick')}
+        >
           {cancel.text ?? 'Cancel'}
         </Button>
         {confirm && (
-          <Button variant="primary" {...omit(confirm, 'text')}>
+          <Button
+            variant="primary"
+            onClick={() => 'onClick' in confirm && confirm.onClick()}
+            {...omit(confirm, 'text', 'onClick')}
+          >
             {confirm.text ?? 'OK'}
           </Button>
         )}
