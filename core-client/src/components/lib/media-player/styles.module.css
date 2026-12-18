@@ -16,6 +16,10 @@
   object-fit: cover;
 }
 
+.root:fullscreen {
+  --active-border-width: 0px;
+}
+
 .root:fullscreen .video {
   object-fit: contain;
 }
