@@ -6,13 +6,7 @@ export interface ShadowNineSlice {
   inset: number
 }
 
-const cache = new Map<number, ShadowNineSlice>()
-
-export function obtainShadowNineSlice(renderer: Renderer, borderRadius: number) {
-  if (cache.has(borderRadius)) {
-    return cache.get(borderRadius)
-  }
-
+export function createShadowNineSlice(renderer: Renderer, borderRadius: number): ShadowNineSlice {
   const shadows = [
     // Note that CSS uses Gaussian blurs for drop shadows and Pixi uses Kawase blur filters, so blur and alpha values
     // don't translate 1-to-1 between CSS and Pixi! The values below approximately match the following CSS rule:
@@ -63,7 +57,6 @@ export function obtainShadowNineSlice(renderer: Renderer, borderRadius: number) 
   })
 
   const shadowNineSlice = { texture, inset: margin + borderRadius }
-  cache.set(borderRadius, shadowNineSlice)
 
   return shadowNineSlice
 }

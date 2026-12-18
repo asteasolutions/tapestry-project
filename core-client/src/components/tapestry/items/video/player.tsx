@@ -56,6 +56,10 @@ export const VideoItemPlayer = memo(
       }
 
       const blob = await captureVideoFrame(video)
+      if (!blob) {
+        console.error('Could not capture video frame')
+        return
+      }
       const url = URL.createObjectURL(blob)
 
       if (frameThumbnailRef.current) {

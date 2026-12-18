@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema } from './common.js'
 import { PublicUserProfileSchema } from './user.js'
 

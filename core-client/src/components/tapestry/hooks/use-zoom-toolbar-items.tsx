@@ -21,16 +21,24 @@ export type MoreMenuItem = MaybeMenuItem | MoreMenuCommonItem
 const MORE_SUBMENU_ID = 'more'
 type MoreSubmenu = typeof MORE_SUBMENU_ID
 
-interface UseZoomToolbarItemsResult {
-  items: MaybeMenuItem[]
-  closeSubmenu: () => void
-  selectedSubmenu: string
+export type ZoomToolbarSubmenu = ReturnType<typeof useSingleChoice<MoreSubmenu>>
+
+/**
+ * The submenu state of the zoom toolbar. It is created separately from the items so that the
+ * caller's own menu items can close the submenu.
+ */
+export function useZoomToolbarSubmenu(): ZoomToolbarSubmenu {
+  return useSingleChoice<MoreSubmenu>()
 }
 
 export function useZoomToolbarItems<
   const M extends MainMenuItem[],
   const MM extends MoreMenuItem[],
->(menu: M, moreMenu: MM): UseZoomToolbarItemsResult {
+>(
+  menu: M,
+  moreMenu: MM,
+  [selectedSubmenu, selectSubmenu, closeSubmenu]: ZoomToolbarSubmenu,
+): MaybeMenuItem[] {
   const { useStoreData, useDispatch, useStore } = useTapestryConfig()
 
   const { viewport, items, presentationSteps } = useStoreData([
@@ -70,8 +78,6 @@ export function useZoomToolbarItems<
         }
       : {}),
   })
-
-  const [selectedSubmenu, selectSubmenu, closeSubmenu] = useSingleChoice<MoreSubmenu>()
 
   const moreMenuItem: MaybeMenuItem[] =
     moreMenu.length === 0
@@ -205,5 +211,5 @@ export function useZoomToolbarItems<
     ...moreMenuItem,
   ]
 
-  return { items: toolbarItems, closeSubmenu, selectedSubmenu }
+  return toolbarItems
 }

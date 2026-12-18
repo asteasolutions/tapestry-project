@@ -1,9 +1,7 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema } from './common.js'
 import { baseResourcePropsMask } from '../types.js'
 import { PublicUserProfileSchema } from './user.js'
-import { TapestrySchema } from './tapestry.js'
-import { ItemSchema } from './item.js'
 import { RelSchema } from './rel.js'
 
 const BaseCommentSchema = BaseResourceSchema.extend({
@@ -12,26 +10,33 @@ const BaseCommentSchema = BaseResourceSchema.extend({
   authorId: z.string(),
   contextId: z.string(),
   tapestryId: z.string(),
-  tapestry: TapestrySchema.nullish(),
   deletedAt: z.coerce.date<Date>().nullish(),
-})
-
-export const TapestryCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('tapestry'),
-})
-
-export const ItemCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('item'),
-  item: ItemSchema.nullish(),
-})
-
-export const RelCommentSchema = BaseCommentSchema.extend({
-  contextType: z.literal('rel'),
-  rel: RelSchema.nullish(),
 })
 
 export const ReplySchema = BaseCommentSchema.extend({
   contextType: z.literal('comment'),
+})
+
+// Only top-level comments can have replies, i.e. replies are a single level deep.
+const RepliableCommentSchema = BaseCommentSchema.extend({
+  replies: ReplySchema.array().nullish(),
+})
+
+export const TapestryCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('tapestry'),
+})
+
+export const ItemCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('item'),
+})
+
+export const RelCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('rel'),
+  rel: RelSchema.nullish(),
+})
+
+export const ItemAnnotationCommentSchema = RepliableCommentSchema.extend({
+  contextType: z.literal('itemAnnotation'),
 })
 
 export const CommentSchema = z.discriminatedUnion('contextType', [
@@ -39,6 +44,7 @@ export const CommentSchema = z.discriminatedUnion('contextType', [
   ItemCommentSchema,
   RelCommentSchema,
   ReplySchema,
+  ItemAnnotationCommentSchema,
 ])
 
 const commentCreateOmitPropsMask = {
@@ -48,10 +54,11 @@ const commentCreateOmitPropsMask = {
 } as const
 
 export const CommentCreateSchema = z.discriminatedUnion('contextType', [
-  TapestryCommentSchema.omit({ ...commentCreateOmitPropsMask, tapestry: true }),
-  ItemCommentSchema.omit({ ...commentCreateOmitPropsMask, item: true }),
-  RelCommentSchema.omit({ ...commentCreateOmitPropsMask, rel: true }),
+  TapestryCommentSchema.omit({ ...commentCreateOmitPropsMask, replies: true }),
+  ItemCommentSchema.omit({ ...commentCreateOmitPropsMask, replies: true }),
+  RelCommentSchema.omit({ ...commentCreateOmitPropsMask, rel: true, replies: true }),
   ReplySchema.omit(commentCreateOmitPropsMask),
+  ItemAnnotationCommentSchema.omit({ ...commentCreateOmitPropsMask, replies: true }),
 ])
 
 export const CommentUpdateSchema = z.object({

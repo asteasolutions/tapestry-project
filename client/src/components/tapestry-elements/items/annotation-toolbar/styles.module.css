@@ -1,0 +1,38 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--indicator-height);
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 8px;
+  background-color: var(--theme-background-primary);
+  box-shadow: var(--comments-indicator-box-shadow);
+
+  .time {
+    color: var(--theme-text-tertiary);
+    font-variant-numeric: tabular-nums;
+    margin: 0 4px 0 6px;
+  }
+
+  .action {
+    --border-width: 1px;
+    --text-color: var(--theme-text-brand);
+    --icon-color: var(--theme-text-brand);
+    --hover-bg-color: var(--theme-background-neutral);
+    --hover-border-color: transparent;
+
+    padding: 4px 10px;
+
+    :global(.button-icon) {
+      font-size: 16px;
+    }
+
+    &:focus-visible {
+      --border-color: var(--theme-border-brand);
+      --hover-border-color: var(--theme-border-brand);
+
+      outline: none;
+    }
+  }
+}

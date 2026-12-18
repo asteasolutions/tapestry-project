@@ -1,7 +1,7 @@
 import { BlobReader, FileEntry, TextWriter, ZipReader } from '@zip.js/zip.js'
 import { CanceledError } from 'axios'
 import { noop } from 'lodash-es'
-import { ZodError } from 'zod/v4'
+import { ZodError } from 'zod'
 import { download } from 'tapestry-core-client/src/lib/file'
 import { Observable } from 'tapestry-core-client/src/lib/events/observable'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
@@ -89,20 +89,8 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
     }
 
     const id = crypto.randomUUID()
-    const exporter = new TapestryExporter(
-      tapestryId,
-      (progress) => this.updateExport(id, { progress }),
-      (error) => {
-        if (!this.exporters.has(id)) {
-          return
-        }
-        console.warn(
-          'Error during export',
-          error,
-          error instanceof ZodError ? error.issues : undefined,
-        )
-        this.finishExport(id, 'failed')
-      },
+    const exporter = new TapestryExporter(tapestryId, (progress) =>
+      this.updateExport(id, { progress }),
     )
     this.exporters.set(id, exporter)
     this.update((value) => {
@@ -116,12 +104,24 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
       })
     })
 
-    await exporter.export((url, exportedTitle) => {
+    try {
+      const file = await exporter.export()
       this.finishExport(id, 'complete')
-      download(url, `${exportedTitle}.zip`)
+      const url = URL.createObjectURL(file)
+      download(url, file.name)
+      URL.revokeObjectURL(url)
       // Recorded for the admin reports; a failure must not affect the user
       void resource('tapestryExports').create({ tapestryId }).catch(noop)
-    })
+    } catch (error) {
+      if (this.exporters.has(id)) {
+        console.warn(
+          'Error during export',
+          error,
+          error instanceof ZodError ? error.issues : undefined,
+        )
+        this.finishExport(id, 'failed')
+      }
+    }
   }
 
   cancelExport(id: string) {

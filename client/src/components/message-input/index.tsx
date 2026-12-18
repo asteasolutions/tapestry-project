@@ -1,14 +1,13 @@
 import { useSession } from '../../layouts/session'
-import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
+import { Button, IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import styles from './styles.module.css'
 import { ReactNode, useRef, useState } from 'react'
-import { JoinTapestriesModal } from '../join-tapestries-modal'
+import { SignInSection } from '../sign-in-section'
 import clsx from 'clsx'
 import {
   RichTextEditor,
   RichTextEditorApi,
-  SelectionState,
 } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { richTextEditorToolbar } from '../tapestry-elements/items/text/toolbar'
 import { Toolbar } from 'tapestry-core-client/src/components/lib/toolbar'
@@ -17,17 +16,27 @@ import { useTapestryData } from '../../pages/tapestry/tapestry-providers'
 import { noop } from 'lodash-es'
 import { isMeta } from 'tapestry-core-client/src/lib/keyboard-event'
 import { useTextboxLink } from '../../hooks/use-textbox-link'
+import { Controls, SelectionState } from 'tapestry-core/src/tiptap'
+
+export const MESSAGE_CONTROLS_MASK = {
+  format: true,
+  list: true,
+  link: true,
+} satisfies Controls
 
 export interface MessageInputProps {
   onSubmit: (text: string) => unknown
   onPaste?: (data: DataTransfer) => string | undefined
   disabled?: boolean
+  readOnly?: boolean
   placeholder?: string
   signInButtonText?: string
   value?: string
   className?: string
   startAdornment?: ReactNode
   endAdornment?: ReactNode
+  autoFocus?: boolean
+  onCancel?: () => void
 }
 
 const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
@@ -35,15 +44,17 @@ const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
 export function MessageInput({
   onSubmit,
   disabled,
+  readOnly,
   placeholder,
   signInButtonText,
   value,
   className,
   startAdornment,
   endAdornment,
+  autoFocus,
+  onCancel,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
-  const [joinPopup, setJoinPopup] = useState(false)
   const { user } = useSession()
 
   const [selectionState, setSelectionState] = useState<SelectionState | undefined>(undefined)
@@ -85,12 +96,7 @@ export function MessageInput({
       }
     },
     addingLink,
-    controls: {
-      fontFamily: false,
-      fontSize: false,
-      color: false,
-      justification: false,
-    },
+    controls: MESSAGE_CONTROLS_MASK,
   })
 
   const { perform: submitMessage, loading: isSubmitting } = useAsyncAction(async () => {
@@ -107,86 +113,94 @@ export function MessageInput({
   const hasContent = !!editorApiRef.current?.text().trim()
   const isDisabled = !!disabled || isSubmitting || !hasContent
 
+  if (!user) {
+    return <SignInSection>{signInButtonText ?? 'Sign in to comment'}</SignInSection>
+  }
+
   return (
     <div className={clsx(styles.root, className)}>
-      {user ? (
-        <>
-          {/* XXX: Start and end adornments are currently not very dynamic. Some specific dimensions for them are
-          assumed and if, for example, the adornments are much larger or smaller than 32px, they may look bad or overlap
-          other content. If we want to extend the "adornment" abstraction, we need to figure out how to fix this. */}
-          <div
-            className={clsx(styles.messageInputWrapper, {
-              [styles.withStartAdornment]: !!startAdornment,
-              [styles.withEndAdornment]: !!endAdornment,
-            })}
-            data-value={input}
-          >
-            {startAdornment && <div className={styles.startAdornment}>{startAdornment}</div>}
+      {/* XXX: Start and end adornments are currently not very dynamic. Some specific dimensions for them are
+      assumed and if, for example, the adornments are much larger or smaller than 32px, they may look bad or overlap
+      other content. If we want to extend the "adornment" abstraction, we need to figure out how to fix this. */}
+      <div
+        className={clsx(styles.messageInputWrapper, {
+          [styles.withStartAdornment]: !!startAdornment,
+          [styles.withEndAdornment]: !!endAdornment,
+        })}
+        data-value={input}
+      >
+        {startAdornment && <div className={styles.startAdornment}>{startAdornment}</div>}
 
-            {isEditorReady && (
-              <div className={styles.editorToolbar}>
-                <Toolbar isOpen={true} items={menuItems} />
-                <div>
-                  {endAdornment}
-                  <Button
-                    variant="primary"
-                    icon={{ name: 'send', fill: true }}
-                    aria-label="Send"
-                    disabled={isDisabled}
-                    tooltip={{ side: 'bottom', children: 'Send' }}
-                    onClick={submitMessage}
-                  />
-                </div>
-              </div>
-            )}
-
-            <RichTextEditor
-              className={styles.messageInput}
-              value={value ?? ''}
-              isEditable={true}
-              api={editorApiRef}
-              placeholder={placeholder}
-              controls={{
-                color: false,
-                justification: false,
-                fontFamily: false,
-                fontSize: false,
-              }}
-              events={{
-                onCreate: () => setIsEditorReady(true),
-                onChange: setInput,
-                onSelectionChanged: (state) => {
-                  setSelectionState(state)
-                  closeLinkModal()
-                },
-                onCreateLink: () => {
-                  addLink()
-                  return true
-                },
-                onClick: (e) => {
-                  const anchor = (e.target as HTMLElement).closest('a')
-                  if (!e.isDefaultPrevented() && anchor) {
-                    editorApiRef.current?.editor().chain().extendMarkRange('link').run()
-                    addLink()
-                  }
-                },
-                onKeyDown: (e) => {
-                  if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
-                    e.preventDefault()
-                    void submitMessage()
-                  }
-                },
-              }}
-            />
-            {linkModalUi}
+        {isEditorReady && !readOnly && (
+          <div className={styles.editorToolbar}>
+            <Toolbar isOpen={true} items={menuItems} />
+            <div className={styles.toolbarActions}>
+              {endAdornment}
+              {onCancel && (
+                <IconButton
+                  icon="close"
+                  aria-label="Cancel"
+                  tooltip={{ side: 'bottom', children: 'Cancel' }}
+                  onClick={onCancel}
+                />
+              )}
+              <Button
+                variant="primary"
+                icon={{ name: 'send', fill: true }}
+                aria-label="Send"
+                disabled={isDisabled}
+                tooltip={{ side: 'bottom', children: 'Send' }}
+                onClick={submitMessage}
+              />
+            </div>
           </div>
-        </>
-      ) : (
-        <Button variant="secondary" onClick={() => setJoinPopup(true)}>
-          {signInButtonText ?? 'Sign in to comment'}
-        </Button>
-      )}
-      {joinPopup && <JoinTapestriesModal onClose={() => setJoinPopup(false)} />}
+        )}
+
+        <RichTextEditor
+          className={styles.messageInput}
+          value={value ?? ''}
+          isEditable={!readOnly}
+          apiRef={editorApiRef}
+          placeholder={placeholder}
+          controls={MESSAGE_CONTROLS_MASK}
+          events={{
+            onCreate: (editor) => {
+              setIsEditorReady(true)
+              if (autoFocus && !editor.isDestroyed) {
+                // Don't scroll: the input may be in a panel that is still being moved into view
+                editor.commands.focus('end', { scrollIntoView: false })
+              }
+            },
+            onChange: setInput,
+            onSelectionChanged: (state) => {
+              setSelectionState(state)
+              closeLinkModal()
+            },
+            onCreateLink: () => {
+              addLink()
+              return true
+            },
+            onClick: (e) => {
+              const anchor = (e.target as HTMLElement).closest('a')
+              if (!e.isDefaultPrevented() && anchor) {
+                editorApiRef.current?.editor().chain().extendMarkRange('link').run()
+                addLink()
+              }
+            },
+            onKeyDown: (e) => {
+              if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
+                e.preventDefault()
+                void submitMessage()
+              } else if (e.key === 'Escape' && onCancel) {
+                e.preventDefault()
+                e.stopPropagation()
+                onCancel()
+              }
+            },
+          }}
+        />
+        {linkModalUi}
+      </div>
     </div>
   )
 }

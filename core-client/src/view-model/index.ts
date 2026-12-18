@@ -34,6 +34,7 @@ export interface Viewport {
   //Restricts how far the canvas can be translated relative to the screen.
   //- Example value: 0.55 (Max 55% off-canvas - guarantees at least 45% of the screen covers content)
   readonly maxTranslationRatio: number
+  readonly elementToolbarPadding?: number
 }
 
 export type PointerMode = 'pan' | 'select'
@@ -117,6 +118,12 @@ export interface SnackbarData {
   readonly variant?: 'normal' | 'warning' | 'error' | 'success'
 }
 
+export enum SidePaneType {
+  Guide = 'guide',
+  Shortcuts = 'shortcuts',
+  Search = 'search',
+}
+
 export interface TapestryViewModel<
   I extends ItemViewModel = ItemViewModel,
   R extends RelViewModel = RelViewModel,
@@ -151,5 +158,5 @@ export interface TapestryViewModel<
   readonly groups: Readonly<IdMap<G>>
   readonly presentationSteps: Readonly<IdMap<P>>
   // TODO: try to figure out a way to put stricter types here
-  readonly displaySidePane: string | null
+  readonly displaySidePane: { type: string; data?: Record<string, unknown> } | null
 }

@@ -1,5 +1,5 @@
 import { RTCSignalingMessageSchema } from 'tapestry-shared/src/data-transfer/rtc-signaling/types.js'
-import z from 'zod/v4'
+import z from 'zod'
 
 const modelTypeSchema = z.enum(['items', 'rels', 'groups', 'presentationSteps'])
 

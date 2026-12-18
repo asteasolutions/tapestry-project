@@ -7,6 +7,7 @@ const ICONS = [
   'abc',
   'account_balance',
   'add',
+  'add_comment',
   'add_link',
   'admin_panel_settings',
   'animated_images',
@@ -25,6 +26,7 @@ const ICONS = [
   'auto_stories',
   'autoplay',
   'bar_chart',
+  'block',
   'bookmark',
   'call',
   'cancel',
@@ -32,6 +34,7 @@ const ICONS = [
   'chat_bubble',
   'check',
   'check_circle',
+  'checklist',
   'chevron_left',
   'chevron_right',
   'close',
@@ -44,6 +47,7 @@ const ICONS = [
   'dark_mode',
   'dashboard_customize',
   'delete',
+  'description',
   'download',
   'draft',
   'drag_indicator',
@@ -63,6 +67,7 @@ const ICONS = [
   'format_align_right',
   'format_bold',
   'format_color_text',
+  'format_ink_highlighter',
   'format_italic',
   'format_list_bulleted',
   'format_list_numbered',
@@ -70,9 +75,11 @@ const ICONS = [
   'fullscreen',
   'fullscreen_exit',
   'globe',
+  'globe_book',
   'grid_view',
   'group',
   'group_add',
+  'help',
   'hide_image',
   'history',
   'horizontal_rule',
@@ -81,6 +88,7 @@ const ICONS = [
   'image',
   'imagesmode',
   'info',
+  'keep',
   'keyboard',
   'keyboard_arrow_down',
   'keyboard_arrow_left',
@@ -118,6 +126,7 @@ const ICONS = [
   'pinch_zoom_in',
   'play_arrow',
   'play_circle',
+  'polyline',
   'public',
   'publish',
   'radio_button_checked',
@@ -156,11 +165,15 @@ const ICONS = [
   'videocam_off',
   'view_sidebar',
   'visibility',
+  'visibility_off',
   'volume_off',
   'volume_up',
   'wallpaper',
   'wand_stars',
+  'warning',
+  'web',
   'wifi_off',
+  'zoom_in',
 ] as const
 export type IconName = (typeof ICONS)[number]
 
@@ -171,19 +184,26 @@ type IconProps<T extends IconComponent = 'span'> = Omit<ComponentProps<T>, 'comp
   icon: IconName
   filled?: boolean
   component?: T
+  size?: number
 }
 
 export function Icon<T extends IconComponent = 'span'>({
   icon,
   filled = false,
   component,
+  size,
   className,
+  style,
   ...rest
 }: IconProps<T>) {
   return createElement(
     component ?? 'span',
     {
       className: clsx('material-symbols-outlined', className, { [styles.filled]: filled }),
+      style: {
+        fontSize: size ? `${size}px` : undefined,
+        ...style,
+      },
       ...rest,
     },
     icon,

@@ -1,3 +1,5 @@
+export type LiteralColor = `#${string}`
+
 export function nthIndexOf(str: string, char: string, count: number, from = 0, backwards = false) {
   let i
   if (backwards) {
@@ -35,4 +37,12 @@ export function nthIndexOf(str: string, char: string, count: number, from = 0, b
   }
 
   return endIndex
+}
+
+export function formatMediaTime(seconds: number) {
+  const total = Math.floor(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = String(total % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`
 }

@@ -1,33 +1,53 @@
 import clsx from 'clsx'
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
 import { TapestryItem as BaseTapestryItem } from 'tapestry-core-client/src/components/tapestry/items/tapestry-item'
 import { computeRestrictedScale } from 'tapestry-core-client/src/view-model/utils'
 import { Size } from 'tapestry-core/src/lib/geometry'
 import { idMapToArray } from 'tapestry-core/src/utils'
-import { useTapestryData } from '../../../../pages/tapestry/tapestry-providers'
+import {
+  useTapestryData,
+  useTapestryDataSyncCommands,
+} from '../../../../pages/tapestry/tapestry-providers'
+import { SUPPORTING_ANNOTATION_ITEM_TYPES } from 'tapestry-shared/src/utils'
 import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
+import { CommentsIndicator } from '../comments-indicator'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import styles from './styles.module.css'
 
 export interface TapestryItemProps {
   id: string
   children: ReactNode
   halo: ReactNode
+  commentsIndicatorActions?: ReactNode
 }
 
-export function TapestryItem({ id, children, halo }: TapestryItemProps) {
+export function TapestryItem({ id, children, halo, commentsIndicatorActions }: TapestryItemProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
   const resizeState = useTapestryData(`items.${id}.resizeState`)
-  const { interactiveElement, interactionMode } = useTapestryData([
+  const { interactiveElement, interactionMode, screenshotMode } = useTapestryData([
     'interactiveElement',
     'interactionMode',
+    'screenshotMode',
     'viewport',
   ])
   const isEditMode = interactionMode === 'edit'
 
   const isContentInteractive = id === interactiveElement?.modelId
+  const commentsCount = useTapestryData(`items.${id}.commentThread`)?.size ?? 0
+  const showCommentsIndicator =
+    !isMobile && !screenshotMode && (isContentInteractive || commentsCount > 0)
+
+  const { reload } = useTapestryDataSyncCommands()
+  const shouldLoadAnnotations =
+    isContentInteractive && SUPPORTING_ANNOTATION_ITEM_TYPES.includes(dto.type)
+  useEffect(() => {
+    if (shouldLoadAnnotations) {
+      reload({ items: [id] })
+    }
+  }, [shouldLoadAnnotations, reload, id])
 
   // @ts-expect-error TS wants us to check for a media item
   const item = useObservable(itemUpload).find((i) => i.objectUrl === dto.source)
@@ -51,6 +71,11 @@ export function TapestryItem({ id, children, halo }: TapestryItemProps) {
               minSize={resizeState.minSize}
               maxSize={resizeState.maxSize}
             />
+          )}
+          {showCommentsIndicator && (
+            <CommentsIndicator itemId={id}>
+              {isContentInteractive && commentsIndicatorActions}
+            </CommentsIndicator>
           )}
         </>
       }

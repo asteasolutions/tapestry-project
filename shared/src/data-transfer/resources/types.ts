@@ -1,4 +1,4 @@
-import type { ZodType } from 'zod/v4'
+import type { ZodType } from 'zod'
 import type { Prev } from 'tapestry-core/src/type-utils.js'
 import {
   EmptyObject,

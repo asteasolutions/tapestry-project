@@ -2,8 +2,8 @@ import { TapestryDialog, TapestryInfo } from '../tapestry-dialog'
 
 interface EditTapestryDialogProps {
   onClose?: () => unknown
-  tapestryInfo: TapestryInfo
-  handleSubmit: (tapestryInfo: TapestryInfo) => Promise<void>
+  tapestryInfo: Omit<TapestryInfo, 'slug'>
+  handleSubmit: (tapestryInfo: Omit<TapestryInfo, 'slug'>) => Promise<void>
   error?: unknown
   onCancel: () => unknown
   cancelText?: string
@@ -23,8 +23,8 @@ export function EditTapestryDialog({
       title="Edit title and description"
       submitText="Update details"
       tapestryInfo={tapestryInfo}
-      handleSubmit={({ title, slug, description }) =>
-        handleSubmit({ title, slug, description: description ?? '' })
+      handleSubmit={({ title, description }) =>
+        handleSubmit({ title, description: description ?? '' })
       }
       error={error}
       onCancel={onCancel}

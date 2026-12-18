@@ -15,6 +15,7 @@ services:
         VITE_WEBPAGE_LOADER_TIMEOUT: ${WEBPAGE_LOADER_TIMEOUT}
         VITE_STUN_SERVER: ${STUN_SERVER}
         VITE_SENTRY_DSN: ${SENTRY_DSN_CLIENT}
+        VITE_HOW_TO_TAPESTRY_ID: ${HOW_TO_TAPESTRY_ID}
     networks:
       - traefik
     labels:

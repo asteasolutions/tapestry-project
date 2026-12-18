@@ -6,7 +6,7 @@ import z, {
   ZodPipe,
   ZodTransform,
   ZodUnion,
-} from 'zod/v4'
+} from 'zod'
 
 export const HexColorSchema = z.custom<`#${string}`>(
   (val) => typeof val === 'string' && val.startsWith('#'),

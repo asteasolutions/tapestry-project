@@ -12,12 +12,50 @@ import { useState } from 'react'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { resource } from '../../../services/rest-resources'
-import { MessageInput } from '../../message-input'
+import { MESSAGE_CONTROLS_MASK, MessageInput } from '../../message-input'
 import { useTapestryData } from '../../../pages/tapestry/tapestry-providers'
 import { Tooltip } from 'tapestry-core-client/src/components/lib/tooltip/index'
 import { RichTextEditor } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { useNavigate } from 'react-router'
 import { useTapestryPath } from '../../../hooks/use-tapestry-path'
+
+interface CommentContentProps {
+  text: string
+}
+
+export function CommentTextContent({ text }: CommentContentProps) {
+  const navigate = useNavigate()
+  const interactionMode = useTapestryData('interactionMode')
+  const tapestryPath = useTapestryPath(interactionMode)
+
+  return (
+    <RichTextEditor
+      controls={MESSAGE_CONTROLS_MASK}
+      events={{
+        onClick: async (e: React.MouseEvent<HTMLDivElement>) => {
+          const anchor = (e.target as HTMLElement).closest('a')
+          if (!anchor) return
+
+          const href = anchor.getAttribute('href')
+          if (!href) return
+
+          const isInternal = href.startsWith('?')
+
+          if (isInternal) {
+            e.preventDefault()
+
+            await navigate(`${tapestryPath}${href}`, {
+              replace: false,
+              state: { timestamp: Date.now() },
+            })
+          }
+        },
+      }}
+      value={text}
+      isEditable={false}
+    />
+  )
+}
 
 interface CommentProps {
   comment: CommentDto
@@ -26,13 +64,12 @@ interface CommentProps {
   setEditing: (value: boolean) => void
   onDelete?: () => void
   onEdit?: (newComment: CommentDto) => void
+  isReply?: boolean
+  readOnly?: boolean
 }
 
 function CommentContent({ createdAt, updatedAt, deletedAt, text }: CommentDto) {
   const lastUpdate = isEqual(updatedAt, createdAt) ? undefined : updatedAt
-  const navigate = useNavigate()
-  const interactionMode = useTapestryData('interactionMode')
-  const tapestryPath = useTapestryPath(interactionMode)
 
   if (deletedAt) {
     return (
@@ -44,30 +81,7 @@ function CommentContent({ createdAt, updatedAt, deletedAt, text }: CommentDto) {
 
   return (
     <div className={styles.commentText}>
-      <RichTextEditor
-        events={{
-          onClick: async (e: React.MouseEvent<HTMLDivElement>) => {
-            const anchor = (e.target as HTMLElement).closest('a')
-            if (!anchor) return
-
-            const href = anchor.getAttribute('href')
-            if (!href) return
-
-            const isInternal = href.startsWith('?')
-
-            if (isInternal) {
-              e.preventDefault()
-
-              await navigate(`${tapestryPath}${href}`, {
-                replace: false,
-                state: { timestamp: Date.now() },
-              })
-            }
-          },
-        }}
-        value={text}
-        isEditable={false}
-      />
+      <CommentTextContent text={text} />
       {lastUpdate && (
         <Text variant="bodyXs" className={styles.editLabel}>
           (edited)
@@ -92,13 +106,15 @@ export function Comment({
   setEditing,
   onDelete,
   onEdit,
+  isReply,
+  readOnly,
 }: CommentProps) {
   const { user } = useSession()
 
   const isDeleted = !!comment.deletedAt
   const isAuthor = comment.authorId === user?.id
-  const canEditTapestry = useTapestryData('userAccess') === 'edit'
-  const canModify = !isDeleted && (isAuthor || canEditTapestry)
+  const isTapestryOwner = !!user && tapestryAuthorId === user.id
+  const canModify = !readOnly && !isDeleted && (isAuthor || isTapestryOwner)
 
   const { id } = comment
 
@@ -120,6 +136,8 @@ export function Comment({
   })
 
   const showingEditControls = (showEditControls || isEditing) && canModify
+  const noun = isReply ? 'reply' : 'comment'
+  const replyCount = comment.contextType === 'comment' ? 0 : (comment.replies?.length ?? 0)
 
   return (
     <div
@@ -137,7 +155,7 @@ export function Comment({
               <IconButton
                 size="small"
                 icon="edit"
-                aria-label="Edit comment"
+                aria-label={`Edit ${noun}`}
                 onClick={() => setEditing(!isEditing)}
                 tooltip={{ side: 'bottom', children: 'Edit' }}
               />
@@ -145,7 +163,7 @@ export function Comment({
             <IconButton
               size="small"
               icon="delete"
-              aria-label="Delete comment"
+              aria-label={`Delete ${noun}`}
               onClick={() => setDeleting(true)}
               tooltip={{ side: 'bottom', children: 'Delete' }}
             />
@@ -161,9 +179,9 @@ export function Comment({
           </span>
         )}
       </div>
-      {isEditing ? (
+      {isEditing && canModify ? (
         <MessageInput
-          placeholder="Add comment"
+          placeholder={isReply ? 'Reply' : 'Add comment'}
           onSubmit={editComment}
           className={styles.editComment}
           value={comment.text}
@@ -173,7 +191,7 @@ export function Comment({
       )}
       {deleting && (
         <SimpleModal
-          title="Delete comment"
+          title={`Delete ${noun}`}
           cancel={{ onClick: () => setDeleting(false) }}
           confirm={{
             text: 'Delete',
@@ -182,7 +200,11 @@ export function Comment({
             onClick: deleteComment,
           }}
         >
-          <Text>Are you sure you want to delete this comment?</Text>
+          <Text>
+            Are you sure you want to delete this {noun}?
+            {replyCount > 0 &&
+              ` Its ${replyCount === 1 ? 'reply' : `${replyCount} replies`} will stay under a deleted placeholder.`}
+          </Text>
         </SimpleModal>
       )}
     </div>

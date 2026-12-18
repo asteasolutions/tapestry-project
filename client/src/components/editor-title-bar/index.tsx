@@ -35,7 +35,6 @@ export function EditorTitleBar() {
   const obstruction = useViewportObstruction({ clear: { left: true, top: true } })
   const {
     title,
-    slug,
     id: tapestryId,
     ownerId,
     description,
@@ -192,7 +191,12 @@ export function EditorTitleBar() {
 
   return (
     <div className={styles.root} ref={obstruction.ref}>
-      <Toolbar isOpen selectedSubmenu={selectedSubmenu} onFocusOut={closeSubmenu} items={items} />
+      <Toolbar
+        isOpen
+        selectedSubmenu={selectedSubmenu}
+        onSubmenuFocusOut={closeSubmenu}
+        items={items}
+      />
       <div id="titlebar-action-buttons">
         {!!presentationOrderState && (
           <Button
@@ -223,14 +227,13 @@ export function EditorTitleBar() {
       {editingTapestry && (
         <EditTapestryDialog
           onCancel={() => setEditingTapestry(false)}
-          handleSubmit={({ title, slug, description }) => {
-            dispatch(updateTapestry({ title, slug, description }))
+          handleSubmit={({ title, description }) => {
+            dispatch(updateTapestry({ title, description }))
             setEditingTapestry(false)
             return Promise.resolve()
           }}
           tapestryInfo={{
             title,
-            slug,
             description: description ?? undefined,
           }}
         />

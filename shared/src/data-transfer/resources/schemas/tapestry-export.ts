@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { IdentifiableSchema } from 'tapestry-core/src/data-format/schemas/common.js'
 
 export const TapestryExportSchema = z

@@ -7,7 +7,7 @@ import { useSingleChoice } from 'tapestry-core-client/src/components/lib/hooks/u
 import { splitInRows } from 'tapestry-core/src/lib/array'
 import { shortcutLabel } from 'tapestry-core-client/src/lib/keyboard-event'
 import { userSettings } from '../../../services/user-settings'
-import { LiteralColor } from 'tapestry-core-client/src/theme/types'
+import { LiteralColor } from 'tapestry-core/src/lib/string'
 import {
   IconButton,
   ColorButton,
@@ -16,13 +16,14 @@ import {
 import { ShortcutLabel } from 'tapestry-core-client/src/components/lib/shortcut-label'
 import { MenuItems } from 'tapestry-core-client/src/components/lib/toolbar/index'
 import { EditorElementToolbar } from '../editor-element-toolbar'
-import { EditableRelViewModel } from '../../../pages/tapestry/view-model'
+import { EditableRelViewModel, EditorSidePaneType } from '../../../pages/tapestry/view-model'
 import styles from './styles.module.css'
 import { useDispatch, useTapestryData } from '../../../pages/tapestry/tapestry-providers'
 import { deleteRels, updateRel } from '../../../pages/tapestry/view-model/store-commands/rels'
 import { deselectAll } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
 import { CommentButton } from '../../comment-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { REL_LINE_WIDTHS } from 'tapestry-core-client/src/view-model/rel-geometry'
 import { IconName } from 'tapestry-core-client/src/components/lib/icon/index'
 import { DOM_CONTAINER_CLASS } from 'tapestry-core-client/src/stage/utils'
@@ -87,13 +88,15 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
     [dispatch, dto.id],
   )
 
-  const menuItems: MenuItems = [
-    <CommentButton
-      count={commentThread?.size}
-      type="inline-comments"
-      tooltip={{ side: 'bottom', children: 'Comments' }}
-    />,
-  ]
+  const menuItems: MenuItems = isMobile
+    ? []
+    : [
+        <CommentButton
+          count={commentThread?.size}
+          type={EditorSidePaneType.RelComments}
+          tooltip={{ side: 'bottom', children: 'Comments' }}
+        />,
+      ]
 
   if (isEditMode) {
     menuItems.unshift(
@@ -188,6 +191,10 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
     })
   }
 
+  if (menuItems.length === 0) {
+    return null
+  }
+
   return (
     <div
       className={clsx(DOM_CONTAINER_CLASS, styles.root)}
@@ -197,7 +204,7 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
       <EditorElementToolbar
         isOpen
         selectedSubmenu={selectedSubmenu}
-        onFocusOut={close}
+        onSubmenuFocusOut={close}
         items={menuItems}
         elementBounds={relBounds}
       />

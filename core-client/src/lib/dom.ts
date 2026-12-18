@@ -36,18 +36,16 @@ export function hasRangeSelection() {
 }
 
 export function captureVideoFrame(video: HTMLVideoElement) {
-  return new Promise<Blob>((resolve, reject) => {
+  return new Promise<Blob | null>((resolve) => {
+    if (!video.videoWidth || !video.videoHeight) {
+      resolve(null)
+      return
+    }
     const canvas = document.createElement('canvas')
     canvas.width = video.videoWidth
     canvas.height = video.videoHeight
     canvas.getContext('2d')?.drawImage(video, 0, 0)
-    canvas.toBlob((blob) => {
-      if (blob) {
-        resolve(blob)
-      } else {
-        reject(new Error('Could not obtain video frame'))
-      }
-    })
+    canvas.toBlob(resolve)
   })
 }
 
@@ -61,6 +59,21 @@ export function toPoint(event: MouseEvent | WheelEvent | Touch | TouchEvent): Po
     : { x: event.clientX, y: event.clientY }
 }
 
+export function getTextNodes(root: Node, range?: Range): Text[] {
+  if (root instanceof Text) {
+    return [root]
+  }
+  const nodes: Text[] = []
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text
+    if (!range || range.intersectsNode(node)) {
+      nodes.push(node)
+    }
+  }
+  return nodes
+}
+
 const MATCH_HIGHLIGHT_ID = 'match-highlight'
 
 const SCROLL_PADDING = 5
@@ -72,13 +85,7 @@ export class MatchRanges {
     private container: HTMLElement,
     searchTerm: string,
   ) {
-    const allTextNodes: Node[] = []
-    const treeWalker = document.createTreeWalker(this.container, NodeFilter.SHOW_TEXT)
-    let currentNode = treeWalker.nextNode()
-    while (currentNode) {
-      allTextNodes.push(currentNode)
-      currentNode = treeWalker.nextNode()
-    }
+    const allTextNodes = getTextNodes(this.container)
 
     const containerText = allTextNodes
       .map((node) => node.textContent)
@@ -89,7 +96,7 @@ export class MatchRanges {
     const findPositionInNodes = (textIndex: number) => {
       let iteratedTextLength = 0
       for (const node of allTextNodes) {
-        const nodeContentLength = node.textContent?.length ?? 0
+        const nodeContentLength = node.textContent.length
         if (iteratedTextLength + nodeContentLength > textIndex) {
           return {
             node,
@@ -158,3 +165,9 @@ export class MatchRanges {
 export const matchHighlight = new Highlight()
 
 CSS.highlights.set(MATCH_HIGHLIGHT_ID, matchHighlight)
+
+const domParser = new DOMParser()
+
+export function isHtmlEmpty(html: string) {
+  return !domParser.parseFromString(html, 'text/html').body.textContent.trim()
+}

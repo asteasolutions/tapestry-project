@@ -1,0 +1,90 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  grid-column: 1 / -1;
+  margin-top: 32px;
+
+  @media screen and (width <= 600px) {
+    gap: 24px;
+    margin-top: 22px;
+  }
+
+  .image {
+    width: 260px;
+    max-width: 100%;
+  }
+
+  .weave {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+
+    @media screen and (width <= 1200px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @media screen and (width <= 600px) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0 20px;
+
+      @media screen and (width <= 1200px) {
+        grid-column: 1 / -1;
+      }
+
+      @media screen and (width <= 600px) {
+        padding: 0;
+      }
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--theme-background-brand-secondary);
+      font-weight: 600;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-weight: 500;
+    }
+
+    .description {
+      margin: 0;
+      color: var(--theme-text-tertiary);
+    }
+
+    .start {
+      margin: 24px 0 12px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 24px 12px;
+      border-radius: 16px;
+      background-color: var(--theme-background-primary);
+
+      .icon {
+        margin: 0 0 48px 12px;
+        color: var(--theme-background-brand-secondary);
+
+        @media screen and (width <= 600px) {
+          margin-bottom: 24px;
+        }
+      }
+
+      .title,
+      .description {
+        margin-inline: 0;
+      }
+    }
+  }
+}

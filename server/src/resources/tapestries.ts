@@ -1,6 +1,5 @@
 import { Resources } from 'tapestry-shared/src/data-transfer/resources/index.js'
 import { prisma } from '../db.js'
-import { Prisma, Tapestry } from '@prisma/client'
 import { RequestContext, RESTResourceImpl } from './base-resource.js'
 import { tapestryDtoToDb } from '../transformers/tapestry.js'
 import { checkOpSupport, CustomFilters, parseIncludes, parseListFilter } from './utils.js'
@@ -17,6 +16,7 @@ import { ListParamsOutputDto } from 'tapestry-shared/src/data-transfer/resources
 import { createItems } from './items.js'
 import { createRels } from './rels.js'
 import { socketIdFromRequest, socketServer } from '../socket/index.js'
+import { Prisma, Tapestry } from '../../prisma/generated/prisma/client.js'
 import { isAdmin } from '../auth/roles.js'
 import { logAdminOpenedTapestry } from '../services/admin-activity.js'
 import { deleteTapestryPermanently, unfeatureTapestry } from '../services/tapestry-sharing.js'
@@ -25,11 +25,11 @@ import { generateSlug } from '../services/tapestry-import-service.js'
 function sharedWithFilters(userId: string): Prisma.TapestryWhereInput[] {
   return [
     { userAccess: { some: { userId } } },
-    { visibility: 'link', userInteractions: { some: { userId } } },
+    { visibility: 'link', userInteractions: { some: { userId } }, featured: false },
   ]
 }
 
-type CustomFilterProp = 'sharedWith' | 'bookmarkedBy' | 'featured'
+type CustomFilterProp = 'sharedWith' | 'bookmarkedBy' | 'featured' | 'suggestedFor'
 
 const customFilters: CustomFilters<CustomFilterProp, Prisma.TapestryWhereInput> = {
   sharedWith: ({ op, value }) => {
@@ -46,6 +46,16 @@ const customFilters: CustomFilters<CustomFilterProp, Prisma.TapestryWhereInput> 
     checkOpSupport({ op: 'eq', valueType: 'string' }, op, value)
 
     return { featured: value === 'true' }
+  },
+  // Excludes tapestries the user owns, has bookmarked or has duplicated
+  suggestedFor: ({ op, value }) => {
+    checkOpSupport({ op: 'eq', valueType: 'string' }, op, value)
+
+    return {
+      ownerId: { not: value },
+      bookmarks: { none: { userId: value } },
+      children: { none: { ownerId: value } },
+    }
   },
 }
 
@@ -213,8 +223,28 @@ async function canUpdateTapestry(userId: string, tapestryId: string, update: Tap
   return canEditTapestry(userId, tapestry)
 }
 
-export async function ownsTapestry(userId: string, tapestryId: string) {
-  return !!(await prisma.tapestry.findUnique({ where: { id: tapestryId, ownerId: userId } }))
+export async function ownsTapestry(userId: string | null, tapestryId: string) {
+  return (
+    !!userId && !!(await prisma.tapestry.findUnique({ where: { id: tapestryId, ownerId: userId } }))
+  )
+}
+
+async function withBookmarkFlags(
+  tapestries: TapestryDto[],
+  userId: string | null,
+): Promise<TapestryDto[]> {
+  const bookmarkedIds = new Set(
+    userId
+      ? (
+          await prisma.tapestryBookmark.findMany({
+            where: { userId, tapestryId: { in: tapestries.map((t) => t.id) } },
+            select: { tapestryId: true },
+          })
+        ).map((b) => b.tapestryId)
+      : [],
+  )
+
+  return tapestries.map((t) => ({ ...t, isBookmarked: bookmarkedIds.has(t.id) }))
 }
 
 function createTapestriesListFilter(userId: string | null): Prisma.TapestryWhereInput {
@@ -409,8 +439,12 @@ export const tapestries: RESTResourceImpl<Resources['tapestries'], Prisma.Tapest
         tapestries = await prisma.tapestry.findMany(tapestryFindManyArgs)
       }
 
+      const data = await serialize('Tapestry', tapestries)
+
       return {
-        data: await serialize('Tapestry', tapestries),
+        data: query.include?.includes('isBookmarked')
+          ? await withBookmarkFlags(data, userId)
+          : data,
         total,
         skip,
       }

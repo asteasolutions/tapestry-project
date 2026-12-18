@@ -1,4 +1,4 @@
-import type z from 'zod/v4'
+import type z from 'zod'
 import type { ListFilterSchema } from '../schemas/common.js'
 import { ErrorResponseDto } from './errors.js'
 import { Identifiable } from 'tapestry-core/src/data-format/schemas/common.js'

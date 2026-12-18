@@ -159,7 +159,7 @@ export function TapestryLoader({ id, mode }: TapestryLoaderProps) {
       <Navigate
         to={dashboardPath('home')}
         replace
-        state={{ content: getErrorMessage(error), variant: 'error' } as SnackbarData}
+        state={{ content: getErrorMessage(error), variant: 'error' } satisfies SnackbarData}
       />
     )
   }

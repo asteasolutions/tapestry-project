@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { ItemCreateInTapestrySchema, ItemSchema } from './item.js'
 import { RelCreateInTapestrySchema, RelSchema } from './rel.js'
 import { BaseResourceSchema, trimString } from './common.js'
@@ -9,7 +9,7 @@ import { GroupSchema } from './group.js'
 import { TAPESTRY_VISIBILITIES } from '../dtos/tapestry.js'
 import { TapestrySchema as BaseTapestrySchema } from 'tapestry-core/src/data-format/schemas/tapestry.js'
 
-export const slugRegex = /^[a-zA-Z0-9_-]*$/g
+export const slugRegex = /^[a-zA-Z0-9_-]*$/
 
 export const TapestrySchema = z
   .object({
@@ -57,6 +57,13 @@ export const TapestrySchema = z
     allowForking: z
       .boolean()
       .describe('Whether users with only view access can fork and export the tapestry'),
+    isBookmarked: z
+      .boolean()
+      .nullish()
+      .describe(
+        'Whether the current user has bookmarked this tapestry. Only present when requested via the ' +
+          '"isBookmarked" include in list requests.',
+      ),
   })
   .describe(
     'A Tapestry is a digital format describing an endless canvas that hosts a variety of interconnected ' +
@@ -72,6 +79,7 @@ export const TapestryCreateSchema = TapestrySchema.omit({
   userAccess: true,
   allowForking: true,
   featured: true,
+  isBookmarked: true,
 })
   .extend({
     items: ItemCreateInTapestrySchema.array(),
@@ -93,6 +101,7 @@ export const TapestryUpdateSchema = TapestrySchema.omit({
   groups: true,
   userAccess: true,
   featured: true,
+  isBookmarked: true,
 })
   .partial()
   .describe('Parameters used to modify an existing tapestry.')

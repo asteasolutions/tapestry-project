@@ -1,6 +1,6 @@
 import { OptionalInt } from 'tapestry-core/src/data-format/schemas/common'
 import { deepFreeze } from 'tapestry-core/src/utils'
-import { treeifyError, z } from 'zod/v4'
+import { treeifyError, z } from 'zod'
 
 // vite.config.ts looks for a 'bluesky' substring in VITE_AUTH_PROVIDERS in order to generate
 // the Bluesky OAuth client metadata file, so keep that in mind when renaming this value.
@@ -38,6 +38,7 @@ const parsedConfig = deepFreeze(
       VITE_SENTRY_DSN: z.string().default(''),
       VITE_ATPROTO_CLIENT_ID: z.string().default(''),
       VITE_PLAUSIBLE_DOMAIN: z.string().default(''),
+      VITE_HOW_TO_TAPESTRY_ID: z.string().default(''),
     })
     .transform((input) => ({
       apiUrl: input.VITE_API_URL,
@@ -60,6 +61,7 @@ const parsedConfig = deepFreeze(
       stunServer: input.VITE_STUN_SERVER,
       sentryDsn: input.VITE_SENTRY_DSN,
       plausibleDomain: input.VITE_PLAUSIBLE_DOMAIN,
+      howToTapestryId: input.VITE_HOW_TO_TAPESTRY_ID,
     }))
     .safeParse(import.meta.env),
 )

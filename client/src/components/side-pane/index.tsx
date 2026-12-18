@@ -1,13 +1,18 @@
-import { ReactNode, useState } from 'react'
+import { ReactNode, useEffect, useState } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import Gemini from '../../assets/icons/gemini.svg?react'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon/index'
 import { AIChat } from '../ai-chat'
-import { CommentsPane } from '../comments-pane'
+import { isItemCommentsPaneType } from '../item-comments-panel'
 import { HelpPane } from 'tapestry-core-client/src/components/tapestry/help-pane'
-import { useDispatch, useTapestryData } from '../../pages/tapestry/tapestry-providers'
+import {
+  useDispatch,
+  useTapestryData,
+  useTapestryStore,
+} from '../../pages/tapestry/tapestry-providers'
 import {
   hideEditControls,
+  setSidePane,
   setSnackbar,
 } from '../../pages/tapestry/view-model/store-commands/tapestry'
 import { SidePane as BaseSidePane } from 'tapestry-core-client/src/components/tapestry/side-pane/index.js'
@@ -24,6 +29,13 @@ import {
   DEFAULT_ACTIONS,
 } from 'tapestry-core-client/src/components/tapestry/help-pane/shortcuts-pane'
 import { deepFreeze } from 'tapestry-core/src/utils'
+import { EditorSidePaneType } from '../../pages/tapestry/view-model'
+import { DiscussionPane } from '../discussion-pane'
+import { RelCommentsPane } from '../rel-comments-pane'
+import { FirstStepsPane } from '../first-steps-pane'
+import { userSettings } from '../../services/user-settings'
+import clsx from 'clsx'
+import styles from './styles.module.css'
 
 const EDITOR_GUIDE: GuideSection[] = [
   {
@@ -105,12 +117,12 @@ const EDITOR_ACTIONS: ActionsSection[] = thru(structuredClone(DEFAULT_ACTIONS), 
   return actions
 })
 
-// TODO: Try to make the key strongly typed
-const headerText: Record<string, ReactNode> = {
-  'general-comments': 'Comments',
-  'inline-comments': 'Comments',
+const headerText: Partial<Record<EditorSidePaneType, ReactNode>> = {
+  discussion: 'Discussion',
+  'rel-comments': 'Comments',
   shortcuts: 'Help',
   guide: 'Help',
+  'first-steps': 'First steps',
   'ai-chat': (
     <div style={{ display: 'flex', gap: '5px' }}>
       <SvgIcon Icon={Gemini} size={24} />
@@ -119,19 +131,60 @@ const headerText: Record<string, ReactNode> = {
   ),
 }
 
-export function SidePane() {
+interface SidePaneProps {
+  isHelpMenuOpen?: boolean
+}
+
+export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
   const {
     id: tapestryId,
     displaySidePane,
     interactionMode,
-  } = useTapestryData(['id', 'displaySidePane', 'interactionMode'])
+    interactiveElement,
+  } = useTapestryData(['id', 'displaySidePane', 'interactionMode', 'interactiveElement'])
   const [isMinimized, setIsMinimized] = useState(false)
   const dispatch = useDispatch()
+  const store = useTapestryStore()
+
+  const type = displaySidePane?.type
+
+  const isEditMode = interactionMode === 'edit'
+  useEffect(() => {
+    if (
+      isEditMode &&
+      !userSettings.currentSettings.firstStepsDismissed &&
+      !store.get('displaySidePane')
+    ) {
+      dispatch(setSidePane(EditorSidePaneType.FirstSteps))
+    }
+  }, [tapestryId, isEditMode, store, dispatch])
+
+  const isFirstSteps = type === EditorSidePaneType.FirstSteps
+  const [isFadingOut, setIsFadingOut] = useState(false)
+  useEffect(() => setIsFadingOut(false), [type])
+  const dismissFirstSteps = () => {
+    userSettings.update({ firstStepsDismissed: true })
+    setIsFadingOut(true)
+  }
+
+  // The rel comments pane shows the comments of the selected rel, so close it when no rel is
+  // selected. Item comments are synced with the selection by `ItemCommentsPanel`.
+  const isRelSelected = interactiveElement?.modelType === 'rel'
+  useEffect(() => {
+    if (type === EditorSidePaneType.RelComments && !isRelSelected) {
+      dispatch(setSidePane(null))
+    }
+  }, [type, isRelSelected, dispatch])
+
+  // Item comments are displayed in a panel docked next to the item (see `ItemCommentsPanel`)
+  const isDockedToItem = isItemCommentsPaneType(type)
 
   const content =
-    displaySidePane === 'inline-comments' || displaySidePane === 'general-comments' ? (
-      <CommentsPane commentsPaneType={displaySidePane} />
-    ) : displaySidePane === 'ai-chat' ? (
+    type === EditorSidePaneType.RelComments ? (
+      <RelCommentsPane />
+    ) : type === EditorSidePaneType.Discussion ? (
+      <DiscussionPane />
+    ) : type === EditorSidePaneType.AIChat ? (
       <AIChat
         tapestryId={tapestryId}
         canAttachItems
@@ -144,21 +197,33 @@ export function SidePane() {
           )
         }}
       />
-    ) : displaySidePane === 'guide' || displaySidePane === 'shortcuts' ? (
+    ) : type === EditorSidePaneType.Guide || type === EditorSidePaneType.Shortcuts ? (
       <HelpPane
-        sidePaneType={displaySidePane}
-        guide={interactionMode === 'edit' ? EDITOR_GUIDE : DEFAULT_GUIDE}
-        shortcuts={interactionMode === 'edit' ? EDITOR_ACTIONS : VIEWER_ACTIONS}
+        sidePaneType={type}
+        guide={isEditMode ? EDITOR_GUIDE : DEFAULT_GUIDE}
+        shortcuts={isEditMode ? EDITOR_ACTIONS : VIEWER_ACTIONS}
       />
-    ) : displaySidePane === 'search' ? (
+    ) : type === EditorSidePaneType.FirstSteps ? (
+      <FirstStepsPane onDismiss={dismissFirstSteps} />
+    ) : type === EditorSidePaneType.Search ? (
       <SearchPane />
     ) : undefined
 
   return (
     <BaseSidePane
-      heading={displaySidePane && headerText[displaySidePane]}
+      heading={type && headerText[type]}
       isMinimized={isMinimized}
-      isShown={!!displaySidePane}
+      isShown={!!displaySidePane && !isDockedToItem}
+      className={clsx({
+        [styles.firstSteps]: isFirstSteps,
+        [styles.fadedOut]: isFirstSteps && (isFadingOut || isHelpMenuOpen),
+      })}
+      onClose={isFirstSteps ? dismissFirstSteps : undefined}
+      onTransitionEnd={(event) => {
+        if (isFadingOut && event.propertyName === 'opacity') {
+          dispatch(setSidePane(null))
+        }
+      }}
     >
       {content}
     </BaseSidePane>

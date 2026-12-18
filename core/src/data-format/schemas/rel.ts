@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { HexColorSchema, IdentifiableSchema, PointSchema } from './common.js'
 
 export const ArrowheadSchema = z.enum(['none', 'arrow'])

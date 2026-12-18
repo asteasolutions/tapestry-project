@@ -10,21 +10,32 @@ import {
   CommentsIndicatorContainerState,
 } from './comments-indicator-container'
 import { Point } from 'tapestry-core/src/lib/geometry'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
+import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
+import {
+  displayPersistedState,
+  hasPersistedState,
+  shouldDisplayDom,
+} from 'tapestry-core-client/src/components/tapestry/tapestry-canvas'
+
+const COMMENT_INDICATOR_Z_INDEX = 2000
 
 const DEFAULT_ITEM_Z_INDEX = 1
 
 export const ITEM_BORDER_RADIUS = 8
 
-const COMMENTS_INDICATOR_OFFSET = 4
+export const COMMENTS_INDICATOR_OFFSET = 4
 
 export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRenderer<T> {
   private preview = new Graphics({ label: 'preview', zIndex: 0 })
   private commentsIndicator?: CommentsIndicatorContainer
+  private screenshotMode?: TapestryViewModel['screenshotMode']
 
   constructor(store: TapestryEditorStore, stage: TapestryStage, viewModel: T) {
     super(store.as('base'), stage, viewModel)
 
+    this.screenshotMode = store.get('screenshotMode')
     this.pixiContainer.zIndex = DEFAULT_ITEM_Z_INDEX
   }
 
@@ -57,36 +68,57 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
       dto: { size, position },
     } = state.viewModel
 
-    const bgColor = THEMES[state.theme].color('background.disabled')
+    const bgColor = THEMES[state.theme].color('background.primary')
 
     return {
       position: {
-        x: position.x + size.width - COMMENTS_INDICATOR_OFFSET,
-        y: position.y - COMMENTS_INDICATOR_OFFSET,
+        x: position.x + size.width - COMMENTS_INDICATOR_OFFSET / state.viewportScale,
+        y: position.y - COMMENTS_INDICATOR_OFFSET / state.viewportScale,
       },
       bgColor,
       fgColor: CommentsIndicatorContainer.getDefaultFgColor(bgColor, THEMES[state.theme]),
       commentsCount: commentThread?.size ?? 0,
+      inlineCommentsVisible: null,
     }
   }
 
   private updateCommentIndicator(state: ItemRenderState<T>) {
     const indicatorState = this.obtainCommentIndicatorContainerState(state)
 
-    if (indicatorState.commentsCount === 0) {
+    const isDisplayedInDom =
+      shouldDisplayDom(state, state.viewModel) ||
+      (hasPersistedState(state.viewModel) && displayPersistedState)
+
+    if (isMobile || indicatorState.commentsCount === 0 || this.screenshotMode || isDisplayedInDom) {
       if (!this.commentsIndicator) {
         return
       }
       this.commentsIndicator.visible = false
     } else {
       if (!this.commentsIndicator) {
-        this.commentsIndicator = new CommentsIndicatorContainer(indicatorState, 'bottom-right')
-        this.pixiContainer.addChild(this.commentsIndicator)
+        this.commentsIndicator = new CommentsIndicatorContainer(
+          indicatorState,
+          'bottom-right',
+          state.viewModel,
+          this.dropShadow,
+          { zIndex: COMMENT_INDICATOR_Z_INDEX },
+        )
       } else {
         this.commentsIndicator.visible = true
         this.commentsIndicator.update(indicatorState)
       }
+
+      if (
+        this.pixiContainer.parent &&
+        (!this.commentsIndicator.parent ||
+          this.commentsIndicator.parent !== this.pixiContainer.parent)
+      ) {
+        // They are inserted here so that they appear above all items
+        this.pixiContainer.parent.addChild(this.commentsIndicator)
+      }
+
       this.commentsIndicator.position = indicatorState.position
+      this.commentsIndicator.scale.set(1 / state.viewportScale)
     }
   }
 
@@ -94,5 +126,10 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
     super.doRender(state)
     this.drawPreview(state)
     this.updateCommentIndicator(state)
+  }
+
+  dispose(): void {
+    this.commentsIndicator?.destroy()
+    super.dispose()
   }
 }

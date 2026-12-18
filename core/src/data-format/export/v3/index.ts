@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import {
   BaseItemSchema as BaseItemSchemaV2,
   TextItemSchema as TextItemSchemaV2,

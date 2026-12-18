@@ -1,8 +1,8 @@
-import eslintConfigBase from 'tapestry-core/eslint.config-base.mts'
+import eslintConfigBase from 'tapestry-core/eslint.config-base.ts'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
-import { config } from 'tapestry-core-client/eslint.config.mts'
+import { config } from 'tapestry-core-client/eslint.config.ts'
 
 export default defineConfig([
   globalIgnores(['dist']),

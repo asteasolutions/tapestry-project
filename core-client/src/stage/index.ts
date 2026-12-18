@@ -2,9 +2,11 @@ import { Application, ApplicationOptions } from 'pixi.js'
 import { GestureDetector, GestureDetectorOptions } from './gesture-detector'
 import { Animations, AnimationsState, VIEW_MODEL_ANIMATIONS } from '../view-model/tweening'
 import { ChangeEvent } from '../lib/events/observable'
+import { createShadowNineSlice, ShadowNineSlice } from './renderer/shadow-texture-cache'
 
 export class PixiAppWrapper {
   private rafId?: number
+  private shadowNineSlices = new Map<string, ShadowNineSlice>()
   readonly animations = new Set<Animations>()
 
   constructor(readonly app: Application) {}
@@ -27,6 +29,16 @@ export class PixiAppWrapper {
     this.rafId ??= requestAnimationFrame(this.drawFrame)
   }
 
+  obtainShadowNineSlice(borderRadius: number) {
+    const key = borderRadius.toString()
+    if (this.shadowNineSlices.has(key)) {
+      return this.shadowNineSlices.get(key)!
+    }
+    const newShadow = createShadowNineSlice(this.app.renderer, borderRadius)
+    this.shadowNineSlices.set(key, newShadow)
+    return newShadow
+  }
+
   destroy() {
     if (this.rafId) {
       cancelAnimationFrame(this.rafId)
@@ -34,6 +46,7 @@ export class PixiAppWrapper {
     }
 
     this.animations.forEach((animations) => this.removeAnimations(animations))
+    this.shadowNineSlices.values().forEach((shadow) => shadow.texture.destroy())
     this.app.stage.removeChildren().forEach((c) => c.destroy({ children: true }))
     this.app.destroy(true, true)
   }

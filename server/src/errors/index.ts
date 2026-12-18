@@ -1,4 +1,3 @@
-import { Prisma } from '@prisma/client'
 import { ErrorRequestHandler } from 'express'
 import { HttpError } from 'http-errors'
 import { mapValues } from 'lodash-es'
@@ -16,8 +15,15 @@ import {
   ErrorResponseSchema,
   ZodError,
 } from 'tapestry-shared/src/data-transfer/resources/schemas/errors.js'
-import { flattenError } from 'zod/v4'
+import { flattenError } from 'zod'
 import { isNotFoundError, isUniqueConstraintViolation } from '../db.js'
+import {
+  PrismaClientInitializationError,
+  PrismaClientKnownRequestError,
+  PrismaClientRustPanicError,
+  PrismaClientUnknownRequestError,
+  PrismaClientValidationError,
+} from '@prisma/client/runtime/client'
 
 abstract class APIError<T extends ErrorName = ErrorName> extends Error {
   constructor(
@@ -36,11 +42,12 @@ export class BadRequestError
 {
   public errors: BadRequestErrorDetails | undefined
 
-  constructor(err?: ZodError | BadRequestErrorDetails)
-  constructor(message?: string, err?: ZodError | BadRequestErrorDetails)
+  constructor(err?: ZodError | BadRequestErrorDetails, _err?: undefined, reason?: ErrorReason)
+  constructor(message?: string, err?: ZodError | BadRequestErrorDetails, reason?: ErrorReason)
   constructor(
     messageOrError?: string | ZodError | BadRequestErrorDetails,
     maybeError?: ZodError | BadRequestErrorDetails,
+    reason?: ErrorReason,
   ) {
     const [message, error] =
       typeof messageOrError === 'undefined'
@@ -49,7 +56,7 @@ export class BadRequestError
           ? [messageOrError, maybeError]
           : ['Validation Error', messageOrError]
 
-    super(400, message, 'BadRequestError')
+    super(400, message, 'BadRequestError', reason)
 
     if (error instanceof ZodError) {
       const flattened = flattenError(error)
@@ -154,23 +161,24 @@ export function toAPIError(err: unknown) {
         )
       : {}
 
-    return new BadRequestError(`Unique constraint violation`, {
-      formErrors: [],
-      fieldErrors,
-    })
+    return new BadRequestError(
+      `Unique constraint violation`,
+      {
+        formErrors: [],
+        fieldErrors,
+      },
+      'UniqueConstraintViolation',
+    )
   }
 
   if (
-    err instanceof Prisma.PrismaClientKnownRequestError ||
-    err instanceof Prisma.PrismaClientUnknownRequestError ||
-    err instanceof Prisma.PrismaClientValidationError
+    err instanceof PrismaClientKnownRequestError ||
+    err instanceof PrismaClientUnknownRequestError ||
+    err instanceof PrismaClientValidationError
   ) {
     return new BadRequestError()
   }
-  if (
-    err instanceof Prisma.PrismaClientRustPanicError ||
-    err instanceof Prisma.PrismaClientInitializationError
-  ) {
+  if (err instanceof PrismaClientRustPanicError || err instanceof PrismaClientInitializationError) {
     return new ServerError()
   }
   if (err instanceof APIError) {

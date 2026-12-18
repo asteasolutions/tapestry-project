@@ -1,10 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react'
-import {
-  Controls,
-  createSelectionState,
-  RichTextEditorApi,
-  SelectionState,
-} from 'tapestry-core-client/src/components/lib/rich-text-editor'
+import { RichTextEditorApi } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { ActionButtonItemViewer } from 'tapestry-core-client/src/components/tapestry/items/action-button/viewer'
 import { ActionButtonItemDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { TapestryItemProps } from '..'
@@ -17,11 +12,13 @@ import { ToggleFormatButton, tooltip } from '../text/toggle-format-button'
 import { richTextEditorToolbar } from '../text/toolbar'
 import { AssignActionButton } from '../../../assign-action-button'
 import { buildToolbarMenu } from '../../item-toolbar'
+import { Controls, createSelectionState, SelectionState } from 'tapestry-core/src/tiptap'
 
 const controls = {
-  link: false,
-  justification: false,
-  list: false,
+  format: true,
+  color: true,
+  fontSize: true,
+  fontFamily: true,
 } satisfies Controls
 
 export const ActionButtonItem = memo(({ id }: TapestryItemProps) => {
@@ -100,9 +97,13 @@ export const ActionButtonItem = memo(({ id }: TapestryItemProps) => {
             },
             'separator',
             {
-              element: <AssignActionButton dto={dto} />,
+              element: (
+                <AssignActionButton
+                  dto={dto}
+                  description="Paste a website, or a link to an item, a video moment or a PDF page. Clicking the button takes viewers there."
+                />
+              ),
               tooltip: { side: 'bottom', children: 'Assign action' },
-              badge: !dto.action,
             },
             'separator',
             ...(showFormatToolbar ? formattingControls : editorControls),
@@ -116,11 +117,11 @@ export const ActionButtonItem = memo(({ id }: TapestryItemProps) => {
     <TapestryItem id={id} halo={toolbar}>
       <ActionButtonItemViewer
         id={id}
-        api={editorAPI}
+        apiRef={editorAPI}
         controls={controls}
         // setting value to unsavedContent prevents re-rendering of the editor with old text before the model updates
         value={!isEditable && unsavedContent !== null ? unsavedContent : dto.text}
-        placeholder={isEditable ? 'Add your text here...' : undefined}
+        placeholder={isEditable ? 'Add your action name here...' : undefined}
         isEditable={isEditable}
         events={{
           onChange: (value) => {

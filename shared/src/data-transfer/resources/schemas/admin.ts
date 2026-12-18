@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { BaseResourceSchema, ListFilterSchema } from './common.js'
 import { UserSchema } from './user.js'
 import { USER_ROLES } from '../dtos/user.js'

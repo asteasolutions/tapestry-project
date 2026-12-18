@@ -164,8 +164,8 @@ export class Rectangle {
 
   expand(padding: number): Rectangle
   expand(vertical: number, horizontal: number): Rectangle
-  expand(padding: DirectionalOffsets): Rectangle
-  expand(...args: (number | DirectionalOffsets)[]) {
+  expand(padding: Partial<DirectionalOffsets>): Rectangle
+  expand(...args: (number | Partial<DirectionalOffsets>)[]) {
     const padding = parseDirectionalOffsets(args)
 
     const { x, y } = this.position
@@ -204,6 +204,18 @@ export class Rectangle {
   }
   get center() {
     return translate(this.position, { dx: this.size.width / 2, dy: this.size.height / 2 })
+  }
+  get topRight() {
+    return { x: this.right, y: this.top }
+  }
+  get bottomRight() {
+    return { x: this.right, y: this.bottom }
+  }
+  get bottomLeft() {
+    return { x: this.left, y: this.bottom }
+  }
+  get topLeft() {
+    return { x: this.left, y: this.top }
   }
   get width() {
     return Math.abs(this.size.width)

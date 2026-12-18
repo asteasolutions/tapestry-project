@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { CSSProperties, PropsWithChildren, ReactNode } from 'react'
+import { CSSProperties, PropsWithChildren, ReactNode, TransitionEvent } from 'react'
 import { useTapestryConfig } from '..'
 import { IconButton } from '../../../../src/components/lib/buttons/index'
 import { Text } from '../../../../src/components/lib/text/index'
@@ -17,9 +17,20 @@ export interface SidePaneProps extends PropsWithChildren {
   isShown: boolean
   heading?: ReactNode
   isMinimized?: boolean
+  className?: string
+  onClose?: () => void
+  onTransitionEnd?: (event: TransitionEvent<HTMLDivElement>) => void
 }
 
-export function SidePane({ isShown, heading, children, isMinimized }: SidePaneProps) {
+export function SidePane({
+  isShown,
+  heading,
+  children,
+  isMinimized,
+  className,
+  onClose,
+  onTransitionEnd,
+}: SidePaneProps) {
   const obstruction = useViewportObstruction({ clear: { top: true, bottom: true, right: true } })
   const { useStoreData, useDispatch } = useTapestryConfig()
   const { size: viewportSize, obstructions } = useStoreData('viewport', ['size', 'obstructions'])
@@ -37,7 +48,10 @@ export function SidePane({ isShown, heading, children, isMinimized }: SidePanePr
   return (
     <div
       ref={obstruction.ref}
-      className={clsx(styles.root, { [styles.minimized]: isMinimized })}
+      className={clsx(styles.root, 'tapestry-side-pane', className, {
+        [styles.minimized]: isMinimized,
+      })}
+      onTransitionEnd={onTransitionEnd}
       style={
         {
           '--top': `${panelRect.top + PADDING}px`,
@@ -52,7 +66,7 @@ export function SidePane({ isShown, heading, children, isMinimized }: SidePanePr
           <IconButton
             icon="close"
             aria-label="Close side panel"
-            onClick={() => dispatch(setSidePane(null))}
+            onClick={() => (onClose ? onClose() : dispatch(setSidePane(null)))}
             tooltip={{ side: 'bottom', children: 'Close' }}
           />
         </div>

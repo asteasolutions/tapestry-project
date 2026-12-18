@@ -116,7 +116,7 @@ export async function getVideoItemSize(source: MediaItemSource | Size): Promise<
 }
 
 async function getPDFPageSize(source: MediaItemSource): Promise<Size> {
-  const doc = await pdfjs.getDocument(mediaSourceToSrc(source)).promise
+  const doc = await pdfjs.getDocument({ url: mediaSourceToSrc(source) }).promise
   return (await doc.getPage(1)).getViewport({ scale: 1 })
 }
 
@@ -195,8 +195,8 @@ async function getEmbeddedTapestrySize(source: string): Promise<Size> {
   if (!tapestry) {
     return EMBEDDED_TAPESTRY_DEFAULT_SIZE
   }
-  let width = 0
-  let height = 0
+  let width: number
+  let height: number
 
   if (tapestry.startView) {
     width = tapestry.startView.size.width

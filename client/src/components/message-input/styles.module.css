@@ -32,6 +32,12 @@
         box-shadow: none;
         border-radius: 0;
       }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
     }
 
     .message-input {
@@ -59,7 +65,7 @@
       overflow: hidden auto;
       scrollbar-width: none;
       white-space: pre-wrap;
-      word-break: break-all;
+      overflow-wrap: break-word;
     }
 
     &.with-end-adornment {

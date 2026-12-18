@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { HexColorSchema, PointSchema, RectangleSchema, SizeSchema } from '../../schemas/common.js'
 
 const MediaItemSourceSchema = z.string().or(z.instanceof(File))

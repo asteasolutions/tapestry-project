@@ -42,25 +42,28 @@ import {
 } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { createItemViewModel } from '../../../pages/tapestry/view-model/utils'
 import { DataTransferHandler } from '../../../stage/data-transfer-handler'
-import { CommentButton } from '../../comment-button'
 import { CopyLinkButton } from '../copy-link-button'
 import { EditorElementToolbar, EditorElementToolbarProps } from '../editor-element-toolbar'
 import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import styles from './styles.module.css'
+
+// leaves space for the comments indicator above the item
+const ITEM_TOOLBAR_OFFSET = 50
 
 const TITLE_SUBMENU_ID = 'title_submenu'
 export type TitleSubmenu = typeof TITLE_SUBMENU_ID
 const MORE_SUBMENU_ID = 'more_submenu'
 export type MoreSubmenu = typeof MORE_SUBMENU_ID
 
-type EditorMenuItem = 'title' | 'ungroup' | 'comment' | 'more-menu' | 'move-handle' | 'share'
+type EditorMenuItem = 'title' | 'ungroup' | 'more-menu' | 'move-handle' | 'share'
 
 export type ItemToolbarMenuItem = CommonMenuItem | EditorMenuItem | MaybeMenuItem
 export type ItemToolbarMenu = ItemToolbarMenuItem[]
 
 export type ItemToolbarProps = Omit<
   EditorElementToolbarProps,
-  'onFocusOut' | 'selectedSubmenu' | 'isOpen' | 'viewportScale' | 'items' | 'elementBounds'
+  'onSubmenuFocusOut' | 'selectedSubmenu' | 'isOpen' | 'viewportScale' | 'items' | 'elementBounds'
 > & {
   items?: ItemToolbarMenuItem[]
   moreMenuItems?: MenuItem[]
@@ -85,7 +88,6 @@ export function ItemToolbar({
   ...props
 }: ItemToolbarProps) {
   const dto = useTapestryData(`items.${id}.dto`)!
-  const commentThread = useTapestryData(`items.${id}.commentThread`)
   const isEdit = useTapestryData('interactionMode') === 'edit'
 
   const moreMenu = useEditMoreMenu({
@@ -99,12 +101,6 @@ export function ItemToolbar({
   const ungroupMenu = useUngroupMenu(dto.id)
 
   const { items: finalItems, ui } = useItemMenu(id, items, (m) => {
-    if (m === 'comment') {
-      return {
-        element: <CommentButton count={commentThread?.size} type="inline-comments" />,
-        tooltip: { side: 'bottom', children: 'Comments' },
-      }
-    }
     if (m === 'more-menu') {
       return moreMenu
     }
@@ -128,10 +124,11 @@ export function ItemToolbar({
       <EditorElementToolbar
         isOpen
         items={finalItems}
-        onFocusOut={() => onSelectSubmenu('')}
+        onSubmenuFocusOut={() => onSelectSubmenu('')}
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}
+        toolbarOffset={isMobile ? undefined : ITEM_TOOLBAR_OFFSET}
         {...props}
       />
       {ui}
@@ -400,8 +397,6 @@ export function buildToolbarMenu({
   omit = {},
 }: BuildToolbarMenuOptions): ItemToolbarMenuItem[] {
   const commonItems: ItemToolbarMenuItem[] = [
-    'comment',
-    'separator',
     'focus',
     'separator',
     ...(omit.share ? [] : ([share, 'separator'] as const)),

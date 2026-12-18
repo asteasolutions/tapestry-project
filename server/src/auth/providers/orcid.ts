@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { SessionCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/session.js'
 import { AuthProvider } from './index.js'
 import { config } from '../../config.js'

@@ -1,5 +1,6 @@
 .snackbar {
-  z-index: 2;
+  /* It should be above the modal */
+  z-index: 4;
   position: fixed;
 
   /* The --vv-* variables describe the visual viewport. They are set inline and default to the layout viewport. */

@@ -90,7 +90,8 @@ export function viewModelFromTapestry(
       ready: false,
       isZoomingLocked: !tapestry.items.length,
     },
-    theme: tapestry.theme,
+    //Dark theme is temporarily disabled.To restore it add here `tapestry.theme`
+    theme: 'light',
     background: tapestry.background,
     pointerMode: isMobile ? 'pan' : 'select',
     startView: tapestry.startView,

@@ -6,6 +6,7 @@ import { GroupViewModel } from 'tapestry-core-client/src/view-model'
 import { EditableTapestryElementViewModel, EditableTapestryViewModel } from '..'
 import { UndoStackPatchHandler } from 'tapestry-core-client/src/lib/store/index'
 import { getNewValueFromPatch, getPatchedPathSegment } from './utils'
+import { removeAllHTMLAnnotations } from 'tapestry-core/src/tiptap/tiptap-editor-service'
 
 function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewModel) {
   return produce(model, (draft) => {
@@ -13,6 +14,12 @@ function sanitizeViewModel(model: EditableTapestryElementViewModel | GroupViewMo
       draft.dragState = undefined
       draft.previewBounds = undefined
       draft.resizeState = undefined
+      draft.inlineCommentsHidden = undefined
+      delete draft.dto.annotations
+
+      if (draft.dto.type === 'text') {
+        draft.dto.text = removeAllHTMLAnnotations(draft.dto.text)
+      }
     } else if (isRelViewModel(draft)) {
       draft.dragState = undefined
     }
@@ -38,6 +45,14 @@ export class TapestryUndoStack extends BaseUndoStack<EditableTapestryViewModel> 
               ? sanitizeViewModel(patch.value as EditableTapestryElementViewModel | GroupViewModel)
               : undefined,
           }
+        }
+
+        if (
+          patch.path[0] === 'items' &&
+          patch.path[2] === 'dto' &&
+          patch.path[3] === 'annotations'
+        ) {
+          return
         }
 
         // When modifying item, group or rel DTOs with paths like ["items", <id>, "dto", ...], accept the patch as-is

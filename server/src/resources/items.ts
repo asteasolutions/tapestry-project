@@ -6,7 +6,6 @@ import { canEditTapestry, canListTapestryElements, canViewTapestry } from './tap
 import { scheduleTapestryThumbnailGeneration } from '../tasks/utils.js'
 import { parseIncludes, parseListFilter } from './utils.js'
 import { serialize } from '../transformers/index.js'
-import { Item, Prisma } from '@prisma/client'
 import { BadRequestError } from '../errors/index.js'
 import { destroyPresentationSteps } from './presentation-steps.js'
 import {
@@ -25,6 +24,8 @@ import { MEDIA_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
 import { extractInternallyHostedS3Key } from '../services/s3-service.js'
 import { Path, WithOptional } from 'tapestry-core/src/type-utils.js'
 import { queue } from '../tasks/index.js'
+import { Item, Prisma } from '../../prisma/generated/prisma/client.js'
+import { includeCommentThreads } from './annotations.js'
 
 type ItemWithRequiredAssets = Prisma.ItemGetPayload<{
   include: { thumbnail: { include: { renditions: true } } }
@@ -38,6 +39,13 @@ function isChanging(patch: ItemUpdateDto | undefined, ...keys: Path<ItemUpdateDt
 
 function parseItemIncludes(include: ReadParamsDto['include']) {
   return parseIncludes('Item', ['thumbnail.renditions', ...(include ?? [])])
+}
+
+async function processItemAnnotations(items: ItemDto[], include: ReadParamsDto['include']) {
+  if (include?.includes('annotations.commentThread')) {
+    await includeCommentThreads(items.flatMap((item) => item.annotations ?? []))
+  }
+  return items
 }
 
 function shouldProcessItemThumbnail(item: ItemWithAssets, patch?: ItemUpdateDto) {
@@ -121,18 +129,18 @@ async function scheduleConvertToPdf(item: ItemWithAssets) {
 
 async function processCustomThumbnailUpdate(
   item: Item,
-  thumbnailUpdate: ThumbnailUpdate | null | undefined,
+  thumbnailUpdate: ThumbnailUpdate,
   tx?: Tx,
   include?: Prisma.ItemInclude | null,
 ) {
-  if (thumbnailUpdate === undefined) return
+  if (thumbnailUpdate.thumbnail === undefined) return
 
   return await ensureTransaction(tx, async (tx) => {
     if (item.thumbnailId) {
       await tx.imageAsset.delete({ where: { id: item.thumbnailId } })
     }
 
-    if (!thumbnailUpdate?.thumbnail) return
+    if (!thumbnailUpdate.thumbnail) return
 
     const { source: url, size } = thumbnailUpdate.thumbnail
     const source = extractInternallyHostedS3Key(url) ?? url
@@ -339,7 +347,8 @@ export const items: RESTResourceImpl<Resources['items'], never> = {
         include: parseItemIncludes(query.include),
       })
 
-      return serialize('Item', dbItem)
+      const [item] = await processItemAnnotations([await serialize('Item', dbItem)], query.include)
+      return item
     },
 
     update: async ({ pathParams: { id }, body, query }, context) =>
@@ -361,7 +370,7 @@ export const items: RESTResourceImpl<Resources['items'], never> = {
         take: filter.limit,
       })
       return {
-        data: await serialize('Item', items),
+        data: await processItemAnnotations(await serialize('Item', items), query.include),
         total,
         skip: filter.skip,
       }

@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { HexColorSchema, IdentifiableSchema, PointSchema, SizeSchema } from './common.js'
 
 // The type of a Google Drive file is determined by its MIME type. `googleDrive`

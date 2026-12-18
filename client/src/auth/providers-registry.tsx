@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { auth } from '.'
 import { AuthProviderEnum, config } from '../config'
 import { GoogleLoginButton } from './google/login-button'

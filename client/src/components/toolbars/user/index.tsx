@@ -12,10 +12,12 @@ import { useSession } from '../../../layouts/session'
 import { useDispatch, useTapestryData } from '../../../pages/tapestry/tapestry-providers'
 import { setSnackbar } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { CommentButton } from '../../comment-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { JoinTapestriesModal } from '../../join-tapestries-modal'
 import { ShareDialog } from '../../share-dialog'
 import { UserMenu } from '../../user-menu'
 import styles from './styles.module.css'
+import { EditorSidePaneType } from '../../../pages/tapestry/view-model'
 
 interface UserToolbarProps {
   className?: string
@@ -70,8 +72,10 @@ export function UserToolbar({ className }: UserToolbarProps) {
           //   ),
           //   tooltip: { side: 'bottom', children: 'Ask Gemini' },
           // },
-          {
-            element: <CommentButton count={commentThread?.size} type="general-comments" />,
+          !isMobile && {
+            element: (
+              <CommentButton count={commentThread?.size} type={EditorSidePaneType.Discussion} />
+            ),
             tooltip: { side: 'bottom', children: 'Comments' },
           },
           (visibility !== 'private' || userAccess === 'edit') && {

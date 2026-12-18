@@ -16,6 +16,7 @@ import {
 import {
   isHoveredElement,
   isHoveredGroup,
+  isHoveredItem,
   isHoveredMultiselection,
   obtainHoverTarget,
 } from 'tapestry-core-client/src/stage/utils'
@@ -28,8 +29,13 @@ import { getSelectionItems, isItemInSelection } from 'tapestry-core-client/src/v
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { translate, vector } from 'tapestry-core/src/lib/geometry'
 import { router } from '../../main'
-import { InteractionMode, TapestryEditorStore } from '../../pages/tapestry/view-model'
 import {
+  EditorSidePaneType,
+  InteractionMode,
+  TapestryEditorStore,
+} from '../../pages/tapestry/view-model'
+import {
+  toggleInlineCommentsVisibility,
   updateSelectionDragState,
   updateSelectionItems,
 } from '../../pages/tapestry/view-model/store-commands/items'
@@ -52,6 +58,7 @@ import {
 } from '../utils'
 import { ItemResizeManager, ResizeTarget } from './item-resize-manager'
 import { ClickEvent } from 'tapestry-core-client/src/stage/gesture-detector'
+import { determineItemCommentsPanel } from '../../components/tapestry-elements/items/comments-indicator'
 
 type EventTypesMap = {
   resizeHandler: EventTypes<DomDragHandler>
@@ -164,8 +171,21 @@ export class EditorItemController extends ItemController {
     if (isHoveredElement(hoverTarget) && hoverTarget.uiComponent === 'commentsIndicator') {
       this.editorStore.dispatch(
         setInteractiveElement({ modelType: hoverTarget.type, modelId: hoverTarget.modelId }),
-        setSidePane('inline-comments'),
+        hoverTarget.type === 'item'
+          ? setSidePane(
+              determineItemCommentsPanel(
+                this.editorStore.get(`items.${hoverTarget.modelId}`),
+                this.editorStore.get('interactiveElement'),
+                this.editorStore.get('displaySidePane.type'),
+              ),
+            )
+          : setSidePane(EditorSidePaneType.RelComments),
       )
+    } else if (
+      isHoveredItem(hoverTarget) &&
+      hoverTarget.uiComponent === 'commentsVisibilityToggle'
+    ) {
+      this.editorStore.dispatch(toggleInlineCommentsVisibility(hoverTarget.modelId))
     } else {
       super.onClickItem(event)
     }

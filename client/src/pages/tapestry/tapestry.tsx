@@ -2,7 +2,7 @@ import clsx from 'clsx'
 import Color from 'color'
 import 'pixi.js/math-extras'
 import 'pixi.js/ktx2'
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
@@ -22,10 +22,12 @@ import { OfflineIndicator } from '../../components/offline-indicator'
 import { QuickTips } from '../../components/quick-tips'
 import { SavingIndicator } from '../../components/saving-indicator'
 import { SidePane } from '../../components/side-pane'
+import { ItemCommentsPanel } from '../../components/item-comments-panel'
 import { ImportToolbar } from '../../components/toolbars/import'
 import { UndoToolbar } from '../../components/toolbars/undo'
 import { UserToolbar } from '../../components/toolbars/user'
 import { ZoomToolbar } from '../../components/toolbars/zoom'
+import { HelpToolbar } from '../../components/toolbars/help'
 import { ViewerTitleBar } from '../../components/viewer-title-bar'
 import { useTapestryPathParams } from '../../hooks/use-tapestry-path'
 import { EditorLifecycleController } from '../../stage/controller'
@@ -38,7 +40,7 @@ import {
   useTapestryDataSyncCommands,
   useTapestryStore,
 } from './tapestry-providers'
-import { setInteractionMode, setSnackbar } from './view-model/store-commands/tapestry'
+import { setInteractionMode, deselectAll, setSnackbar } from './view-model/store-commands/tapestry'
 import { ViewportDebugData } from './viewport-debug-data'
 import { createPixiApp } from 'tapestry-core-client/src/stage'
 import { PropsWithStyle } from 'tapestry-core-client/src/components/lib'
@@ -76,6 +78,7 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
     'screenshotMode',
   ])
   const documentTitle = `Tapestry - ${title}`
+  const [isHelpMenuOpen, setIsHelpMenuOpen] = useState(false)
   const dispatch = useDispatch()
 
   const store = useTapestryStore()
@@ -135,12 +138,13 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
         <div id="item-picker" />
         <ViewportScrollbars />
       </div>
+      <ItemCommentsPanel />
       <QuickTips />
       {screenshotMode !== 'dashboard' && <MainToolbar className={styles.mainToolbar} />}
       <TapestrySnackbar />
       {!hideEditControls && (
         <>
-          <div className={styles.usersData}>
+          <div className={styles.usersData} onPointerDownCapture={() => dispatch(deselectAll())}>
             <SavingIndicator />
             <CollaboratorIndicators />
             {screenshotMode !== 'dashboard' && <UserToolbar />}
@@ -148,10 +152,11 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
           <CollaboratorCursors />
         </>
       )}
-      <SidePane />
+      <SidePane isHelpMenuOpen={isHelpMenuOpen} />
       <div className={styles.bottomToolbars}>
         <ViewportDebugData debug={false} />
         <ZoomToolbar />
+        <HelpToolbar onOpenChange={setIsHelpMenuOpen} />
       </div>
       <OfflineIndicator className={styles.offlineIndicator} />
       <LeaveTapestryDialog />
@@ -167,13 +172,14 @@ const MainToolbar = memo(function MainToolbar({ className, style }: PropsWithSty
     'presentationOrderState',
     'hideEditControls',
   ])
+  const dispatch = useDispatch()
 
   if (interactionMode === 'view') {
     return <ViewerTitleBar className={className} style={style} />
   }
 
   return (
-    <div className={className} style={style}>
+    <div className={className} style={style} onPointerDownCapture={() => dispatch(deselectAll())}>
       <EditorTitleBar />
       <div className={styles.leftToolbar}>
         {!hideEditControls && <ImportToolbar />}

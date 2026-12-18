@@ -1,0 +1,9 @@
+.root {
+  border-radius: 0 0 var(--side-pane-border-radius) var(--side-pane-border-radius);
+
+  .empty-placeholder {
+    text-align: center;
+    padding: 48px;
+    color: var(--theme-text-disabled);
+  }
+}

@@ -5,10 +5,12 @@ import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/inde
 import { useKeyboardShortcuts } from 'tapestry-core-client/src/components/lib/hooks/use-keyboard-shortcuts'
 import { Toolbar } from 'tapestry-core-client/src/components/lib/toolbar/index'
 import { useViewportObstruction } from 'tapestry-core-client/src/components/tapestry/hooks/use-viewport-obstruction'
-import { useZoomToolbarItems } from 'tapestry-core-client/src/components/tapestry/hooks/use-zoom-toolbar-items'
+import {
+  useZoomToolbarItems,
+  useZoomToolbarSubmenu,
+} from 'tapestry-core-client/src/components/tapestry/hooks/use-zoom-toolbar-items'
 import { useTapestryPath } from '../../../hooks/use-tapestry-path'
 import { useTapestryData } from '../../../pages/tapestry/tapestry-providers'
-import { BugReportButton } from './bug-report-button'
 import styles from './styles.module.css'
 
 interface ZoomControlsProps {
@@ -33,7 +35,9 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
     ...(!hideEditControls && { KeyE: toggleMode }),
   })
 
-  const { items, closeSubmenu, selectedSubmenu } = useZoomToolbarItems(
+  const submenu = useZoomToolbarSubmenu()
+  const [selectedSubmenu, , closeSubmenu] = submenu
+  const items = useZoomToolbarItems(
     [
       'zoom-out',
       'zoom-in',
@@ -56,15 +60,8 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
         },
       },
     ],
-    [
-      <BugReportButton onClick={() => closeSubmenu()} />,
-      'separator',
-      'guide',
-      'shortcuts',
-      'separator',
-      'start-presentation',
-      'fullscreen',
-    ],
+    ['start-presentation', 'fullscreen'],
+    submenu,
   )
 
   if (screenshotMode === 'dashboard') {
@@ -76,7 +73,7 @@ export function ZoomToolbar({ className }: ZoomControlsProps) {
       wrapperRef={obstruction.ref}
       isOpen
       className={clsx(className, styles.root)}
-      onFocusOut={closeSubmenu}
+      onSubmenuFocusOut={closeSubmenu}
       selectedSubmenu={selectedSubmenu}
       items={items}
     />

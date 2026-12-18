@@ -37,7 +37,7 @@ import {
   MediaItemSource,
 } from '../../lib/media'
 import { resource } from '../../services/rest-resources'
-import { isFunction, minBy, omit } from 'lodash-es'
+import { isFunction, minBy } from 'lodash-es'
 import mime from 'mime'
 import axios, { AxiosProgressEvent } from 'axios'
 import {
@@ -73,15 +73,17 @@ import {
   LoadedRendition,
 } from 'tapestry-core-client/src/stage/controller/item-thumbnail-controller'
 import { fetchBitmap } from 'tapestry-core-client/src/lib/file'
+import { sanitizeForCopy } from '../../stage/data-transfer-handler'
+import { ItemCreateSchema } from 'tapestry-shared/src/data-transfer/resources/schemas/item'
+
+const ELEMENT_TOOLBAR_PADDING = 115
 
 export const EDITABLE_TAPESTRY_PROPS = [
   'background',
   'startView',
   'theme',
   'title',
-  'slug',
   'description',
-  'visibility',
 ] as const satisfies (keyof TapestryDto & keyof TapestryUpdateDto)[]
 export type EditableTapestryProps = (typeof EDITABLE_TAPESTRY_PROPS)[number]
 
@@ -164,6 +166,11 @@ export function assignCommentThreads(
   tapestry: WritableDraft<EditableTapestryViewModel>,
   commentThreads: CommentThreadsDto,
 ) {
+  // Contexts whose last comment was deleted are missing from the response
+  for (const model of [tapestry, ...idMapToArray(tapestry.items), ...idMapToArray(tapestry.rels)]) {
+    delete model.commentThread
+  }
+
   for (const commentThread of commentThreads.threads) {
     const { contextType, contextId } = commentThread
     if (contextType === 'item') {
@@ -202,6 +209,10 @@ export function fromTapestryDto(
   )
   const editableTapestryViewModel: EditableTapestryViewModel = {
     ...baseViewModel,
+    viewport: {
+      ...baseViewModel.viewport,
+      elementToolbarPadding: ELEMENT_TOOLBAR_PADDING,
+    },
     disableOptimizations: mode === 'edit' || deoptimize,
     screenshotMode,
     items: Object.fromEntries(tapestry.items?.map((item) => [item.id, { dto: item }]) ?? []),
@@ -222,6 +233,7 @@ export function fromTapestryDto(
     largeFiles: [],
     collectionImports: [],
     collaborators: {},
+    displaySidePane: null,
   }
 
   return produce(editableTapestryViewModel, (model) => {
@@ -259,7 +271,7 @@ export function createTextItem(text = '', tapestryId: string): TextItemCreateDto
 export function createActionButtonItem(text = '', tapestryId: string): ActionButtonItemCreateDto {
   return {
     type: 'actionButton',
-    dropShadow: false,
+    dropShadow: true,
     position: ORIGIN,
     size: itemSizes.actionButton,
     backgroundColor: userSettings.getTapestrySettings(tapestryId).textItemColor,
@@ -375,12 +387,8 @@ export function duplicateItem<I extends ItemDto>(item: I): ItemCreateDto {
   // creation. This is only a problem if the item has a custom thumbnail - it will be cloned without it. In this
   // case, however, the cloning procedure would be more complicated since the thumbnail asset itself needs to be
   // copied first and attached to the cloned item afterwards.
-  const createDto = omit(item, ['id', 'createdAt', 'updatedAt', 'tapestry', 'thumbnail'])
-  // XXX: I can't convince TypeScript that the type is correct at this point. In fact, it would be more appropriate
-  // if the return type is some kind of mapped type that returns the correct CreateDto that corresponds to the given
-  // item type I. However, I tried this approach and it also didn't work. I am force-casting it for now and hopefully
-  // we'll figure it out at some point.
-  return structuredClone(createDto) as unknown as ItemCreateDto
+  const sanitizedCopy = { ...sanitizeForCopy(item), tapestryId: item.tapestryId }
+  return structuredClone(ItemCreateSchema.parse(sanitizedCopy))
 }
 
 export async function getMediaType(source: MediaItemSource): Promise<string | null> {

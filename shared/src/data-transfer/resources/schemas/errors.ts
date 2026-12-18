@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 
 const BaseErrorNameSchema = z.literal([
   'InvalidCredentialsError',
@@ -18,6 +18,7 @@ export const ErrorReasonSchema = z.enum([
   'IANotAccessible',
   'IAAccountNotAccessible',
   'InvalidIASession',
+  'UniqueConstraintViolation',
 ])
 
 export const BaseErrorResponseSchema = z.object({
@@ -53,4 +54,4 @@ export const ErrorResponseSchema = z.discriminatedUnion('name', [
   UserDoesNotExistErrorResponseSchema,
 ])
 
-export { ZodError } from 'zod/v4'
+export { ZodError } from 'zod'

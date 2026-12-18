@@ -1,12 +1,19 @@
 import { getCopyName, IdMap, isHTTPURL, mapIds } from 'tapestry-core/src/utils.js'
 import { JobTypeMap } from './index.js'
-import { prisma } from '../db.js'
+import { prisma, Tx } from '../db.js'
 import { generateItemKey, s3Service, tapestryKey } from '../services/s3-service.js'
-import { Prisma, PrismaClient, TapestryCreateJob } from '@prisma/client'
-import { ITXClientDenyList } from '@prisma/client/runtime/library'
 import { omit, sumBy, compact } from 'lodash-es'
-import { actionMap, TapestryImportService } from '../services/tapestry-import-service.js'
+import {
+  actionMap,
+  generateSlug,
+  internalLinkMapper,
+  TapestryImportService,
+} from '../services/tapestry-import-service.js'
 import { ACTION_ITEM_TYPES } from 'tapestry-core/src/data-format/schemas/item.js'
+import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
+import { TiptapEditorService } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
+import { TEXT_ITEM_EXTENSIONS_MASK } from 'tapestry-core/src/tiptap/index.js'
+import { AnnotationExtension } from 'tapestry-core/src/tiptap/annotation-extension.js'
 
 export async function createTapestry({ tapestryCreateJobId }: JobTypeMap['create-tapestry']) {
   const job = await prisma.tapestryCreateJob.findFirstOrThrow({
@@ -111,9 +118,11 @@ async function cloneTapestry(
   title: string | null,
   description: string | null,
   userId: string,
-  tx: Omit<PrismaClient, ITXClientDenyList>,
+  tx: Tx,
 ): Promise<string> {
   const tapestryId = crypto.randomUUID()
+
+  const newTitle = title ?? getCopyName(tapestry.title)
 
   const createInput: Prisma.TapestryCreateInput = {
     ...omit(
@@ -134,8 +143,8 @@ async function cloneTapestry(
       'galleryPosition',
     ),
     id: tapestryId,
-    slug: tapestryId,
-    title: title ?? getCopyName(tapestry.title),
+    slug: await generateSlug(tx, userId, newTitle, tapestryId),
+    title: newTitle,
     description,
     owner: { connect: { id: userId } },
     parent: { connect: { id: tapestry.id } },
@@ -146,11 +155,7 @@ async function cloneTapestry(
   return tapestryId
 }
 
-async function cloneGroups(
-  groups: Prisma.GroupGetPayload<null>[],
-  newTapestryId: string,
-  tx: Omit<PrismaClient, ITXClientDenyList>,
-) {
+async function cloneGroups(groups: Prisma.GroupGetPayload<null>[], newTapestryId: string, tx: Tx) {
   const newGroups = await tx.group.createManyAndReturn({
     data: groups.map((group) => ({
       ...omit(group, ['id', 'createdAt', 'updatedAt', 'tapestryId']),
@@ -162,10 +167,7 @@ async function cloneGroups(
   return mapIds(groups, newGroups)
 }
 
-async function cloneImageAssets(
-  imageAssetIds: string[],
-  tx: Omit<PrismaClient, ITXClientDenyList>,
-): Promise<IdMap<string>> {
+async function cloneImageAssets(imageAssetIds: string[], tx: Tx): Promise<IdMap<string>> {
   const newImageAssetIds = await tx.imageAsset.createManyAndReturn({
     data: imageAssetIds.map(() => ({})),
     select: { id: true },
@@ -191,7 +193,7 @@ async function cloneImageAssets(
 async function cloneItems(
   items: Prisma.ItemGetPayload<null>[],
   newTapestryId: string,
-  tx: Omit<PrismaClient, ITXClientDenyList>,
+  tx: Tx,
   groupIdMap: IdMap<string>,
   thumbnailIdMap: IdMap<string>,
 ): Promise<IdMap<string>> {
@@ -219,6 +221,13 @@ async function cloneItems(
       groupId: groupIdMap[item.groupId ?? ''],
       tapestryId: newTapestryId,
       thumbnailId: thumbnailIdMap[item.thumbnailId ?? ''],
+      text:
+        item.type === 'text'
+          ? new TiptapEditorService(item.text ?? '', TEXT_ITEM_EXTENSIONS_MASK)
+              .unsetMark(AnnotationExtension.name)
+              .updateLinks(internalLinkMapper(itemIdMap, groupIdMap))
+              .toHTML()
+          : item.text,
     })),
   })
 
@@ -228,7 +237,7 @@ async function cloneItems(
 async function cloneRels(
   rels: Prisma.RelGetPayload<null>[],
   newTapestryId: string,
-  tx: Omit<PrismaClient, ITXClientDenyList>,
+  tx: Tx,
   itemIdMap: IdMap<string>,
 ) {
   await tx.rel.createMany({

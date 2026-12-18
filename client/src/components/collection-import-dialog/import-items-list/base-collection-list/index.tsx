@@ -1,6 +1,6 @@
 import clsx from 'clsx'
 import { compact } from 'lodash-es'
-import { CSSProperties, ReactNode, RefObject, useMemo, useRef, useState } from 'react'
+import { CSSProperties, ReactNode, RefObject, useMemo, useState } from 'react'
 import { intlFormat } from 'date-fns'
 import { Icon, IconName } from 'tapestry-core-client/src/components/lib/icon/index'
 import { Checkbox } from 'tapestry-core-client/src/components/lib/checkbox'
@@ -10,7 +10,7 @@ import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { ItemCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/item'
 import { LazyList, LazyListProps, WithId } from '../../../lazy-list'
-import { LazyListLoader } from '../../../lazy-list/lazy-list-loader'
+import { LazyListLoader, LazyListRequestItems } from '../../../lazy-list/lazy-list-loader'
 import { LoadingLogoIcon } from '../../../loading-logo-icon'
 import { ImageLoader } from '../../image-loader'
 import { CreateItemsFromSelection, MAX_SELECTION } from '../..'
@@ -102,6 +102,32 @@ function renderColumnValue(
   }
 }
 
+// Caches everything fetched so far, indexed by absolute position, so autoReload's periodic
+// re-request of an already-loaded window is served from here instead of hitting the rate-limited
+// external APIs again. Assumes the list only ever requests sequential windows (no gaps).
+class CachedItemsRequest<T> {
+  readonly items: T[] = []
+  private total: number | undefined
+
+  constructor(private readonly requestItems: LazyListRequestItems<T>) {}
+
+  request: LazyListRequestItems<T> = async (skip, limit, signal) => {
+    const cachedWindow = this.items.slice(skip, skip + limit)
+    if (this.total !== undefined && cachedWindow.length === limit) {
+      return { skip, total: this.total, data: cachedWindow }
+    }
+
+    const response = await this.requestItems(skip, limit, signal)
+    this.total = response.total
+
+    response.data.forEach((item, i) => {
+      this.items[skip + i] = item
+    })
+
+    return response
+  }
+}
+
 export interface BaseCollectionListProps<T extends WithId> extends Pick<
   LazyListProps<T>,
   'requestItems' | 'windowSize' | 'loadingEdgeProximity' | 'autoReload'
@@ -142,37 +168,13 @@ export function BaseCollectionList<T extends WithId>({
   const state = useObservable(listLoader)
   const total = state?.total
 
-  // Cache of everything fetched so far, indexed by absolute position, so autoReload's periodic
-  // re-request of an already-loaded window is served from here instead of hitting the rate-limited
-  // external APIs again. Assumes the list only ever requests sequential windows (no gaps).
-  const cacheRef = useRef<T[]>([])
-
-  const cachedRequestItems = useMemo(() => {
-    let finalTotal: number | undefined
-
-    return async (skip: number, limit: number, signal: AbortSignal) => {
-      const cache = cacheRef.current
-      const cachedWindow = cache.slice(skip, skip + limit)
-      if (finalTotal !== undefined && cachedWindow.length === limit) {
-        return { skip, total: finalTotal, data: cachedWindow }
-      }
-
-      const response = await requestItems(skip, limit, signal)
-      finalTotal = response.total
-
-      response.data.forEach((item, i) => {
-        cache[skip + i] = item
-      })
-
-      return response
-    }
-  }, [requestItems])
+  // A new cache for every requestItems, so items of a previous query are never reused.
+  const cachedRequest = useMemo(() => new CachedItemsRequest(requestItems), [requestItems])
 
   // Reassigned every render (not just once) so it always reflects the latest selection -- same
   // "keep a ref synced" pattern as usePropRef.
   createItemsFromSelectionRef.current = async () => {
-    const cache = cacheRef.current
-    const items = [...selectedIndices].sort((a, b) => a - b).map((i) => cache[i])
+    const items = [...selectedIndices].sort((a, b) => a - b).map((i) => cachedRequest.items[i])
     return compact(await Promise.all(items.map(toTapestryItem)))
   }
 
@@ -182,10 +184,10 @@ export function BaseCollectionList<T extends WithId>({
 
   // The list loads only its first page up front, so selecting all may need to fetch more items.
   const { trigger: selectAllItems, loading: selectingAll } = useAsyncAction(async ({ signal }) => {
-    if (cacheRef.current.length < maxSelectable) {
-      await cachedRequestItems(0, maxSelectable, signal)
+    if (cachedRequest.items.length < maxSelectable) {
+      await cachedRequest.request(0, maxSelectable, signal)
     }
-    const count = Math.min(cacheRef.current.length, maxSelectable)
+    const count = Math.min(cachedRequest.items.length, maxSelectable)
     selectItems(Array.from({ length: count }, (_, i) => i))
   })
 
@@ -228,7 +230,7 @@ export function BaseCollectionList<T extends WithId>({
       )}
       <LazyList
         {...lazyListProps}
-        requestItems={cachedRequestItems}
+        requestItems={cachedRequest.request}
         onLoaderInitialized={setListLoader}
         header={
           mdOrLess ? (

@@ -1,25 +1,43 @@
-import { lazy, memo, Suspense } from 'react'
+import { lazy, memo, Suspense, useState } from 'react'
+import type { CloverStatus } from '@nulib/clover'
+import type { DefaultProps } from '@nulib/clover/templates'
 import { TapestryElementComponentProps, useTapestryConfig } from '../..'
 import { IiifItem as IiifItemDto } from 'tapestry-core/src/data-format/schemas/item'
 import { ItemPlaceholder } from '../../item-placeholder'
 import { ItemLoadingSpinner } from '../../item-loading-spinner'
 import { getPrimaryThumbnail } from '../../../../view-model/utils'
+import '@nulib/clover/styles.css'
 import styles from './styles.module.css'
 
-// Do not pass Clover's id or manifestId props. Each one replaces iiifContent instead of
-// identifying the instance.
-const CloverViewer = lazy(() => import('@samvera/clover-iiif/viewer'))
+// Clover's Viewer with its Default template, loaded together so the template doesn't cost a
+// second round trip after the viewer chunk arrives.
+const CloverViewer = lazy(async () => {
+  const [{ Viewer }, { Default }] = await Promise.all([
+    import('@nulib/clover/viewer'),
+    import('@nulib/clover/templates'),
+  ])
+  return {
+    default: (props: DefaultProps) => <Viewer template={Default} {...props} />,
+  }
+})
+
+// Every panel section except "search": some declared search services make Clover's
+// content-search probe fail.
+const PANEL_SECTIONS = [
+  'about',
+  'targets',
+  'collection',
+  'contents',
+  'map',
+  'transcript',
+  'annotations',
+] as const
 
 export const IiifItemViewer = memo(({ id }: TapestryElementComponentProps) => {
   const { useStoreData } = useTapestryConfig()
   const dto = useStoreData(`items.${id}.dto`) as IiifItemDto
   const hasBeenActive = useStoreData(`items.${id}.hasBeenActive`)
-
-  // Clover instantiates this itself, with no props, in place of its own plain "Loading"
-  // text -- defined here to close over `id`.
-  function IiifLoadingSpinner() {
-    return <ItemLoadingSpinner itemId={id} />
-  }
+  const [status, setStatus] = useState<CloverStatus>('idle')
 
   if (!hasBeenActive) {
     return (
@@ -31,42 +49,28 @@ export const IiifItemViewer = memo(({ id }: TapestryElementComponentProps) => {
     )
   }
 
+  const loading = status === 'idle' || status === 'loading'
+
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-loading={loading || undefined}>
       <Suspense fallback={<ItemLoadingSpinner itemId={id} />}>
         <CloverViewer
           iiifContent={dto.source}
-          options={{
-            canvasHeight: '100%',
-            showTitle: false,
-            showIIIFBadge: false,
-            showDownload: false,
-            informationPanel: { open: false, renderContentSearch: false },
-            // Some declared search services crash Clover's content-search probe.
-            showMediaSearch: false,
-            withCredentials: false,
-            // A deep-zoom image sits on a fixed, opaque backdrop, not a themed one.
-            background: '#fff',
-            canvasBackgroundColor: '#fff',
-            // Clover defaults <video>/<audio> to crossOrigin="anonymous", which requires a
-            // real Access-Control-Allow-Origin on the final response (after any redirect).
-            // Some real-world sources send CORS on their redirect but not on the file itself
-            // -- e.g. archive.org's own /download/ redirect does, but the datanode host it
-            // redirects to doesn't for at least .mp4 (verified: it does for .ogv on the same
-            // host). Dropping crossOrigin lets ordinary, non-CORS media playback work against
-            // sources like that, at the cost of cross-origin WebVTT captions (which do need
-            // crossOrigin) not working -- an acceptable trade for AV playback over captions.
-            crossOrigin: undefined,
-            customLoadingComponent: IiifLoadingSpinner,
-            openSeadragon: {
-              crossOriginPolicy: 'Anonymous',
-              ajaxWithCredentials: false,
-              homeFillsViewer: true,
-              showNavigator: false,
-            },
-          }}
+          onStatusChange={setStatus}
+          fill
+          header={false}
+          download={false}
+          defaultPanelOpen={false}
+          panelSections={PANEL_SECTIONS}
+          // Don't share one remembered panel width across every IIIF item via localStorage.
+          storageKey={false}
+          // Let a single-finger drag pan the image, as in Clover 3. The tapestry canvas
+          // around it isn't a scrolling page.
+          gestures={{ cooperative: false }}
         />
       </Suspense>
+      {/* Clover's own loading mark (three dots) is hidden in favour of Tapestry's spinner. */}
+      {loading && <ItemLoadingSpinner itemId={id} />}
     </div>
   )
 })

@@ -1,5 +1,5 @@
 import '@dotenvx/dotenvx/config'
-import z from 'zod/v4'
+import z from 'zod'
 import { deepFreeze } from 'tapestry-core/src/utils.js'
 import { OptionalInt, Port } from 'tapestry-core/src/data-format/schemas/common'
 

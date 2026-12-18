@@ -1,0 +1,30 @@
+.root {
+  &.hide-annotations {
+    :global(.content) {
+      :global(.tiptap) {
+        :global(span[data-annotation-id]) {
+          background-color: unset;
+          cursor: unset;
+        }
+      }
+    }
+  }
+
+  &:not(.hide-annotations) {
+    .focused-annotation {
+      background-color: var(--color-warning-500);
+      text-decoration: underline solid 2px var(--theme-background-brand);
+      text-underline-offset: 4px;
+    }
+  }
+
+  .pending-annotation {
+    background-color: var(--color-primary-100);
+  }
+}
+
+.empty-outline {
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--border-radius);
+  box-sizing: border-box;
+}

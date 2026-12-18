@@ -4,8 +4,11 @@ import { RESTResourceImpl } from './base-resource.js'
 import { canViewTapestry } from './tapestries.js'
 import { max } from 'lodash-es'
 import { serialize } from '../transformers/index.js'
-import { CommentThreadDto } from 'tapestry-shared/src/data-transfer/resources/dtos/comment-threads.js'
-import { Prisma } from '@prisma/client'
+import {
+  CommentThreadDto,
+  ItemCommentThreadDto,
+} from 'tapestry-shared/src/data-transfer/resources/dtos/comment-threads.js'
+import { Prisma } from '../../prisma/generated/prisma/client.js'
 
 async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
   tapestryId: string,
@@ -16,7 +19,9 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
     deletedAt: null,
     ...(contextType === 'tapestry'
       ? { tapestryId, contextType }
-      : { [contextType]: { tapestryId }, contextType }),
+      : contextType === 'item'
+        ? { item: { tapestryId }, contextType: { in: ['item', 'itemAnnotation'] } }
+        : { [contextType]: { tapestryId }, contextType }),
   }
 
   const initialComments = await prisma.comment.findMany({
@@ -40,7 +45,41 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
     where,
   })
 
-  return await Promise.all(
+  const inlineCommentsCount: Record<string, number | undefined> = {}
+  const highlightsCount: Record<string, number | undefined> = {}
+  let highlightOnlyThreads: ItemCommentThreadDto[] = []
+
+  if (contextType === 'item') {
+    const inlineCommentsCountsResult = await prisma.comment.groupBy({
+      by: ['itemId'],
+      _count: true,
+      where: { AND: [where, { contextType: 'itemAnnotation' }] },
+    })
+    inlineCommentsCountsResult.forEach((c) => (inlineCommentsCount[c.itemId ?? ''] = c._count))
+
+    const highlights = await prisma.itemAnnotation.groupBy({
+      by: ['itemId'],
+      _count: true,
+      _min: { createdAt: true },
+      _max: { updatedAt: true },
+      where: { isHighlight: true, item: { tapestryId } },
+    })
+    highlights.forEach((h) => (highlightsCount[h.itemId] = h._count))
+
+    highlightOnlyThreads = highlights
+      .filter((h) => !initialComments.some((c) => c.itemId === h.itemId))
+      .map((h) => ({
+        id: h.itemId,
+        createdAt: h._min.createdAt!,
+        updatedAt: h._max.updatedAt!,
+        size: h._count,
+        contextType: 'item',
+        contextId: h.itemId,
+        inlineCommentsCount: h._count,
+      }))
+  }
+
+  const commentThreads = await Promise.all(
     initialComments.map(
       async (firstComment) =>
         ({
@@ -48,12 +87,21 @@ async function loadCommentThreads<T extends 'tapestry' | 'item' | 'rel'>(
           createdAt: firstComment.createdAt,
           updatedAt: latestComments.find((c) => c[idField] === firstComment[idField])!.updatedAt,
           firstComment: await serialize('Comment', firstComment),
-          size: threadSizes.find((t) => t[idField] === firstComment[idField])!._count,
+          size:
+            threadSizes.find((t) => t[idField] === firstComment[idField])!._count +
+            (highlightsCount[firstComment.itemId ?? ''] ?? 0),
           contextType,
           contextId: firstComment[idField]!,
+          inlineCommentsCount:
+            contextType === 'item'
+              ? (inlineCommentsCount[firstComment.itemId ?? ''] ?? 0) +
+                (highlightsCount[firstComment.itemId ?? ''] ?? 0)
+              : undefined,
         }) as CommentThreadDto & { contextType: T },
     ),
   )
+
+  return [...commentThreads, ...(highlightOnlyThreads as typeof commentThreads)]
 }
 
 export const commentThreads: RESTResourceImpl<Resources['commentThreads'], never> = {

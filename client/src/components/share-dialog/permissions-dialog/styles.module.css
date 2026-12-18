@@ -1,0 +1,37 @@
+.root:global(.modal) {
+  min-width: 0;
+  max-height: calc(100% - 300px);
+
+  :global(.modal-wrapper) {
+    width: 550px;
+  }
+
+  .title-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .people-with-access-list {
+    padding: 20px 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .people-with-access-list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .people-with-access-list-row-avatar-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+
+  .permissions-option-title {
+    font-weight: 600;
+  }
+}

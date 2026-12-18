@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { InvalidCredentialsError, ServerError } from '../../errors'
 
 export const BaseTokenResponseSchema = z.object({

@@ -1,4 +1,4 @@
-import z from 'zod/v4'
+import z from 'zod'
 import { IdentifiableSchema, HexColorSchema } from './common.js'
 
 export const GroupSchema = z

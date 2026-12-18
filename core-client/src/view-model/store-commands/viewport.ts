@@ -274,9 +274,12 @@ export function focusItems(
     }
     const minScale = getMinScale(viewport, allItems)
     const focusRect = itemsFocusRect(viewport, items, minScale)
-    const viewportOrigin = addToolbarPadding ? { x: 0, y: ELEMENT_TOOLBAR_PADDING } : ORIGIN
+
+    const elementToolbarPadding =
+      store.get('viewport.elementToolbarPadding') ?? ELEMENT_TOOLBAR_PADDING
+    const viewportOrigin = addToolbarPadding ? { x: 0, y: elementToolbarPadding } : ORIGIN
     const viewportSize = addToolbarPadding
-      ? { width: viewport.size.width, height: viewport.size.height - ELEMENT_TOOLBAR_PADDING }
+      ? { width: viewport.size.width, height: viewport.size.height - elementToolbarPadding }
       : viewport.size
     const viewportRect = new Rectangle(viewportOrigin, viewportSize)
     const centralAnchor = { x: viewport.size.width / 2, y: viewport.size.height / 2 }

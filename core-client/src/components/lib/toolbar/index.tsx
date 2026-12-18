@@ -116,7 +116,8 @@ export interface ToolbarProps {
   className?: string
   direction?: Direction
   style?: CSSProperties
-  onFocusOut?: (source: HTMLElement, target: HTMLElement) => void
+  // Called on a click/drag outside the toolbar, Escape or a press on a non-submenu button inside it
+  onSubmenuFocusOut?: (source: HTMLElement, target: HTMLElement) => void
   wrapperRef?: Ref<HTMLDivElement | null>
 }
 
@@ -127,10 +128,10 @@ export function Toolbar({
   direction = 'row',
   selectedSubmenu,
   style,
-  onFocusOut,
+  onSubmenuFocusOut,
   wrapperRef,
 }: ToolbarProps) {
-  const ref = useOutsideClick<HTMLDivElement>(onFocusOut)
+  const ref = useOutsideClick<HTMLDivElement>(onSubmenuFocusOut)
 
   if (!isOpen) {
     return null
@@ -139,7 +140,18 @@ export function Toolbar({
     typeof selectedSubmenu === 'string' ? selectedSubmenu.split('.') : selectedSubmenu
 
   return (
-    <div className={clsx(styles.root, className)} style={style} ref={ref}>
+    <div
+      className={clsx(styles.root, className)}
+      style={style}
+      ref={ref}
+      onPointerDownCapture={(event) => {
+        // Close the open submenu when another button of the same toolbar is pressed
+        const target = event.target as HTMLElement
+        if (openSubmenu?.[0] && !target.closest('.submenu-item')) {
+          onSubmenuFocusOut?.(event.currentTarget, target)
+        }
+      }}
+    >
       <div
         className={clsx(styles.wrapper, { [styles.column]: direction === 'column' }, 'wrapper')}
         data-captures-pointer-events

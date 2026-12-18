@@ -6,6 +6,13 @@ import { CSSProperties, ReactNode, useRef, useState } from 'react'
 import { isMobile } from '../../../../lib/user-agent'
 import { createPortal } from 'react-dom'
 
+export interface MediaMarker {
+  id: string
+  time: number
+  shape: 'circle' | 'diamond'
+  isActive?: boolean
+}
+
 interface ControlBarProps {
   isOpen: boolean
   className?: string
@@ -24,6 +31,8 @@ interface ControlBarProps {
   isFullscreen: boolean
   mediaId: string
   scale?: number
+  markers?: MediaMarker[]
+  onMarkerClick?: (id: string) => void
 }
 
 const PLAYBACK_RATES = [4, 2, 1.5, 1, 0.5]
@@ -48,6 +57,8 @@ export function ControlBar({
   isFullscreen,
   mediaId,
   scale,
+  markers = [],
+  onMarkerClick,
 }: ControlBarProps) {
   function formatTime(seconds: number): string {
     if (isNaN(seconds)) {
@@ -109,7 +120,7 @@ export function ControlBar({
   const volumeSubmenuRef = useRef<HTMLInputElement>(null)
   const playbackRateSubmenuRef = useRef<HTMLDivElement>(null)
 
-  const onFocusOut = (_source: HTMLElement, target: HTMLElement) => {
+  const onSubmenuFocusOut = (_source: HTMLElement, target: HTMLElement) => {
     if (
       volumeSubmenuRef.current?.contains(target) ||
       playbackRateSubmenuRef.current?.contains(target)
@@ -181,16 +192,29 @@ export function ControlBar({
       submenu: [submenuPortal(volumeSubmenu)],
     },
     <div className={styles.progress}>
-      <input
-        type="range"
-        id="progress"
-        min={0}
-        max={duration || 0}
-        value={currentTime}
-        step={0.1}
-        onChange={(e) => onSeek(Number(e.target.value))}
-        className={styles.progressSlider}
-      />
+      <div className={styles.progressTrack}>
+        <input
+          type="range"
+          id="progress"
+          min={0}
+          max={duration || 0}
+          value={currentTime}
+          step={0.1}
+          onChange={(e) => onSeek(Number(e.target.value))}
+          className={styles.progressSlider}
+        />
+        {duration > 0 &&
+          markers.map(({ id, time, shape, isActive }) => (
+            <button
+              key={id}
+              type="button"
+              aria-label={`Inline comment at ${formatTime(time)}`}
+              className={clsx(styles.marker, styles[shape], { [styles.active]: isActive })}
+              style={{ '--marker-position': Math.min(time / duration, 1) } as CSSProperties}
+              onClick={() => onMarkerClick?.(id)}
+            />
+          ))}
+      </div>
       <span>
         {formatTime(currentTime)} / {formatTime(duration)}
       </span>
@@ -235,7 +259,7 @@ export function ControlBar({
     <Toolbar
       isOpen={isOpen}
       className={clsx(className, styles.root)}
-      onFocusOut={onFocusOut}
+      onSubmenuFocusOut={onSubmenuFocusOut}
       selectedSubmenu={selectedSubmenu}
       items={items}
     />
