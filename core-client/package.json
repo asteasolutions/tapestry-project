@@ -35,7 +35,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-modal": "^3.16.3",
-    "react-pdf": "^10.2.0",
+    "react-pdf": "^11.1.0",
     "react-router": "^7.18.7",
     "tapestry-core": "^1.0.0",
     "video.js": "^8.23.4",

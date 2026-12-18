@@ -188,6 +188,7 @@ export function PdfItemViewer({
     <>
       {hasBeenActive && (
         <Document
+          suspense={false}
           file={dto.source}
           onLoadSuccess={setPDFDocument}
           className={styles.root}

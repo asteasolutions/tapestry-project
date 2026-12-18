@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => {
       svgr(),
       patchCssModules({ generateSourceTypes: true }),
       viteStaticCopy({
-        targets: [{ src: pdfWasmDir, dest: '' }],
+        targets: [{ src: `${pdfWasmDir}/*`, dest: 'wasm', rename: { stripBase: true } }],
       }),
       // Not importing src/config.ts here since it can only be evaluated on the frontend
       env.VITE_AUTH_PROVIDERS.toLowerCase().includes('bluesky') &&

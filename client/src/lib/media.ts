@@ -116,7 +116,7 @@ export async function getVideoItemSize(source: MediaItemSource | Size): Promise<
 }
 
 async function getPDFPageSize(source: MediaItemSource): Promise<Size> {
-  const doc = await pdfjs.getDocument(mediaSourceToSrc(source)).promise
+  const doc = await pdfjs.getDocument({ url: mediaSourceToSrc(source) }).promise
   return (await doc.getPage(1)).getViewport({ scale: 1 })
 }
 
