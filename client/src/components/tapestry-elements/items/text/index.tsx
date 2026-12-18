@@ -176,7 +176,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     {},
     omit(TEXT_ITEM_EXTENSIONS_MASK, 'annotation'),
     // removes the annotation from the mask
-    screenshotMode ? {} : { annotation: TEXT_ITEM_EXTENSIONS_MASK.annotation },
+    screenshotMode || isMobile ? {} : { annotation: TEXT_ITEM_EXTENSIONS_MASK.annotation },
   )
 
   const formattingControls = richTextEditorToolbar({

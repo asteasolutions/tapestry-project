@@ -197,7 +197,8 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
         onDocumentLoaded={setPDFDocument}
         apiRef={pdfApi}
         renderPageOverlay={(pageNumber) =>
-          !screenshotMode && (
+          !screenshotMode &&
+          !isMobile && (
             <PdfAnnotationLayer
               regions={annotationsHidden ? [] : (regionsByPage[pageNumber] ?? [])}
               focusedAnnotationId={focusedAnnotationId}
