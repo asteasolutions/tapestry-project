@@ -50,6 +50,11 @@ const maxSizeByType: Partial<Record<ItemType, Size>> = {
   text: { height: 4000, width: 4000 },
 }
 
+const minSizeByType: Partial<Record<ItemType, Size>> = {
+  audio: { width: 240, height: MIN_ITEM_SIZE.height },
+  video: { width: 240, height: MIN_ITEM_SIZE.height },
+}
+
 export interface ResizeOptions {
   snapToGrid?: boolean
   forceLockAspectRatio?: boolean
@@ -312,10 +317,11 @@ export class ItemResizeManager {
     const minItemSizes: Size[] = []
     return [
       updateTransformTargets(this.resizeTarget, (item) => {
+        const minSize = minSizeByType[item.dto.type] ?? MIN_ITEM_SIZE
         item.resizeState!.minSize =
           this.shouldLockAspectRatio(item) || forceLockAspectRatio
-            ? outerFit(item.resizeState!.initialBounds.size, MIN_ITEM_SIZE)
-            : MIN_ITEM_SIZE
+            ? outerFit(item.resizeState!.initialBounds.size, minSize)
+            : minSize
         minItemSizes.push(item.resizeState!.minSize)
 
         const maxSize = maxSizeByType[item.dto.type] ?? MAX_ITEM_SIZE

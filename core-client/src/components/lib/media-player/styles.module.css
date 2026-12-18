@@ -20,23 +20,17 @@
   object-fit: contain;
 }
 
-.root:not(.audio-only) .control-bar {
+.root .control-bar {
   right: auto;
-  width: min(100%, var(--control-bar-width, 100%));
+  width: calc(100% / var(--control-bar-scale, 1));
   transform: scale(var(--control-bar-scale, 1));
   transform-origin: 0 100%;
-}
-
-.root:not(.audio-only):fullscreen .control-bar {
-  width: 100%;
-  transform: none;
 }
 
 .audio-only {
   position: relative;
   display: flex;
   width: 100%;
-  min-width: 360px;
 }
 
 .audio-only:has(.control-bar) {

@@ -39,6 +39,7 @@ interface ControlBarProps {
 const PLAYBACK_RATES = [4, 2, 1.5, 1, 0.5]
 
 export const CONTROL_BAR_WIDTH = 700
+export const CONTROL_BAR_MIN_WIDTH = 480
 
 export function ControlBar({
   isOpen = true,
@@ -99,7 +100,7 @@ export function ControlBar({
     ? document.fullscreenElement
     : document.querySelector(`[data-model-id="${mediaId}"]`)
 
-  const isScaled = scale !== undefined && !isFullscreen
+  const isScaled = scale !== undefined
 
   const submenuPortal = (submenu: ReactNode) =>
     portal &&
@@ -111,7 +112,6 @@ export function ControlBar({
           isScaled
             ? ({
                 '--control-bar-scale': scale,
-                '--control-bar-width': `${CONTROL_BAR_WIDTH}px`,
               } as CSSProperties)
             : undefined
         }

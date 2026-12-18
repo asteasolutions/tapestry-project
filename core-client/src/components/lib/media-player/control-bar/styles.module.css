@@ -96,7 +96,7 @@
   }
 
   &.scaled {
-    width: min(100%, var(--control-bar-width));
+    width: calc(100% / var(--control-bar-scale));
     transform: scale(var(--control-bar-scale));
     transform-origin: 0 100%;
   }

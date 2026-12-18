@@ -1,8 +1,8 @@
-import { isEqual } from 'lodash-es'
+import { clamp, isEqual } from 'lodash-es'
 import { useRef, useState, CSSProperties, useEffect, RefObject, useImperativeHandle } from 'react'
 import { usePropRef } from '../hooks/use-prop-ref'
 import styles from './styles.module.css'
-import { CONTROL_BAR_WIDTH, ControlBar, MediaMarker } from './control-bar'
+import { CONTROL_BAR_MIN_WIDTH, CONTROL_BAR_WIDTH, ControlBar, MediaMarker } from './control-bar'
 import clsx from 'clsx'
 import { Id } from 'tapestry-core/src/data-format/schemas/common'
 import { Icon } from '../icon'
@@ -12,6 +12,9 @@ import { getItemOverlayScale } from '../../../view-model/utils'
 type ComponentType = 'video' | 'audio'
 type MediaElement<T extends ComponentType> = T extends 'video' ? HTMLVideoElement : HTMLAudioElement
 type MediaEvent<T extends ComponentType> = React.SyntheticEvent<MediaElement<T>>
+
+const PLAY_BUTTON_MIN_SIDE = 300
+const FULLSCREEN_MAX_SCALE = 1.5
 
 export interface MediaOptions {
   autoplay?: boolean | 'muted' | 'play' | 'any'
@@ -80,7 +83,23 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
   const [volume, setVolume] = useState<number>(1)
   const [playbackRate, setPlaybackRate] = useState<number>(1)
   const isAudio = component === 'audio' || options.audioOnlyMode
-  const controlBarScale = !isAudio && size ? Math.max(size.width / CONTROL_BAR_WIDTH, 1) : undefined
+  const [isFullscreen, setIsFullscreen] = useState(false)
+
+  const scaleSize = isFullscreen ? { width: innerWidth, height: innerHeight } : size
+  const maxScale = isFullscreen ? FULLSCREEN_MAX_SCALE : Infinity
+  const controlBarScale = scaleSize
+    ? Math.min(
+        scaleSize.width / clamp(scaleSize.width, CONTROL_BAR_MIN_WIDTH, CONTROL_BAR_WIDTH),
+        maxScale,
+      )
+    : undefined
+  const playButtonScale = scaleSize
+    ? Math.min(
+        getItemOverlayScale(scaleSize),
+        Math.min(scaleSize.width, scaleSize.height) / PLAY_BUTTON_MIN_SIDE,
+        maxScale,
+      )
+    : undefined
 
   const autoStop = useRef(!!stopTime)
   const [currentPlaybackInterval, setCurrentPlaybackInterval] = useState({ startTime, stopTime })
@@ -204,7 +223,6 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
     }
   }
 
-  const [isFullscreen, setIsFullscreen] = useState(false)
   useEffect(() => {
     const onFullscreenChange = () => {
       const fullscreenContainer = mediaRef.current?.parentElement
@@ -297,7 +315,9 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
           {!isPlaying && (
             <div
               className={styles.playButton}
-              style={{ transform: size ? `scale(${getItemOverlayScale(size)})` : undefined }}
+              style={{
+                transform: playButtonScale ? `scale(${playButtonScale})` : undefined,
+              }}
             >
               <Icon icon="play_arrow" filled />
             </div>
@@ -310,7 +330,6 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
           controlBarScale !== undefined
             ? ({
                 '--control-bar-scale': controlBarScale,
-                '--control-bar-width': `${CONTROL_BAR_WIDTH}px`,
               } as CSSProperties)
             : undefined
         }
