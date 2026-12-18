@@ -35,7 +35,7 @@
   .cards {
     display: grid;
     gap: 20px;
-    grid-template-columns: repeat(var(--column-count), 1fr);
+    grid-template-columns: repeat(var(--column-count), minmax(0, 1fr));
 
     @media screen and (width <= 600px) {
       grid-template-columns: minmax(200px, 375px);
