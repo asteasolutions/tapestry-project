@@ -12,6 +12,7 @@ import { useSession } from '../../../layouts/session'
 import { useDispatch, useTapestryData } from '../../../pages/tapestry/tapestry-providers'
 import { setSnackbar } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { CommentButton } from '../../comment-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { JoinTapestriesModal } from '../../join-tapestries-modal'
 import { ShareDialog } from '../../share-dialog'
 import { UserMenu } from '../../user-menu'
@@ -71,7 +72,7 @@ export function UserToolbar({ className }: UserToolbarProps) {
           //   ),
           //   tooltip: { side: 'bottom', children: 'Ask Gemini' },
           // },
-          {
+          !isMobile && {
             element: (
               <CommentButton count={commentThread?.size} type={EditorSidePaneType.Discussion} />
             ),

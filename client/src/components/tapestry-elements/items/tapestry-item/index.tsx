@@ -14,6 +14,7 @@ import { itemUpload } from '../../../../services/item-upload'
 import { UploadingPlaceholder } from '../../../uploading-placeholder'
 import { ResizeHandles } from '../../resize-handles'
 import { CommentsIndicator } from '../comments-indicator'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import styles from './styles.module.css'
 
 export interface TapestryItemProps {
@@ -36,7 +37,8 @@ export function TapestryItem({ id, children, halo, commentsIndicatorActions }: T
 
   const isContentInteractive = id === interactiveElement?.modelId
   const commentsCount = useTapestryData(`items.${id}.commentThread`)?.size ?? 0
-  const showCommentsIndicator = !screenshotMode && (isContentInteractive || commentsCount > 0)
+  const showCommentsIndicator =
+    !isMobile && !screenshotMode && (isContentInteractive || commentsCount > 0)
 
   const { reload } = useTapestryDataSyncCommands()
   const shouldLoadAnnotations =

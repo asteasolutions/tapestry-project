@@ -45,6 +45,7 @@ import { DataTransferHandler } from '../../../stage/data-transfer-handler'
 import { CopyLinkButton } from '../copy-link-button'
 import { EditorElementToolbar, EditorElementToolbarProps } from '../editor-element-toolbar'
 import { ChangeThumbnailButton, ChangeThumbnailDialog } from './change-thumbnail-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import styles from './styles.module.css'
 
 // leaves space for the comments indicator above the item
@@ -127,7 +128,7 @@ export function ItemToolbar({
         selectedSubmenu={selectedSubmenu}
         style={{ cursor: 'auto' }}
         elementBounds={new Rectangle(dto).expand(ACTIVE_ITEM_BORDER_WIDTH)}
-        toolbarOffset={ITEM_TOOLBAR_OFFSET}
+        toolbarOffset={isMobile ? undefined : ITEM_TOOLBAR_OFFSET}
         {...props}
       />
       {ui}

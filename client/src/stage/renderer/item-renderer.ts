@@ -10,6 +10,7 @@ import {
   CommentsIndicatorContainerState,
 } from './comments-indicator-container'
 import { Point } from 'tapestry-core/src/lib/geometry'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
 import { TapestryViewModel } from 'tapestry-core-client/src/view-model'
 import {
@@ -88,7 +89,7 @@ export class EditorItemRenderer<T extends EditableItemViewModel> extends ItemRen
       shouldDisplayDom(state, state.viewModel) ||
       (hasPersistedState(state.viewModel) && displayPersistedState)
 
-    if (indicatorState.commentsCount === 0 || this.screenshotMode || isDisplayedInDom) {
+    if (isMobile || indicatorState.commentsCount === 0 || this.screenshotMode || isDisplayedInDom) {
       if (!this.commentsIndicator) {
         return
       }

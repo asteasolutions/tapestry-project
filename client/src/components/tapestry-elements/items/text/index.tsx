@@ -35,6 +35,7 @@ import styles from './styles.module.css'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 import { isHtmlEmpty } from 'tapestry-core-client/src/lib/dom'
 import clsx from 'clsx'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 
 const BACKGROUND_COLORS: Record<LiteralColor, string> = COLOR_PRESETS
 
@@ -175,7 +176,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
     {},
     omit(TEXT_ITEM_EXTENSIONS_MASK, 'annotation'),
     // removes the annotation from the mask
-    screenshotMode ? {} : { annotation: TEXT_ITEM_EXTENSIONS_MASK.annotation },
+    screenshotMode || isMobile ? {} : { annotation: TEXT_ITEM_EXTENSIONS_MASK.annotation },
   )
 
   const formattingControls = richTextEditorToolbar({
@@ -320,7 +321,7 @@ export const TextItem = memo(({ id }: TapestryItemProps) => {
           },
         }}
       />
-      {!isEditMode && extensionsMask.annotation && user && (
+      {!isMobile && !isEditMode && extensionsMask.annotation && user && (
         <AnnotationBubbleMenu editorAPI={editorAPI} itemId={id} />
       )}
       {linkModalUi}

@@ -7,7 +7,7 @@ import { Viewport } from '../../../view-model'
 import { positionAtViewport } from '../../../view-model/utils'
 import { useTapestryConfig, ZOrder } from '..'
 
-const TOOLBAR_OFFSET = 10
+const TOOLBAR_OFFSET = 20
 const TOOLBAR_MARGIN = 10
 
 function useElementToolbarTransform(
