@@ -4,6 +4,7 @@ import { UserMenu } from '../../../components/user-menu'
 import { useSession } from '../../session'
 import { LoginButton } from '../../../auth'
 import Logo from '../../../assets/icons/logo-large.svg?react'
+import LogoIcon from '../../../assets/icons/logomark-color.svg?react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { ADMIN_ROOT, adminPath, DASHBOARD_ROOT, dashboardPath } from '../../../utils/paths'
 import { Button, IconButton } from 'tapestry-core-client/src/components/lib/buttons'
@@ -55,7 +56,9 @@ export function Header() {
   const { user } = useSession()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const compactActions = useResponsive() <= Breakpoint.LG
+  const breakpoint = useResponsive()
+  const compactActions = breakpoint <= Breakpoint.LG
+  const smOrLess = breakpoint <= Breakpoint.SM
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false)
   const [creatingTapestry, setCreatingTapestry] = useState(false)
 
@@ -82,7 +85,7 @@ export function Header() {
         className={styles.iconLink}
         aria-label="Tapestries home"
       >
-        <SvgIcon Icon={Logo} width={150} />
+        {smOrLess ? <SvgIcon Icon={LogoIcon} size={28} /> : <SvgIcon Icon={Logo} width={150} />}
       </Link>
       <nav className={styles.navigation}>
         {buttons.map((b) => (

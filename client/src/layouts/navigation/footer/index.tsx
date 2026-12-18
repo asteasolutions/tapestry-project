@@ -1,6 +1,7 @@
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import styles from './styles.module.css'
 import LogoWhite from '../../../assets/icons/logo-large-white.svg?react'
+import LogoIcon from 'tapestry-core-client/src/assets/icons/logo.svg?react'
 import { Link } from 'react-router'
 import { SvgIcon } from 'tapestry-core-client/src/components/lib/svg-icon'
 import { Breakpoint, useResponsive } from '../../../providers/responsive-provider'
@@ -8,16 +9,14 @@ import { Breakpoint, useResponsive } from '../../../providers/responsive-provide
 export function Footer() {
   const breakpoint = useResponsive()
   const mdOrLess = breakpoint <= Breakpoint.MD
-  const xsOrLess = breakpoint <= Breakpoint.XS
+  const smOrLess = breakpoint <= Breakpoint.SM
 
   return (
     <div className={styles.root}>
       <div className={styles.links}>
-        {xsOrLess ? null : (
-          <Link to={'/'} className={styles.logoLink} aria-label="Tapestries home">
-            <SvgIcon Icon={LogoWhite} height={25} />
-          </Link>
-        )}
+        <Link to={'/'} className={styles.logoLink} aria-label="Tapestries home">
+          <SvgIcon Icon={smOrLess ? LogoIcon : LogoWhite} height={25} />
+        </Link>
         <Text component="div" variant="bodySm">
           <Link to={'/'}>Home</Link>
         </Text>
