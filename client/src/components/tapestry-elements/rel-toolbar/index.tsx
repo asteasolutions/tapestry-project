@@ -23,6 +23,7 @@ import { deleteRels, updateRel } from '../../../pages/tapestry/view-model/store-
 import { deselectAll } from '../../../pages/tapestry/view-model/store-commands/tapestry'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
 import { CommentButton } from '../../comment-button'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import { REL_LINE_WIDTHS } from 'tapestry-core-client/src/view-model/rel-geometry'
 import { IconName } from 'tapestry-core-client/src/components/lib/icon/index'
 import { DOM_CONTAINER_CLASS } from 'tapestry-core-client/src/stage/utils'
@@ -87,13 +88,15 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
     [dispatch, dto.id],
   )
 
-  const menuItems: MenuItems = [
-    <CommentButton
-      count={commentThread?.size}
-      type={EditorSidePaneType.RelComments}
-      tooltip={{ side: 'bottom', children: 'Comments' }}
-    />,
-  ]
+  const menuItems: MenuItems = isMobile
+    ? []
+    : [
+        <CommentButton
+          count={commentThread?.size}
+          type={EditorSidePaneType.RelComments}
+          tooltip={{ side: 'bottom', children: 'Comments' }}
+        />,
+      ]
 
   if (isEditMode) {
     menuItems.unshift(
@@ -186,6 +189,10 @@ export function RelToolbar({ rel, relBounds }: RelToolbarProps) {
         ),
       },
     })
+  }
+
+  if (menuItems.length === 0) {
+    return null
   }
 
   return (

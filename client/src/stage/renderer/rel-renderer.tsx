@@ -15,6 +15,7 @@ import {
   CommentsIndicatorContainerState,
 } from './comments-indicator-container'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 
 export class EditorRelRenderer extends RelRenderer<EditableRelViewModel> {
   private commentsIndicator?: CommentsIndicatorContainer
@@ -117,7 +118,7 @@ export class EditorRelRenderer extends RelRenderer<EditableRelViewModel> {
       return
     }
 
-    if (indicatorState.commentsCount === 0) {
+    if (isMobile || indicatorState.commentsCount === 0) {
       if (!this.commentsIndicator) {
         return
       }

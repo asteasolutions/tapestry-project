@@ -29,6 +29,7 @@ import { TapestryItem } from '../tapestry-item'
 import { useFocusedItemAnnotation } from '../../../../hooks/use-focused-item-annotation'
 import { Rectangle } from 'tapestry-core/src/lib/geometry'
 import { toPoint } from 'tapestry-core-client/src/lib/dom'
+import { isMobile } from 'tapestry-core-client/src/lib/user-agent'
 import styles from './styles.module.css'
 
 export const PdfItem = memo(({ id }: TapestryItemProps) => {
@@ -207,7 +208,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
           )
         }
       />
-      {!isEdit && isInteractive && user && pdfDocument && (
+      {!isMobile && !isEdit && isInteractive && user && pdfDocument && (
         <PdfAnnotationMenu itemId={id} pdfDocument={pdfDocument} />
       )}
     </TapestryItem>
