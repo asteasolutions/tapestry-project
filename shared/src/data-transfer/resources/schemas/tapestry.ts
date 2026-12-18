@@ -9,7 +9,7 @@ import { GroupSchema } from './group.js'
 import { TAPESTRY_VISIBILITIES } from '../dtos/tapestry.js'
 import { TapestrySchema as BaseTapestrySchema } from 'tapestry-core/src/data-format/schemas/tapestry.js'
 
-export const slugRegex = /^[a-zA-Z0-9_-]*$/g
+export const slugRegex = /^[a-zA-Z0-9_-]*$/
 
 export const TapestrySchema = z
   .object({

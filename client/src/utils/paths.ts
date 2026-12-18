@@ -2,6 +2,11 @@ import { DashboardSection } from '../pages/dashboard'
 import { InteractionMode } from '../pages/tapestry/view-model'
 import { UserProfileSection } from '../pages/user-profile'
 import { AdminSection } from '../pages/admin'
+import { config } from '../config'
+
+export function tapestryShareLink(username: string, slug: string) {
+  return `${config.apiUrl}/share${tapestryPath(username, slug)}`
+}
 
 export function tapestryPath(
   username: string,

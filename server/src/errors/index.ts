@@ -42,11 +42,12 @@ export class BadRequestError
 {
   public errors: BadRequestErrorDetails | undefined
 
-  constructor(err?: ZodError | BadRequestErrorDetails)
-  constructor(message?: string, err?: ZodError | BadRequestErrorDetails)
+  constructor(err?: ZodError | BadRequestErrorDetails, _err?: undefined, reason?: ErrorReason)
+  constructor(message?: string, err?: ZodError | BadRequestErrorDetails, reason?: ErrorReason)
   constructor(
     messageOrError?: string | ZodError | BadRequestErrorDetails,
     maybeError?: ZodError | BadRequestErrorDetails,
+    reason?: ErrorReason,
   ) {
     const [message, error] =
       typeof messageOrError === 'undefined'
@@ -55,7 +56,7 @@ export class BadRequestError
           ? [messageOrError, maybeError]
           : ['Validation Error', messageOrError]
 
-    super(400, message, 'BadRequestError')
+    super(400, message, 'BadRequestError', reason)
 
     if (error instanceof ZodError) {
       const flattened = flattenError(error)
@@ -160,10 +161,14 @@ export function toAPIError(err: unknown) {
         )
       : {}
 
-    return new BadRequestError(`Unique constraint violation`, {
-      formErrors: [],
-      fieldErrors,
-    })
+    return new BadRequestError(
+      `Unique constraint violation`,
+      {
+        formErrors: [],
+        fieldErrors,
+      },
+      'UniqueConstraintViolation',
+    )
   }
 
   if (

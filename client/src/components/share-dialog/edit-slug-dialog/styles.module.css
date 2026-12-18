@@ -1,0 +1,32 @@
+.root:global(.modal) {
+  .title-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .warning-container {
+    display: flex;
+    background-color: var(--theme-background-warning-subtle);
+    color: var(--theme-text-warning);
+    gap: 8px;
+    padding: 8px;
+    margin: 16px 0 25px;
+  }
+
+  .input {
+    padding: 12px 16px;
+  }
+
+  .url-preview {
+    margin-top: 4px;
+    display: flex;
+    color: var(--theme-text-tertiary);
+    align-items: center;
+  }
+
+  .link-icon {
+    font-size: 18px;
+    margin-right: 5px;
+  }
+}

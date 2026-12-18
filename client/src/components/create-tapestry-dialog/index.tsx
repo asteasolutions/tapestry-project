@@ -25,12 +25,13 @@ export function CreateTapestryDialog({ onCancel }: CreateTapestryDialogProps) {
     <TapestryDialog
       title="Create new tapestry"
       onCancel={onCancel}
-      submitText="Create"
+      submitText="Create and open"
       handleSubmit={async (tapestryInfo) => {
         const tapestry = await createNew(tapestryInfo)
         await navigate(tapestryPath(tapestry.owner!.username, tapestry.slug, 'edit'))
       }}
       error={error}
+      createSlug
     />
   )
 }

@@ -1,0 +1,38 @@
+.root {
+  .dropdown-row {
+    margin: 15px 0 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .visibility-icon {
+      flex: none;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--theme-background-disabled);
+      color: var(--theme-icon-disabled);
+      border-radius: 8px;
+    }
+  }
+
+  .visibility-dropdown {
+    @media screen and (width <= 600px) {
+      align-self: end;
+    }
+  }
+
+  .visibility-option-title {
+    font-weight: 600;
+  }
+
+  .current-visibility-description {
+    color: var(--theme-text-disabled);
+  }
+
+  .button {
+    gap: 5px;
+  }
+}

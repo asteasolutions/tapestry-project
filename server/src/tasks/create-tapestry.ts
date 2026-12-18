@@ -5,6 +5,7 @@ import { generateItemKey, s3Service, tapestryKey } from '../services/s3-service.
 import { omit, sumBy, compact } from 'lodash-es'
 import {
   actionMap,
+  generateSlug,
   internalLinkMapper,
   TapestryImportService,
 } from '../services/tapestry-import-service.js'
@@ -121,6 +122,8 @@ async function cloneTapestry(
 ): Promise<string> {
   const tapestryId = crypto.randomUUID()
 
+  const newTitle = title ?? getCopyName(tapestry.title)
+
   const createInput: Prisma.TapestryCreateInput = {
     ...omit(
       tapestry,
@@ -140,8 +143,8 @@ async function cloneTapestry(
       'galleryPosition',
     ),
     id: tapestryId,
-    slug: tapestryId,
-    title: title ?? getCopyName(tapestry.title),
+    slug: await generateSlug(tx, userId, newTitle, tapestryId),
+    title: newTitle,
     description,
     owner: { connect: { id: userId } },
     parent: { connect: { id: tapestry.id } },

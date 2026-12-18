@@ -1,7 +1,6 @@
 import { extname } from 'node:path'
 import mime from 'mime'
 import { isString, sumBy } from 'lodash-es'
-import anyAscii from 'any-ascii'
 import { prisma, Tx } from '../db.js'
 import { generateItemKey, s3Service, tapestryKey } from './s3-service.js'
 import {
@@ -24,7 +23,7 @@ import { determineWebpageType } from 'tapestry-core/src/web-sources/index.js'
 import { IdMap, idMapToArray, hasActionType, mapIds } from 'tapestry-core/src/utils.js'
 import { fileTypeFromBuffer, FileTypeResult } from 'file-type'
 import { Item } from 'tapestry-core/src/data-format/schemas/item.js'
-import { generateItemThumbnailRenditionName } from 'tapestry-shared/src/utils.js'
+import { generateItemThumbnailRenditionName, slugifyString } from 'tapestry-shared/src/utils.js'
 import { generateThumbnails } from '../tasks/utils.js'
 import { updateHTMLLinks } from 'tapestry-core/src/tiptap/tiptap-editor-service.js'
 import { ActionType } from '../../prisma/generated/prisma/enums.js'
@@ -98,12 +97,7 @@ export function internalLinkMapper(itemIdMap: IdMap<string>, groupIdMap: IdMap<s
 }
 
 export async function generateSlug(tx: Tx, ownerId: string, title: string, fallback: string) {
-  const baseSlug =
-    anyAscii(title)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      //Remove leading and trailing "-"
-      .replace(/^-|-$/g, '') || fallback
+  const baseSlug = slugifyString(title) || fallback
 
   const takenSlugs = new Set(
     (
