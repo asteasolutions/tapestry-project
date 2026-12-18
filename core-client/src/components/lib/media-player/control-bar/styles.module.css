@@ -96,19 +96,22 @@
   }
 
   &.scaled {
-    width: min(100%, var(--control-bar-width));
+    width: calc(100% / var(--control-bar-scale));
     transform: scale(var(--control-bar-scale));
     transform-origin: 0 100%;
   }
 }
 
 .volume-slider {
+  --border-offset: calc(var(--active-border-width, 0px) / var(--control-bar-scale, 1));
+
   accent-color: var(--theme-background-brand-secondary);
   writing-mode: vertical-lr;
   direction: rtl;
   position: absolute;
   bottom: 48px;
-  left: 58px;
+  left: calc(66px + var(--border-offset));
+  transform: translateX(-50%);
 }
 
 .playback-rate {

@@ -16,7 +16,7 @@ export const AudioItemPlayer = memo(
   ({ id, mediaType, style, ...playerProps }: AudioItemPlayerProps) => {
     const { useStoreData, useDispatch } = useTapestryConfig()
     const dispatch = useDispatch()
-    const { startTime, source, stopTime, thumbnail } = useStoreData(
+    const { startTime, source, stopTime, thumbnail, size } = useStoreData(
       `items.${id}.dto`,
     ) as AudioItemDto
     const isInteractive = useStoreData('interactiveElement')?.modelId === id
@@ -49,6 +49,7 @@ export const AudioItemPlayer = memo(
         onEnded={onStop}
         isInteractive={isInteractive}
         thumbnail={customThumbnail}
+        size={size}
         style={{ display: 'block', width: '100%', height: '100%', ...style }}
         {...playerProps}
       />

@@ -33,11 +33,13 @@ interface ControlBarProps {
   scale?: number
   markers?: MediaMarker[]
   onMarkerClick?: (id: string) => void
+  onSubmenuChange?: (isOpen: boolean) => void
 }
 
 const PLAYBACK_RATES = [4, 2, 1.5, 1, 0.5]
 
 export const CONTROL_BAR_WIDTH = 700
+export const CONTROL_BAR_MIN_WIDTH = 480
 
 export function ControlBar({
   isOpen = true,
@@ -59,6 +61,7 @@ export function ControlBar({
   scale,
   markers = [],
   onMarkerClick,
+  onSubmenuChange,
 }: ControlBarProps) {
   function formatTime(seconds: number): string {
     if (isNaN(seconds)) {
@@ -71,43 +74,44 @@ export function ControlBar({
 
   const [selectedSubmenu, setSelectedSubmenu] = useState<string>('')
 
-  const selectSubmenu = (id: string) => {
-    setSelectedSubmenu((prev) => (prev === id ? '' : id))
+  const changeSubmenu = (id: string) => {
+    setSelectedSubmenu(id)
+    onSubmenuChange?.(!!id)
   }
 
   const leaveTimer = useRef<number | null>(null)
   const handleMouseEnter = (id: string) => {
     if (leaveTimer.current) clearTimeout(leaveTimer.current)
-    setSelectedSubmenu(id)
+    changeSubmenu(id)
   }
 
   const handleMouseLeave = () => {
     leaveTimer.current = window.setTimeout(() => {
-      setSelectedSubmenu('')
+      changeSubmenu('')
     }, 200)
   }
 
   const onRateSelect = (rate: number) => {
     onPlaybackRateChange(rate)
-    setSelectedSubmenu('')
+    changeSubmenu('')
   }
 
   const portal = isFullscreen
     ? document.fullscreenElement
     : document.querySelector(`[data-model-id="${mediaId}"]`)
 
-  const isScaled = scale !== undefined && !isFullscreen
+  const isScaled = scale !== undefined
 
   const submenuPortal = (submenu: ReactNode) =>
     portal &&
     createPortal(
       <div
         className={clsx(styles.submenu, { [styles.scaled]: isScaled })}
+        data-captures-pointer-events
         style={
           isScaled
             ? ({
                 '--control-bar-scale': scale,
-                '--control-bar-width': `${CONTROL_BAR_WIDTH}px`,
               } as CSSProperties)
             : undefined
         }
@@ -127,7 +131,7 @@ export function ControlBar({
     ) {
       return
     }
-    setSelectedSubmenu('')
+    changeSubmenu('')
   }
 
   const volumeSubmenu = (
@@ -226,7 +230,7 @@ export function ControlBar({
           <Button
             aria-label="playback rate"
             variant="clear"
-            onClick={() => selectSubmenu('rate')}
+            onClick={() => changeSubmenu(selectedSubmenu === 'rate' ? '' : 'rate')}
             isActive={selectedSubmenu.startsWith('rate')}
             className={styles.playbackRate}
           >
