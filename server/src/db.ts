@@ -8,7 +8,10 @@ import { DMMF } from '@prisma/client/runtime/client'
 
 const logLevel = config.db.logLevel
 export const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: config.db.connectionString }),
+  adapter: new PrismaPg({
+    connectionString: config.db.connectionString,
+    ssl: config.db.useSsl ? { rejectUnauthorized: false } : false,
+  }),
   log: logLevel ? (logLevel.split(',') as Prisma.LogLevel[]) : undefined,
   errorFormat: 'pretty',
 })
