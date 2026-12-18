@@ -10,7 +10,7 @@ import {
   RichTextEditorApi,
 } from 'tapestry-core-client/src/components/lib/rich-text-editor'
 import { richTextEditorToolbar } from '../tapestry-elements/items/text/toolbar'
-import { Toolbar } from 'tapestry-core-client/src/components/lib/toolbar'
+import { MaybeMenuItem, Toolbar } from 'tapestry-core-client/src/components/lib/toolbar'
 import { useTapestryPath } from '../../hooks/use-tapestry-path'
 import { useTapestryData } from '../../pages/tapestry/tapestry-providers'
 import { noop } from 'lodash-es'
@@ -37,7 +37,10 @@ export interface MessageInputProps {
   endAdornment?: ReactNode
   autoFocus?: boolean
   onCancel?: () => void
+  clearable?: boolean
 }
+
+const FORMAT_SUBMENU_ID = 'format'
 
 const TRAILING_EMPTY_PARAGRAPHS_REGEX = /(<p>(\s|<br\s*\/?>)*<\/p>)+$/gi
 
@@ -53,6 +56,7 @@ export function MessageInput({
   endAdornment,
   autoFocus,
   onCancel,
+  clearable,
 }: MessageInputProps) {
   const [input, setInput] = useState(value ?? '')
   const { user } = useSession()
@@ -60,6 +64,8 @@ export function MessageInput({
   const [selectionState, setSelectionState] = useState<SelectionState | undefined>(undefined)
   const [isEditorReady, setIsEditorReady] = useState(false)
   const editorApiRef = useRef<RichTextEditorApi | undefined>(undefined)
+
+  const [isFormatMenuOpen, setIsFormatMenuOpen] = useState(false)
 
   const tapestryId = useTapestryData('id')
   const tapestryPath = useTapestryPath('view')
@@ -80,7 +86,7 @@ export function MessageInput({
   //if a respective controls flag is false the property here
   //cannot be passed, i.e. we passed controls.color === false,
   //so it doesn't make sense to pass an onColorChange at all
-  const menuItems = richTextEditorToolbar({
+  const toolbarOptions = {
     selection: selectionState,
     tapestryId,
     editorAPI: editorApiRef,
@@ -96,8 +102,37 @@ export function MessageInput({
       }
     },
     addingLink,
-    controls: MESSAGE_CONTROLS_MASK,
-  })
+  }
+
+  const menuItems: MaybeMenuItem[] = [
+    {
+      id: FORMAT_SUBMENU_ID,
+      ui: {
+        element: (
+          <IconButton
+            icon="match_case"
+            aria-label="Format text"
+            isActive={isFormatMenuOpen}
+            onClick={() => setIsFormatMenuOpen(!isFormatMenuOpen)}
+          />
+        ),
+        tooltip: { side: 'bottom', children: 'Format' },
+      },
+      submenu: richTextEditorToolbar({
+        ...toolbarOptions,
+        controls: { format: MESSAGE_CONTROLS_MASK.format, list: MESSAGE_CONTROLS_MASK.list },
+      }),
+    },
+    ...richTextEditorToolbar({
+      ...toolbarOptions,
+      controls: { format: false, link: MESSAGE_CONTROLS_MASK.link },
+    }),
+  ]
+
+  const clearInput = () => {
+    setInput('')
+    editorApiRef.current?.editor().commands.clearContent()
+  }
 
   const { perform: submitMessage, loading: isSubmitting } = useAsyncAction(async () => {
     const plainText = editorApiRef.current?.text().trim()
@@ -106,12 +141,12 @@ export function MessageInput({
     const cleanedInput = input.replace(TRAILING_EMPTY_PARAGRAPHS_REGEX, '')
 
     await onSubmit(cleanedInput)
-    setInput('')
-    editorApiRef.current?.editor().commands.clearContent()
+    clearInput()
   })
 
   const hasContent = !!editorApiRef.current?.text().trim()
   const isDisabled = !!disabled || isSubmitting || !hasContent
+  const cancel = onCancel ?? (clearable && hasContent ? clearInput : undefined)
 
   if (!user) {
     return <SignInSection>{signInButtonText ?? 'Sign in to comment'}</SignInSection>
@@ -133,16 +168,23 @@ export function MessageInput({
 
         {isEditorReady && !readOnly && (
           <div className={styles.editorToolbar}>
-            <Toolbar isOpen={true} items={menuItems} />
+            <Toolbar
+              isOpen={true}
+              items={menuItems}
+              selectedSubmenu={isFormatMenuOpen ? FORMAT_SUBMENU_ID : undefined}
+              onSubmenuFocusOut={() => setIsFormatMenuOpen(false)}
+            />
             <div className={styles.toolbarActions}>
               {endAdornment}
-              {onCancel && (
-                <IconButton
-                  icon="close"
-                  aria-label="Cancel"
-                  tooltip={{ side: 'bottom', children: 'Cancel' }}
-                  onClick={onCancel}
-                />
+              {cancel && (
+                <Button
+                  variant="tertiary"
+                  size="small"
+                  className={styles.cancelButton}
+                  onClick={cancel}
+                >
+                  Cancel
+                </Button>
               )}
               <Button
                 variant="primary"
@@ -191,10 +233,10 @@ export function MessageInput({
               if (e.key === 'Enter' && isMeta(e.nativeEvent)) {
                 e.preventDefault()
                 void submitMessage()
-              } else if (e.key === 'Escape' && onCancel) {
+              } else if (e.key === 'Escape' && cancel) {
                 e.preventDefault()
                 e.stopPropagation()
-                onCancel()
+                cancel()
               }
             },
           }}

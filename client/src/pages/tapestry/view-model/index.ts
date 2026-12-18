@@ -30,6 +30,7 @@ import { AnnotationCreateDto } from 'tapestry-shared/src/data-transfer/resources
 export type TapestrySearchParams = {
   focus?: string
   annotationId?: string
+  commentId?: string
 }
 
 export const EDIT_VIEWPORT_LIMITS: ViewportLimits = {
@@ -222,11 +223,23 @@ export const FLOATING_SIDE_PANE_TYPES = [
 export type FloatingSidePaneType = (typeof FLOATING_SIDE_PANE_TYPES)[number]
 
 export type EditorSidePaneDisplay =
-  | { type: Exclude<EditorSidePaneType, EditorSidePaneType.ItemAnnotations> }
+  | {
+      type: Exclude<
+        EditorSidePaneType,
+        EditorSidePaneType.ItemAnnotations | EditorSidePaneType.ItemComments
+      >
+    }
+  | {
+      type: EditorSidePaneType.ItemComments
+      data?: {
+        openedFromLink?: boolean
+      }
+    }
   | {
       type: EditorSidePaneType.ItemAnnotations
       data?: {
         annotationId: string
+        openedFromLink?: boolean
       }
     }
   | null

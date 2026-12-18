@@ -17,7 +17,7 @@ export function useNavigationState<T extends Record<string, string>>() {
       await navigate(
         { search: newParams.toString() },
         {
-          state: { timestamp: Date.now(), ...state },
+          state: state === undefined ? { timestamp: Date.now() } : state,
           replace:
             replace ??
             (newParams.has('focus') &&

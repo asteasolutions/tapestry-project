@@ -22,7 +22,7 @@
     .editor-toolbar {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 4px;
       border-radius: 4px 4px 0 0;
       padding-right: 8px;
@@ -33,10 +33,25 @@
         border-radius: 0;
       }
 
+      :global(.submenu) {
+        top: auto;
+        bottom: calc(100% + 8px);
+
+        :global(.wrapper) {
+          box-shadow: var(--box-shadow);
+          border-radius: 8px;
+        }
+      }
+
       .toolbar-actions {
         display: flex;
         align-items: center;
-        gap: 4px;
+        gap: 12px;
+
+        .cancel-button {
+          --hover-bg-color: var(--theme-background-hover);
+          --hover-text-color: var(--theme-icon-selected);
+        }
       }
     }
 

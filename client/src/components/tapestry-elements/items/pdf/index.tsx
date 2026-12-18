@@ -113,7 +113,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       void setNavigationState({ focus: id, annotationId })
       dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
     } else if (params.annotationId) {
-      void setNavigationState(omit(params, 'annotationId'), { state: locationState })
+      void setNavigationState(omit(params, 'annotationId', 'commentId'), { state: locationState })
     }
   })
 

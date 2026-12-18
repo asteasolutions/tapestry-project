@@ -88,7 +88,9 @@ function useFocusedAnnotation(itemId: string, editorAPI: RefObject<RichTextEdito
     focusAnnotation: (annotationId: string) => setNavigationState({ focus: itemId, annotationId }),
     unfocusAnnotation: async () => {
       if (params.annotationId) {
-        await setNavigationState(omit(params, 'annotationId'), { state: locationState })
+        await setNavigationState(omit(params, 'annotationId', 'commentId'), {
+          state: locationState,
+        })
       }
     },
   }
