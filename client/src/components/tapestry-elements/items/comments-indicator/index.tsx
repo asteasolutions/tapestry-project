@@ -91,7 +91,11 @@ export function CommentsIndicator({ itemId, children }: CommentsIndicatorProps) 
           }
         >
           <Icon icon="chat_bubble" size={16} />
-          {count === 0 ? 'Comment' : `${count} Comment${count === 1 ? '' : 's'}`}
+          {count === 0
+            ? 'Comment'
+            : isInteractive
+              ? `${count} Comment${count === 1 ? '' : 's'}`
+              : `${count}`}
         </Text>
         {hasInlineComments && (
           <IconButton

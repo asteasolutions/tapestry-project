@@ -175,8 +175,7 @@ export class CommentsIndicatorContainer extends ViewContainer {
   }
 
   private renderCommentIndicator(count: number = this.state.commentsCount) {
-    this.commentsCountText.text =
-      count === 0 ? ' Comment' : ` ${count} Comment${count === 1 ? '' : 's'}`
+    this.commentsCountText.text = `${count}`
     this.separator.x = this.commentsButtonContainer.width + COMMENTS_BUTTON_PADDING
     this.visibilityButtonContainer.x = this.separator.x + this.separator.width
 
