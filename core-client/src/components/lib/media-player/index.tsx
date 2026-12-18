@@ -92,6 +92,7 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
 
   const [isMoving, setIsMoving] = useState<boolean>(false)
   const [isHovering, setIsHovering] = useState<boolean>(false)
+  const [isSubmenuOpen, setIsSubmenuOpen] = useState<boolean>(false)
 
   const mouseMoveTimer = useRef<number>(undefined)
 
@@ -317,7 +318,9 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
         onMouseLeave={() => setIsHovering(false)}
       >
         <ControlBar
-          isOpen={isAudio || (isInteractive && (isMoving || isHovering || !isPlaying))}
+          isOpen={
+            isAudio || (isInteractive && (isMoving || (isHovering && isSubmenuOpen) || !isPlaying))
+          }
           isPlaying={isPlaying}
           togglePlay={togglePlay}
           currentTime={currentTime}
@@ -335,6 +338,7 @@ export function MediaPlayer<T extends 'video' | 'audio'>({
           scale={controlBarScale}
           markers={markers}
           onMarkerClick={onMarkerClick}
+          onSubmenuChange={setIsSubmenuOpen}
         />
       </div>
     </div>
