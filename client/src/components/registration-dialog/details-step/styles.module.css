@@ -15,10 +15,18 @@
     color: var(--theme-icon-negative);
   }
 
+  input {
+    min-width: 0;
+  }
+
   .names {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
     margin-top: 12px;
+
+    @media screen and (width <= 600px) {
+      grid-template-columns: 1fr;
+    }
   }
 }
