@@ -14,6 +14,7 @@ import styles from './styles.module.css'
 import { useItemCommentsPaneSync } from './use-item-comments-pane-sync'
 import { useItemCommentsPanelObstruction } from './use-item-comments-panel-obstruction'
 import { useItemCommentsPanelFit } from './use-item-comments-panel-fit'
+import { useItemCommentsPanelRefocus } from './use-item-comments-panel-refocus'
 
 const PANEL_WIDTH = 440
 const PANEL_HEIGHT = 580
@@ -37,10 +38,16 @@ export function ItemCommentsPanel() {
   const type = displaySidePane?.type
   const isItemCommentsPane = isItemCommentsPaneType(type)
 
-  // This component is always mounted, so it also takes care of opening and closing the panel
-  useItemCommentsPaneSync(isItemCommentsPane, itemId)
+  const [openedFor, setOpenedFor] = useState({ displaySidePane, itemId })
+  if (openedFor.displaySidePane !== displaySidePane) {
+    setOpenedFor({ displaySidePane, itemId })
+  }
+  const isOpenForSelectedItem = openedFor.itemId === itemId
 
-  if (!isItemCommentsPane || !itemId || !hasItem) {
+  // This component is always mounted, so it also takes care of opening and closing the panel
+  useItemCommentsPaneSync(isItemCommentsPane, isOpenForSelectedItem, itemId)
+
+  if (!isItemCommentsPane || !isOpenForSelectedItem || !itemId || !hasItem) {
     return null
   }
 
@@ -53,6 +60,9 @@ export function ItemCommentsPanel() {
           ? displaySidePane.data?.annotationId
           : undefined
       }
+      refocusPanel={
+        !!displaySidePane && 'data' in displaySidePane && !!displaySidePane.data?.refocusPanel
+      }
     />
   )
 }
@@ -61,13 +71,14 @@ interface DockedPanelProps {
   itemId: string
   type: FloatingSidePaneType
   annotationId?: string
+  refocusPanel: boolean
 }
 
 /**
  * The panel is attached to the right edge of the item: it follows the item when the viewport is
  * panned or zoomed and when the item is moved, even if this takes it outside the visible area.
  */
-function DockedPanel({ itemId, type, annotationId }: DockedPanelProps) {
+function DockedPanel({ itemId, type, annotationId, refocusPanel }: DockedPanelProps) {
   const dispatch = useDispatch()
   const { scale, translation } = useTapestryData('viewport.transform')
   const itemDto = useTapestryData(`items.${itemId}.dto`)!
@@ -83,6 +94,8 @@ function DockedPanel({ itemId, type, annotationId }: DockedPanelProps) {
 
   useItemCommentsPanelFit({ element, itemDto })
   useItemCommentsPanelObstruction({ element })
+  // Must come after the two hooks above, so that it overrides the viewport they set
+  useItemCommentsPanelRefocus({ element, itemId, refocusPanel })
 
   return (
     <aside

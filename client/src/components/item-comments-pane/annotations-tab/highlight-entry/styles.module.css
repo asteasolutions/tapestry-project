@@ -21,10 +21,6 @@
     .date {
       color: var(--theme-text-tertiary);
     }
-
-    .delete-button :global(.button-icon) {
-      color: var(--theme-text-tertiary);
-    }
   }
 
   .content {

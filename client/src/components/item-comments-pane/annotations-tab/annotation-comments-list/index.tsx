@@ -74,6 +74,7 @@ export function AnnotationCommentsList({
       <CommentsList
         contextType="itemAnnotation"
         contextId={annotationId}
+        annotationItemId={annotation.itemId}
         className={styles.commentsList}
         repliesExpandedByDefault
         /* TODO: Think of a better way to update the comments in the annotation list

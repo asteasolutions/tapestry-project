@@ -1,0 +1,14 @@
+.root {
+  position: relative;
+
+  .trigger :global(.button-icon) {
+    color: var(--theme-text-tertiary);
+  }
+
+  .menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 1;
+  }
+}

@@ -1,4 +1,4 @@
-import { omit } from 'lodash-es'
+import { isEqual, omit } from 'lodash-es'
 import { useEffect, useRef } from 'react'
 import { useNavigationState } from 'tapestry-core-client/src/components/tapestry/hooks/use-navigation-state'
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
@@ -12,27 +12,35 @@ import {
 /**
  * Keeps the item comments panel consistent with the selection and the URL:
  * - closes the panel and drops the pending annotation when they no longer match the selected item;
- * - keeps the `annotationId` search param and the "Inline" tab of the panel in sync.
+ * - keeps the `annotationId` and `commentId` search params in sync with the pane they point to. This
+ *   includes links to discussion comments, so that a single place decides which pane a link opens.
  */
-export function useItemCommentsPaneSync(isItemCommentsPane: boolean, selectedItemId?: string) {
-  const isAnnotationsPaneOpen =
-    useTapestryData('displaySidePane')?.type === EditorSidePaneType.ItemAnnotations
+export function useItemCommentsPaneSync(
+  isItemCommentsPane: boolean,
+  isOpenForSelectedItem: boolean,
+  selectedItemId?: string,
+) {
+  const sidePaneType = useTapestryData('displaySidePane')?.type
 
-  useSelectionSync(isItemCommentsPane, selectedItemId)
-  useAnnotationSearchParamSync(isAnnotationsPaneOpen, selectedItemId)
+  useSelectionSync(isItemCommentsPane, isOpenForSelectedItem, selectedItemId)
+  useSearchParamSync(sidePaneType, selectedItemId)
 }
 
-function useSelectionSync(isItemCommentsPane: boolean, selectedItemId?: string) {
+function useSelectionSync(
+  isItemCommentsPane: boolean,
+  isOpenForSelectedItem: boolean,
+  selectedItemId?: string,
+) {
   const pendingAnnotation = useTapestryData('pendingAnnotation')
   const dispatch = useDispatch()
 
-  // The panel shows the comments of the selected item, so close it when no item is selected
-  // (e.g. the selection was cleared or a rel was selected).
+  // The panel shows the comments of the item it was opened for, so close it when no item is selected
+  // (e.g. the selection was cleared or a rel was selected) or another item is selected.
   useEffect(() => {
-    if (isItemCommentsPane && !selectedItemId) {
+    if (isItemCommentsPane && (!selectedItemId || !isOpenForSelectedItem)) {
       dispatch(setSidePane(null))
     }
-  }, [isItemCommentsPane, selectedItemId, dispatch])
+  }, [isItemCommentsPane, isOpenForSelectedItem, selectedItemId, dispatch])
 
   // A pending annotation is a text selection waiting for its first comment, which is typed in the
   // panel. Drop it once the panel is closed or another item is selected, so that its highlight
@@ -45,43 +53,84 @@ function useSelectionSync(isItemCommentsPane: boolean, selectedItemId?: string) 
 }
 
 /**
- * The URL search params `focus=<itemId>&annotationId=<id>` point to an annotation (inline comment)
- * of an item, and the item highlights it (see `useFocusedAnnotation` in the text item).
- * This hook keeps them in sync with the "Inline" tab of the panel:
- * - opening such a URL (an annotation link, or back/forward navigation) opens the tab;
- * - closing the tab (closing the panel, switching to the "General" tab or selecting another item)
- *   removes `annotationId` from the URL, which also removes the highlight.
+ * The URL search params point to a comment:
+ * - `focus=<itemId>&annotationId=<id>` to an annotation (inline comment), which the item highlights
+ *   (see `useFocusedAnnotation` in the text item). `commentId` can also point to one of its comments;
+ * - `focus=<itemId>&commentId=<id>` to a general comment of the item;
+ * - `commentId=<id>` without `focus` to a discussion comment.
+ * The comments list scrolls to the comment of `commentId` (see `Comment`).
+ * This hook keeps them in sync with the "Inline" and "General" tabs of the panel and the discussion:
+ * - opening such a URL (a link, or back/forward navigation) opens the pane;
+ * - closing the pane (or switching to another one, or selecting another item in case of a tab)
+ *   removes `annotationId` and `commentId` from the URL, which also removes the highlight.
  */
-function useAnnotationSearchParamSync(isAnnotationsPaneOpen: boolean, selectedItemId?: string) {
+function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: string) {
   const dispatch = useDispatch()
   const navigation = useNavigationState<TapestrySearchParams>()
   const navigationRef = usePropRef(navigation)
-  const { annotationId, focus } = navigation.params
+  const { annotationId, commentId, focus } = navigation.params
 
-  // Whether the "Inline" tab was open the last time the effect ran. We react to the tab being
-  // opened or closed, not to its current state: e.g. the panel must not reopen right after the user
-  // closes it just because `annotationId` is still in the URL.
-  const wasAnnotationsPaneOpenRef = useRef(isAnnotationsPaneOpen)
+  // The pane the URL points to
+  const linkedPaneType = annotationId
+    ? EditorSidePaneType.ItemAnnotations
+    : commentId
+      ? focus
+        ? EditorSidePaneType.ItemComments
+        : EditorSidePaneType.Discussion
+      : undefined
+  const isLinkedPaneOpen = !!linkedPaneType && sidePaneType === linkedPaneType
+
+  // The linked pane, if it was open the last time the effect ran. We react to the pane being opened
+  // or closed, not to its current state: e.g. the panel must not reopen right after the user closes
+  // it just because `annotationId` is still in the URL. It is the pane and not just whether it was
+  // open, so that a link to the other tab of the same item still opens it.
+  const openLinkedPaneTypeRef = useRef(isLinkedPaneOpen ? linkedPaneType : undefined)
 
   useEffect(() => {
-    const wasAnnotationsPaneOpen = wasAnnotationsPaneOpenRef.current
-    wasAnnotationsPaneOpenRef.current = isAnnotationsPaneOpen
+    const wasLinkedPaneOpen = !!linkedPaneType && openLinkedPaneTypeRef.current === linkedPaneType
+    openLinkedPaneTypeRef.current = isLinkedPaneOpen ? linkedPaneType : undefined
 
-    if (!annotationId) {
+    if (!linkedPaneType) {
       return
     }
 
-    const isAnnotatedItemSelected = !!focus && focus === selectedItemId
+    // The discussion doesn't belong to an item, so it doesn't depend on the selection
+    const isLinkedTargetReady =
+      linkedPaneType === EditorSidePaneType.Discussion || (!!focus && focus === selectedItemId)
 
-    if (wasAnnotationsPaneOpen && (!isAnnotationsPaneOpen || !isAnnotatedItemSelected)) {
-      // The tab was closed or now shows another item: the annotation is no longer focused
+    if (wasLinkedPaneOpen && (!isLinkedPaneOpen || !isLinkedTargetReady)) {
+      // The pane was closed or now shows another item: the annotation or comment is no longer focused
       const { params, locationState, setNavigationState } = navigationRef.current
-      void setNavigationState(omit(params, 'annotationId'), { state: locationState })
-    } else if (!wasAnnotationsPaneOpen && isAnnotatedItemSelected) {
-      // The URL points to an annotation of the selected item, but the tab is not open yet. This
-      // happens when the user follows an annotation link or opens a tapestry from one: the item
+      // A click on a highlight changes the URL and the pane together, but the pane may be rendered
+      // first. Don't overwrite the new URL with the old params.
+      if (!isEqual(Object.fromEntries(new URLSearchParams(window.location.search)), params)) {
+        return
+      }
+      void setNavigationState(omit(params, 'annotationId', 'commentId'), { state: locationState })
+    } else if (!wasLinkedPaneOpen && isLinkedTargetReady) {
+      // The URL points to the discussion or to the comments of the selected item, but the pane is not
+      // open yet. This happens when the user follows a link or opens a tapestry from one: the item
       // gets selected (from the `focus` param) after the page loads.
-      dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
+      dispatch(
+        setSidePane(
+          annotationId
+            ? {
+                type: EditorSidePaneType.ItemAnnotations,
+                data: { annotationId, refocusPanel: true },
+              }
+            : linkedPaneType === EditorSidePaneType.ItemComments
+              ? { type: linkedPaneType, data: { refocusPanel: true } }
+              : { type: EditorSidePaneType.Discussion },
+        ),
+      )
     }
-  }, [annotationId, focus, isAnnotationsPaneOpen, selectedItemId, navigationRef, dispatch])
+  }, [
+    linkedPaneType,
+    annotationId,
+    focus,
+    isLinkedPaneOpen,
+    selectedItemId,
+    navigationRef,
+    dispatch,
+  ])
 }

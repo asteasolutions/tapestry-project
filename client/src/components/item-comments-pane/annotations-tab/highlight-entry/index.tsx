@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import { intlFormat } from 'date-fns'
 import { useState } from 'react'
-import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
 import { SimpleModal } from 'tapestry-core-client/src/components/lib/modal/index'
@@ -18,6 +17,7 @@ import {
 import { resource } from '../../../../services/rest-resources'
 import { Avatar } from '../../../avatar'
 import { HighlightQuote } from '../../highlight-quote'
+import { CommentActionsMenu } from '../../../comment-actions-menu'
 import styles from './styles.module.css'
 
 interface HighlightEntryProps {
@@ -36,6 +36,7 @@ export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProp
 
   const label = text === undefined ? 'pin' : 'highlight'
   const [deleting, setDeleting] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const { trigger: deleteHighlight, loading: deleteInProgress } = useAsyncAction(
     async ({ signal }) => {
@@ -65,16 +66,12 @@ export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProp
             minute: 'numeric',
           })}
         </span>
-        {canDelete && (
-          <IconButton
-            size="small"
-            icon="delete"
-            aria-label={`Delete ${label}`}
-            className={styles.deleteButton}
-            onClick={() => setDeleting(true)}
-            tooltip={{ side: 'bottom', children: 'Delete' }}
-          />
-        )}
+        <CommentActionsMenu
+          linkParams={{ focus: highlight.itemId, annotationId: highlight.id }}
+          onDelete={canDelete ? () => setDeleting(true) : undefined}
+          isOpen={isMenuOpen}
+          setIsOpen={setIsMenuOpen}
+        />
       </div>
       {text !== undefined ? (
         <HighlightQuote text={text} className={styles.content} />
@@ -98,7 +95,7 @@ export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProp
             onClick: deleteHighlight,
           }}
         >
-          <Text>Are you sure you want to delete this {label}?</Text>
+          <Text>Are you sure you want to delete this {label}? This can’t be undone.</Text>
         </SimpleModal>
       )}
     </div>
