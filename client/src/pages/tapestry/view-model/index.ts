@@ -232,14 +232,14 @@ export type EditorSidePaneDisplay =
   | {
       type: EditorSidePaneType.ItemComments
       data?: {
-        openedFromLink?: boolean
+        refocusPanel?: boolean
       }
     }
   | {
       type: EditorSidePaneType.ItemAnnotations
       data?: {
         annotationId: string
-        openedFromLink?: boolean
+        refocusPanel?: boolean
       }
     }
   | null

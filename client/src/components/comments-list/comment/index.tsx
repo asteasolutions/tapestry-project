@@ -59,6 +59,8 @@ export function CommentTextContent({ text }: CommentContentProps) {
   )
 }
 
+let lastScrolledNavigation: number | undefined | 'none' = 'none'
+
 interface CommentProps {
   comment: CommentDto
   tapestryAuthorId: string
@@ -132,10 +134,11 @@ export function Comment({
 
   // Scroll to the comment when a link to it is opened
   useEffect(() => {
-    if (!isLinked) return
-    const timeout = setTimeout(() =>
-      rootRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
-    )
+    if (!isLinked || navigationTimestamp === lastScrolledNavigation) return
+    const timeout = setTimeout(() => {
+      lastScrolledNavigation = navigationTimestamp
+      rootRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    })
     return () => clearTimeout(timeout)
   }, [isLinked, navigationTimestamp])
 

@@ -116,10 +116,10 @@ function useSearchParamSync(sidePaneType?: EditorSidePaneType, selectedItemId?: 
           annotationId
             ? {
                 type: EditorSidePaneType.ItemAnnotations,
-                data: { annotationId, openedFromLink: true },
+                data: { annotationId, refocusPanel: true },
               }
             : linkedPaneType === EditorSidePaneType.ItemComments
-              ? { type: linkedPaneType, data: { openedFromLink: true } }
+              ? { type: linkedPaneType, data: { refocusPanel: true } }
               : { type: EditorSidePaneType.Discussion },
         ),
       )

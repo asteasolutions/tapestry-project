@@ -9,17 +9,24 @@ interface LinkedCommentIndex {
   index: number
 }
 
+let lastHandledNavigation: number | undefined | 'none' = 'none'
+
 export function useLinkedCommentIndex(
   tapestryId: string,
   contextType: CommentsListProps['contextType'],
   contextId: string,
 ): LinkedCommentIndex | undefined {
-  const { commentId } = useNavigationState<TapestrySearchParams>().params
+  const { params, locationState } = useNavigationState<TapestrySearchParams>()
+  const { commentId } = params
+  const navigationTimestamp = locationState?.timestamp
 
   const { data } = useAsync<LinkedCommentIndex>(
     async ({ signal }) => {
       if (!commentId) {
         return { index: 0 }
+      }
+      if (navigationTimestamp === lastHandledNavigation) {
+        return { commentId, index: 0 }
       }
       try {
         const linked = await resource('comments').read({ id: commentId }, {}, { signal })
@@ -44,13 +51,14 @@ export function useLinkedCommentIndex(
           },
           { signal },
         )
+        lastHandledNavigation = navigationTimestamp
         return { commentId, index: total }
       } catch (error) {
         if (signal.aborted) throw error
         return { commentId, index: 0 }
       }
     },
-    [commentId, tapestryId, contextType, contextId],
+    [commentId, navigationTimestamp, tapestryId, contextType, contextId],
   )
 
   if (!commentId) {
