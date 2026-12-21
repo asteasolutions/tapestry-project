@@ -1,4 +1,6 @@
 import { Mark, mergeAttributes } from '@tiptap/core'
+import { Fragment, MarkType, Node, Slice } from '@tiptap/pm/model'
+import { Plugin } from '@tiptap/pm/state'
 
 export interface AnnotationExtensionOptions {
   HTMLAttributes: Record<string, unknown>
@@ -14,6 +16,18 @@ declare module '@tiptap/core' {
 }
 
 export const ANNOTATION_EXTENSION_ID_ATTR = 'data-annotation-id'
+
+function removeMark(fragment: Fragment, type: MarkType): Fragment {
+  const nodes: Node[] = []
+  fragment.forEach((node) => {
+    nodes.push(
+      node.isText
+        ? node.mark(type.removeFromSet(node.marks))
+        : node.copy(removeMark(node.content, type)),
+    )
+  })
+  return Fragment.from(nodes)
+}
 
 export const AnnotationExtension = Mark.create<AnnotationExtensionOptions>({
   name: 'annotation',
@@ -37,6 +51,28 @@ export const AnnotationExtension = Mark.create<AnnotationExtensionOptions>({
 
   renderHTML({ HTMLAttributes }) {
     return ['span', mergeAttributes(this.options.HTMLAttributes, HTMLAttributes), 0]
+  },
+
+  addProseMirrorPlugins() {
+    const type = this.type
+    let lastCopied: { original: Slice; stripped: Slice } | undefined
+    return [
+      new Plugin({
+        props: {
+          transformCopied: (slice) => {
+            const stripped = new Slice(
+              removeMark(slice.content, type),
+              slice.openStart,
+              slice.openEnd,
+            )
+            lastCopied = { original: slice, stripped }
+            return stripped
+          },
+          transformPasted: (slice) =>
+            lastCopied && slice.eq(lastCopied.stripped) ? lastCopied.original : slice,
+        },
+      }),
+    ]
   },
 
   addCommands() {
