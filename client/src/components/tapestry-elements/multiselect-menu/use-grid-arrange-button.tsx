@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons'
 import { MenuItem } from 'tapestry-core-client/src/components/lib/toolbar'
 import { useDispatch, useTapestryData } from '../../../pages/tapestry/tapestry-providers'
@@ -11,9 +11,11 @@ import { GridInput } from './grid-input'
 
 function useGridState(elementsCount: number) {
   const [grid, setGrid] = useState(defaultGrid(elementsCount))
-  useEffect(() => {
+  const [prevElementsCount, setPrevElementsCount] = useState(elementsCount)
+  if (elementsCount !== prevElementsCount) {
+    setPrevElementsCount(elementsCount)
     setGrid(defaultGrid(elementsCount))
-  }, [elementsCount])
+  }
 
   return [grid, setGrid] as const
 }
