@@ -72,7 +72,6 @@ export function InvitationLinkSection({
             flex: 2,
             textAlign: 'left',
           }}
-          lineClamp={2}
         >
           {invitation
             ? link

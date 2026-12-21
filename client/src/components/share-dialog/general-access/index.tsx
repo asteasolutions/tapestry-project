@@ -189,7 +189,6 @@ export function GeneralAccess({
             flex: 1,
             textAlign: 'left',
           }}
-          lineClamp={2}
         >
           {tapestryLink}
         </Text>
