@@ -168,7 +168,7 @@ export abstract class TapestryRenderer<
       cursor = 'grab'
     }
 
-    if (pointerInteraction?.action === 'hover') {
+    if (pointerInteraction?.action === 'hover' && pointerMode === 'select') {
       const isHoveringInactiveElement =
         isHoveredElement(pointerInteraction.target) &&
         interactiveElement?.modelId !== pointerInteraction.target.modelId
