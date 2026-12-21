@@ -107,7 +107,11 @@ export const WaybackPageItem = memo(({ id }: TapestryItemProps) => {
   const [loading, setLoading] = useState(true)
   const [webpageReloadIndex, setWebpageReloadIndex] = useState(0)
 
-  useEffect(() => setLoading(true), [wbmSource])
+  const [prevWbmSource, setPrevWbmSource] = useState(wbmSource)
+  if (wbmSource !== prevWbmSource) {
+    setPrevWbmSource(wbmSource)
+    setLoading(true)
+  }
 
   const { conversionStarted, convertToPDFMenuItem } = useConvertToPDF(id)
 

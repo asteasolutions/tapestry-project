@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { InputProps, Options, SelectInstance, components } from 'react-select'
 import { typographyClassName } from 'tapestry-core-client/src/theme/index'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons/index'
@@ -30,7 +30,11 @@ export function FontSizeInput({ value, onChange, className, onMenuOpen }: Change
   const selectAPI = useRef<SelectInstance<Option>>(null)
 
   const [internalValue, setInternalValue] = useState(value)
-  useEffect(() => setInternalValue(value), [value])
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
+    setInternalValue(value)
+  }
 
   const nextOption = (greater: boolean) => {
     const currentValue = internalValue || -1

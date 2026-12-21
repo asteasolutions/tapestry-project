@@ -1,4 +1,4 @@
-import { useState, useEffect, ReactNode, createContext, useContext } from 'react'
+import { ReactNode, createContext, useContext, useSyncExternalStore } from 'react'
 import { ContextHookInvocationError } from 'tapestry-core-client/src/errors'
 
 export enum Breakpoint {
@@ -25,6 +25,11 @@ export function breakpointForWidth(width: Breakpoint) {
   return Breakpoint.XL
 }
 
+export function subscribeToWindowResize(onResize: () => void) {
+  window.addEventListener('resize', onResize)
+  return () => window.removeEventListener('resize', onResize)
+}
+
 const ResponsiveContext = createContext<Breakpoint | null>(null)
 
 export interface ResponsiveProviderProps {
@@ -32,15 +37,9 @@ export interface ResponsiveProviderProps {
 }
 
 export function ResponsiveProvider({ children }: ResponsiveProviderProps) {
-  const [breakpoint, setBreakpoint] = useState(breakpointForWidth(window.innerWidth))
-
-  useEffect(() => {
-    const onWindowResize = () => {
-      setBreakpoint(breakpointForWidth(window.innerWidth))
-    }
-    window.addEventListener('resize', onWindowResize)
-    return () => window.removeEventListener('resize', onWindowResize)
-  }, [])
+  const breakpoint = useSyncExternalStore(subscribeToWindowResize, () =>
+    breakpointForWidth(window.innerWidth),
+  )
 
   return <ResponsiveContext value={breakpoint}>{children}</ResponsiveContext>
 }

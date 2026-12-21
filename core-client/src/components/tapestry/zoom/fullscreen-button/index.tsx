@@ -1,21 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { MenuItemButton } from 'tapestry-core-client/src/components/lib/buttons'
 
 interface FullscreenButtonProps {
   onClick?: () => unknown
 }
 
+function subscribeToFullscreenChange(onChange: () => void) {
+  document.addEventListener('fullscreenchange', onChange)
+  return () => document.removeEventListener('fullscreenchange', onChange)
+}
+
 export function FullscreenButton({ onClick }: FullscreenButtonProps) {
-  const [isFullscreen, setIsFullscreen] = useState(!!document.fullscreenElement)
-
-  useEffect(() => {
-    const onFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement)
-
-    document.addEventListener('fullscreenchange', onFullscreenChange)
-    return () => {
-      document.removeEventListener('fullscreenchange', onFullscreenChange)
-    }
-  }, [])
+  const isFullscreen = useSyncExternalStore(
+    subscribeToFullscreenChange,
+    () => !!document.fullscreenElement,
+  )
 
   return (
     <MenuItemButton

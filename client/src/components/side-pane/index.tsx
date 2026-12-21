@@ -161,7 +161,11 @@ export function SidePane({ isHelpMenuOpen }: SidePaneProps) {
 
   const isFirstSteps = type === EditorSidePaneType.FirstSteps
   const [isFadingOut, setIsFadingOut] = useState(false)
-  useEffect(() => setIsFadingOut(false), [type])
+  const [prevType, setPrevType] = useState(type)
+  if (type !== prevType) {
+    setPrevType(type)
+    setIsFadingOut(false)
+  }
   const dismissFirstSteps = () => {
     userSettings.update({ firstStepsDismissed: true })
     setIsFadingOut(true)
