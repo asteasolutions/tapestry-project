@@ -147,7 +147,6 @@ export function Comment({
       <div className={clsx(styles.commentHeader, typographyClassName('bodyXs'))}>
         <Avatar size="small" user={comment.author!} />
         <span className={styles.commentAuthor}>{fullName(comment.author!)}</span>
-        {tapestryAuthorId === comment.authorId && <span className={styles.authorChip}>Author</span>}
         <span style={{ flex: 1 }} />
         {showingEditControls ? (
           <div className={styles.buttonsContainer}>

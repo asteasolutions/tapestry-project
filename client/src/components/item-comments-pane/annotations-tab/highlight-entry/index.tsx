@@ -53,7 +53,6 @@ export function HighlightEntry({ highlight, text, onDelete }: HighlightEntryProp
           <>
             <Avatar size="small" user={highlight.author} />
             <span className={styles.author}>{fullName(highlight.author)}</span>
-            {ownerId === highlight.authorId && <span className={styles.authorChip}>Author</span>}
           </>
         )}
         <span style={{ flex: 1 }} />
