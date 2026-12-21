@@ -13,20 +13,4 @@
     padding: 8px;
     margin: 16px 0 25px;
   }
-
-  .input {
-    padding: 12px 16px;
-  }
-
-  .url-preview {
-    margin-top: 4px;
-    display: flex;
-    color: var(--theme-text-tertiary);
-    align-items: center;
-  }
-
-  .link-icon {
-    font-size: 18px;
-    margin-right: 5px;
-  }
 }

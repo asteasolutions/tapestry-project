@@ -65,6 +65,7 @@ export function ShareDialog({ tapestryId, onClose }: ShareDialogProps) {
           setEditingSlug(false)
         }}
         tapestryData={tapestry}
+        hasCollaborators={(peopleWithAccessList?.data ?? []).length > 0}
       />
     )
   }

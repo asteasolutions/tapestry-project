@@ -3,27 +3,29 @@ import styles from './styles.module.css'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon'
 import { Text } from 'tapestry-core-client/src/components/lib/text'
 import { IconButton } from 'tapestry-core-client/src/components/lib/buttons'
-import { Input } from 'tapestry-core-client/src/components/lib/input'
 import { useState } from 'react'
 import { slugRegex } from 'tapestry-shared/src/data-transfer/resources/schemas/tapestry'
 import { parseSlugError } from '../../tapestry-dialog'
 import { useSession } from '../../../layouts/session'
-import { tapestryPath, tapestryShareLink } from '../../../utils/paths'
+import { tapestryPath } from '../../../utils/paths'
 import { useAsyncAction } from 'tapestry-core-client/src/components/lib/hooks/use-async-action'
 import { resource } from '../../../services/rest-resources'
 import { useNavigate } from 'react-router'
+import { TapestryLinkInput } from '../../tapestry-link-input'
 import { TapestryDto } from 'tapestry-shared/src/data-transfer/resources/dtos/tapestry'
 
 export interface EditSlugDialogProps {
   onClose: () => void
   onGoBack: (message?: string) => void
   tapestryData: Pick<TapestryDto, 'visibility' | 'slug' | 'id'>
+  hasCollaborators: boolean
 }
 
 export function EditSlugDialog({
   onClose,
   onGoBack,
   tapestryData: { slug: oldSlug, id, visibility },
+  hasCollaborators,
 }: EditSlugDialogProps) {
   const { user } = useSession()
   const username = user?.username
@@ -51,7 +53,7 @@ export function EditSlugDialog({
       title={
         <div className={styles.titleContainer}>
           <IconButton onClick={() => onGoBack()} aria-label="Go back" icon="arrow_back" />
-          <Text variant="h6">People with access</Text>
+          <Text variant="h6">Change viewing link</Text>
         </div>
       }
       onClose={onClose}
@@ -63,7 +65,7 @@ export function EditSlugDialog({
       }}
       classes={{ root: styles.root }}
     >
-      {visibility === 'link' && (
+      {(visibility === 'link' || hasCollaborators) && (
         <div className={styles.warningContainer}>
           <Icon component="div" icon="warning" />
           <Text variant="bodySm">
@@ -72,25 +74,18 @@ export function EditSlugDialog({
           </Text>
         </div>
       )}
-      <Input
+      <TapestryLinkInput
         label={
           <Text style={{ fontWeight: 600 }} variant="bodySm">
             Tapestry link
           </Text>
         }
+        username={username!}
         value={slug}
-        onChange={(e) => setSlug(e.target.value)}
+        onChange={setSlug}
         name="slug"
         error={parseSlugError(slugClientError, error)}
-        className={styles.input}
-        typography="body"
       />
-      {!slugClientError && (
-        <div className={styles.urlPreview}>
-          <Icon icon="link" className={styles.linkIcon} />
-          <Text variant="bodyXs">{tapestryShareLink(username!, slug)}</Text>
-        </div>
-      )}
     </SimpleModal>
   )
 }
