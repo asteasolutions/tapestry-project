@@ -75,7 +75,7 @@
       }
 
       &.share-link {
-        height: 85px;
+        min-height: 85px;
         display: flex;
         gap: 20px;
         justify-content: space-between;
