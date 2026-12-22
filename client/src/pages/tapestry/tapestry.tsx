@@ -175,7 +175,11 @@ const MainToolbar = memo(function MainToolbar({ className, style }: PropsWithSty
   const dispatch = useDispatch()
 
   if (interactionMode === 'view') {
-    return <ViewerTitleBar className={className} style={style} />
+    return (
+      <div className={className} style={style}>
+        <ViewerTitleBar />
+      </div>
+    )
   }
 
   return (
