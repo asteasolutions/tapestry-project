@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { ReactNode, useState } from 'react'
+import { ReactNode } from 'react'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { typographyClassName } from 'tapestry-core-client/src/theme/index'
 import { Textarea } from '../textarea'
@@ -22,31 +22,36 @@ export function TapestryLinkInput({
   error,
   name,
 }: TapestryLinkInputProps) {
-  const [prefixWidth, setPrefixWidth] = useState(0)
+  const prefix = `${window.location.host}/u/${username}/`
 
   return (
     <label className={styles.root}>
       {label}
-      <div
-        className={clsx(styles.field, typographyClassName('body'), { [styles.invalid]: error })}
-        style={{ textIndent: prefixWidth }}
-        data-value={value}
-      >
-        <Text
-          ref={(el: HTMLSpanElement | null) => {
-            if (el) setPrefixWidth(el.getBoundingClientRect().width)
-          }}
-          className={styles.prefix}
-        >
-          {`${window.location.host}/u/${username}/`}
-        </Text>
+      <div className={clsx(styles.field, typographyClassName('body'), { [styles.invalid]: error })}>
+        <div className={styles.mirror} aria-hidden>
+          <span className={styles.prefix}>{prefix}</span>
+          {value}
+        </div>
         <Textarea
           className={styles.textarea}
           typography="body"
           rows={1}
           name={name}
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\s/g, ''))}
+          value={prefix + value}
+          onChange={(e) => {
+            if (e.target.value.startsWith(prefix)) {
+              onChange(e.target.value.slice(prefix.length).replace(/\s/g, ''))
+            }
+          }}
+          onSelect={(e) => {
+            const { selectionStart, selectionEnd } = e.currentTarget
+            if (selectionStart < prefix.length) {
+              e.currentTarget.setSelectionRange(
+                prefix.length,
+                Math.max(selectionEnd, prefix.length),
+              )
+            }
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault()
