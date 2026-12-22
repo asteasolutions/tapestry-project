@@ -7,6 +7,7 @@ import { APIError, getErrorMessage } from '../../errors'
 import { useSession } from '../../layouts/session'
 import { tapestryPath } from '../../utils/paths'
 import { Textarea } from '../textarea'
+import { TapestryLinkInput } from '../tapestry-link-input'
 import styles from './styles.module.css'
 import { slugifyString } from 'tapestry-shared/src/utils'
 import { slugRegex } from 'tapestry-shared/src/data-transfer/resources/schemas/tapestry'
@@ -159,27 +160,18 @@ export function TapestryDialog({
         </div>
         {editingSlug && username && (
           <div>
-            <Input
+            <TapestryLinkInput
               label={
                 <Text className={styles.labelText} variant="bodySm">
                   Tapestry link
                 </Text>
               }
+              username={username}
               value={slug ?? ''}
-              onChange={(e) => {
-                setTapestryInfo({ slug: e.target.value })
-              }}
+              onChange={(slug) => setTapestryInfo({ slug })}
               name="slug"
               error={parseSlugError(clientErrors.slug, error)}
-              className={styles.input}
-              typography="body"
             />
-            <div className={styles.urlPreview}>
-              <Icon icon="link" className={styles.linkIcon} />
-              <Text variant="bodyXs">
-                {`${location.origin}${tapestryPath(username, slug ?? '')}`}
-              </Text>
-            </div>
           </div>
         )}
         <Textarea

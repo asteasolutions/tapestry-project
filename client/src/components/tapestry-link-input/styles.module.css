@@ -1,0 +1,46 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .field {
+    display: grid;
+    border-radius: 8px;
+    border: 1px solid var(--theme-border-primary);
+    padding: 12px 16px;
+    background-color: var(--theme-background-primary);
+
+    .mirror,
+    .textarea {
+      grid-area: 1 / 1;
+      margin: 0;
+      border: none;
+      padding: 0;
+      font: inherit;
+      letter-spacing: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .mirror {
+      color: var(--theme-text-secondary);
+
+      .prefix {
+        color: var(--theme-text-tertiary);
+      }
+    }
+
+    .textarea {
+      border-radius: 0;
+      outline: none;
+      overflow: hidden;
+      background-color: transparent;
+      color: transparent;
+      caret-color: var(--theme-text-secondary);
+    }
+
+    &.invalid {
+      border-color: var(--theme-border-negative);
+    }
+  }
+}
