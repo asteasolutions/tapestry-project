@@ -36,23 +36,27 @@ export function useItemPicker({ onClose, ...itemPickerProps }: UseItemPickerProp
     true,
   )
 
-  const itemPicker = initialSelection
-    ? createPortal(
-        <ItemPicker initialSelection={initialSelection} {...itemPickerProps} />,
-        document.querySelector('#item-picker')!,
-        'item-picker',
-      )
-    : null
+  const itemPickerContainer = document.querySelector('#item-picker')
+  const itemPicker =
+    initialSelection && itemPickerContainer
+      ? createPortal(
+          <ItemPicker initialSelection={initialSelection} {...itemPickerProps} />,
+          itemPickerContainer,
+          'item-picker',
+        )
+      : null
 
-  const doneButton = initialSelection
-    ? createPortal(
-        <Button aria-label="Done" onClick={close} className="titlebar-action-done">
-          Done <Icon icon="check_circle" />
-        </Button>,
-        document.querySelector('#titlebar-action-buttons')!,
-        'done-button',
-      )
-    : null
+  const doneButtonContainer = document.querySelector('#titlebar-action-buttons')
+  const doneButton =
+    initialSelection && doneButtonContainer
+      ? createPortal(
+          <Button aria-label="Done" onClick={close} className="titlebar-action-done">
+            Done <Icon icon="check_circle" />
+          </Button>,
+          doneButtonContainer,
+          'done-button',
+        )
+      : null
 
   return { open, close, ui: [itemPicker, doneButton], isOpen: !!initialSelection }
 }

@@ -132,6 +132,7 @@ export function ViewerTitleBar({ className, style }: PropsWithStyle) {
   return (
     <div className={clsx(styles.root, className)} style={style} ref={obstruction.ref}>
       <Toolbar isOpen items={items} />
+      <div id="titlebar-action-buttons" />
       {viewingInfo && (
         <TapestryInfoDialog
           tapestry={{ title, description, thumbnail, createdAt, updatedAt }}
