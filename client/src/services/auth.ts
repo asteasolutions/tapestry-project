@@ -8,6 +8,9 @@ import { AUTH_PROVIDERS } from '../auth/providers-registry'
 import { RegistrationSuggestions } from 'tapestry-shared/src/data-transfer/resources/dtos/errors'
 import { trackEvent } from './analytics'
 
+// Refresh the access token this long before it expires.
+const TOKEN_REFRESH_MARGIN = 10_000
+
 interface Token {
   token: string
   expiresAt: number
@@ -54,6 +57,7 @@ export class AuthService extends Observable<AuthServiceState> {
   private autoRefreshTimeout: number | undefined
   private preparing = defer()
   private _accessToken: Token | null = null
+  private refreshing: Promise<void> | null = null
 
   get accessToken() {
     return structuredClone(this._accessToken)
@@ -64,6 +68,18 @@ export class AuthService extends Observable<AuthServiceState> {
       user: null,
       isInitialized: false,
       pendingRegistration: undefined,
+    })
+
+    // Timeouts are throttled or paused while the tab is hidden or the device sleeps,
+    // so the auto refresh may not have fired by the time the user comes back.
+    document.addEventListener('visibilitychange', () => {
+      if (
+        document.visibilityState === 'visible' &&
+        this._accessToken &&
+        this._accessToken.expiresAt - Date.now() < TOKEN_REFRESH_MARGIN
+      ) {
+        void this.refresh(false)
+      }
     })
   }
 
@@ -85,15 +101,15 @@ export class AuthService extends Observable<AuthServiceState> {
 
     try {
       // We don't want to send the old access token (if any) when refreshing the session
-      // because if it is invalid, it would cause an InvalidAccessTokenError.
-      this._accessToken = null
+      // because if it is invalid, it would cause an InvalidAccessTokenError. We keep it in place
+      // (instead of clearing it) so that concurrent requests don't go out unauthenticated.
       const { accessToken, user, expiresAt } = await resource('sessions').create(
         params,
         { include: loadUser ? ['user'] : undefined },
-        { signal },
+        { signal, headers: { Authorization: undefined } },
       )
 
-      const renewAfter = expiresAt - Date.now() - 10_000
+      const renewAfter = expiresAt - Date.now() - TOKEN_REFRESH_MARGIN
       if (renewAfter > 0) {
         clearTimeout(this.autoRefreshTimeout)
         this.autoRefreshTimeout = window.setTimeout(this.refresh.bind(this, false), renewAfter)
@@ -105,6 +121,7 @@ export class AuthService extends Observable<AuthServiceState> {
         state.pendingRegistration = undefined
       })
     } catch (error) {
+      this._accessToken = null
       if (error instanceof CanceledError) {
         throw error
       }
@@ -128,7 +145,15 @@ export class AuthService extends Observable<AuthServiceState> {
   }
 
   async refresh(loadUser: boolean, signal?: GenericAbortSignal) {
-    await this.doLogin({ authType: 'refreshToken' }, loadUser, signal)
+    if (loadUser) {
+      return this.doLogin({ authType: 'refreshToken' }, true, signal)
+    }
+    // Concurrent token refreshes share a single request. It is not bound to the caller's signal,
+    // since aborting one request must not cancel the refresh other requests are waiting for.
+    this.refreshing ??= this.doLogin({ authType: 'refreshToken' }, false).finally(() => {
+      this.refreshing = null
+    })
+    return this.refreshing
   }
 
   async tryOauthLogin(): Promise<boolean> {

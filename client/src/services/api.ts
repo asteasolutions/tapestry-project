@@ -41,15 +41,18 @@ class APIService {
   }
 
   private async request<T>(path: string, config: AxiosRequestConfig): Promise<T> {
+    const managesAuth = !!config.headers && 'Authorization' in config.headers
     try {
-      if (auth.accessToken && auth.accessToken.expiresAt < Date.now()) {
-        await auth.refresh(false, config.signal)
+      if (!managesAuth && auth.accessToken && auth.accessToken.expiresAt < Date.now()) {
+        await auth.refresh(false)
       }
 
       const { data } = await this.axiosInstance<T>(path, {
         ...config,
         headers: {
-          ...(auth.accessToken ? { Authorization: `Bearer ${auth.accessToken.token}` } : {}),
+          ...(!managesAuth && auth.accessToken
+            ? { Authorization: `Bearer ${auth.accessToken.token}` }
+            : {}),
           ...config.headers,
           ...(config.data instanceof File ? { 'Content-Type': 'application/octet-stream' } : {}),
         },
@@ -67,8 +70,8 @@ class APIService {
           try {
             apiError = ErrorResponseSchema.parse(error.response.data)
             // XXX: Here we have to handle all versions of a 401 error except for SessionExpiredError.
-            if (apiError.name === 'InvalidAccessTokenError') {
-              await auth.refresh(false, config.signal)
+            if (apiError.name === 'InvalidAccessTokenError' && !managesAuth) {
+              await auth.refresh(false)
               return this.request(path, config)
             }
           } catch (parseError) {
