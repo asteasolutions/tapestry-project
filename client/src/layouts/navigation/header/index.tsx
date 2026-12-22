@@ -80,11 +80,7 @@ export function Header() {
         buttons={buttons}
         onClose={() => setIsMobileNavOpen(false)}
       />
-      <Link
-        to={user ? dashboardPath('home') : '/'}
-        className={styles.iconLink}
-        aria-label="Tapestries home"
-      >
+      <Link to="/" className={styles.iconLink} aria-label="Tapestries home">
         {smOrLess ? <SvgIcon Icon={LogoIcon} size={28} /> : <SvgIcon Icon={Logo} width={150} />}
       </Link>
       <nav className={styles.navigation}>
