@@ -5,6 +5,7 @@ import { Text } from 'tapestry-core-client/src/components/lib/text/index'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
 import { backgroundTasks } from '../../services/background-tasks'
 import { ExportRow } from './row/export-row'
+import { ForkRow } from './row/fork-row'
 import { IMPORT_ROW_STATUS, ImportRow } from './row/import-row'
 import styles from './styles.module.css'
 
@@ -19,19 +20,21 @@ export function BackgroundTasksPanel({
   onClose,
   className,
 }: BackgroundTasksPanelProps) {
-  const { imports, exports } = useObservable(backgroundTasks)
+  const { imports, exports, forks } = useObservable(backgroundTasks)
   const [collapsed, setCollapsed] = useState(false)
 
-  if (imports.length === 0 && exports.length === 0) {
+  if (imports.length === 0 && exports.length === 0 && forks.length === 0) {
     return null
   }
 
   const inProgress =
     imports.filter((i) => IMPORT_ROW_STATUS[i.status] === 'inProgress').length +
-    exports.filter((e) => e.status === 'exporting').length
+    exports.filter((e) => e.status === 'exporting').length +
+    forks.filter((f) => IMPORT_ROW_STATUS[f.status] === 'inProgress').length
 
   const rows = [
     ...imports.map((i) => ({ startedAt: i.startedAt, row: <ImportRow key={i.id} {...i} /> })),
+    ...forks.map((f) => ({ startedAt: f.startedAt, row: <ForkRow key={f.jobId} {...f} /> })),
     ...exports.map((e) => ({
       startedAt: e.startedAt,
       row: <ExportRow key={e.id} tapestryExport={e} onCancel={() => onCancelExport(e.id)} />,

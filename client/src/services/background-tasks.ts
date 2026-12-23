@@ -6,7 +6,10 @@ import { download } from 'tapestry-core-client/src/lib/file'
 import { Observable } from 'tapestry-core-client/src/lib/events/observable'
 import { useObservable } from 'tapestry-core-client/src/components/lib/hooks/use-observable'
 import { parseRootJson, ROOT_FILE } from 'tapestry-core/src/data-format/export'
-import { JobStatus } from 'tapestry-shared/src/data-transfer/resources/dtos/tapestry-create-job'
+import {
+  JobStatus,
+  TapestryForkJobCreateDto,
+} from 'tapestry-shared/src/data-transfer/resources/dtos/tapestry-create-job'
 import { uploadAsset } from '../model/data/utils'
 import { resource } from './rest-resources'
 import { ProgressEvent, TapestryExporter } from './tapestry-exporter'
@@ -38,9 +41,20 @@ export interface TapestryImport {
   killSwitch: AbortController
 }
 
+export interface TapestryFork {
+  jobId: string
+  parentId: string
+  name: string
+  progress: number
+  status: JobStatus
+  tapestryId?: string | null
+  startedAt: number
+}
+
 export interface BackgroundTasksState {
   imports: TapestryImport[]
   exports: TapestryExport[]
+  forks: TapestryFork[]
 }
 
 async function checkZipValidity(file: File) {
@@ -65,12 +79,15 @@ async function checkZipValidity(file: File) {
 const isActiveExport = (tapestryId: string) => (e: TapestryExport) =>
   e.tapestryId === tapestryId && e.status === 'exporting'
 
+const isActiveFork = (parentId: string) => (f: TapestryFork) =>
+  f.parentId === parentId && !TERMINAL_IMPORT_STATUSES.includes(f.status)
+
 class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
   private exporters = new Map<string, TapestryExporter>()
   private pollTimeout?: number
 
   constructor() {
-    super({ imports: [], exports: [] })
+    super({ imports: [], exports: [], forks: [] })
 
     window.addEventListener('beforeunload', (e) => {
       const { exports, imports } = this.value
@@ -181,10 +198,33 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
     )
   }
 
+  async forkTapestry(
+    { parentId, title, description }: Omit<TapestryForkJobCreateDto, 'type'>,
+    signal?: AbortSignal,
+  ) {
+    const { id: jobId } = await resource('tapestryCreateJob').create(
+      { type: 'fork', parentId, title, description },
+      undefined,
+      { signal },
+    )
+    this.update((value) => {
+      value.forks.push({
+        jobId,
+        parentId,
+        name: title ?? '',
+        progress: 0,
+        status: 'pending',
+        startedAt: Date.now(),
+      })
+    })
+    this.schedulePoll()
+  }
+
   clearFinished() {
     this.update((value) => {
       value.imports = value.imports.filter((i) => !TERMINAL_IMPORT_STATUSES.includes(i.status))
       value.exports = value.exports.filter((e) => e.status === 'exporting')
+      value.forks = value.forks.filter((f) => !TERMINAL_IMPORT_STATUSES.includes(f.status))
     })
   }
 
@@ -213,10 +253,19 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
     })
   }
 
+  private updateFork(jobId: string, data: Partial<TapestryFork>) {
+    this.update((value) => {
+      const tapestryFork = value.forks.find((f) => f.jobId === jobId)
+      if (tapestryFork) {
+        Object.assign(tapestryFork, data)
+      }
+    })
+  }
+
   private get pendingJobIds() {
-    return this.value.imports
-      .filter((i) => i.jobId && !TERMINAL_IMPORT_STATUSES.includes(i.status))
-      .map((i) => i.jobId!)
+    return [...this.value.imports, ...this.value.forks]
+      .filter((t) => t.jobId && !TERMINAL_IMPORT_STATUSES.includes(t.status))
+      .map((t) => t.jobId!)
   }
 
   private schedulePoll() {
@@ -233,15 +282,12 @@ class BackgroundTasksObservable extends Observable<BackgroundTasksState> {
       const { data: jobs } = await resource('tapestryCreateJob').list({
         filter: { 'id:in': ids },
       })
-      for (const job of jobs) {
-        this.updateImport(job.id, {
-          status: job.status,
-          progress: job.progress,
-          tapestryId: job.tapestryId,
-        })
+      for (const { id, status, progress, tapestryId } of jobs) {
+        this.updateImport(id, { status, progress, tapestryId })
+        this.updateFork(id, { status, progress, tapestryId })
       }
     } catch (error) {
-      console.warn('Error polling import jobs', error)
+      console.warn('Error polling tapestry create jobs', error)
     } finally {
       this.pollTimeout = undefined
       this.schedulePoll()
@@ -253,4 +299,8 @@ export const backgroundTasks = new BackgroundTasksObservable()
 
 export function useActiveExport(tapestryId: string) {
   return useObservable(backgroundTasks).exports.find(isActiveExport(tapestryId))
+}
+
+export function useActiveFork(tapestryId: string) {
+  return useObservable(backgroundTasks).forks.find(isActiveFork(tapestryId))
 }
