@@ -126,13 +126,15 @@ export function Dashboard() {
     [section, searchTerm, user?.id],
   )
 
-  // Reload the list whenever an import completes, so that the new tapestry shows up
+  // Reload the list whenever an import or a duplication completes, so that the new tapestry shows up
   useObservable(backgroundTasks, (_oldValue, _newValue, patches) => {
-    const importCompleted = patches.some(
+    const tapestryCreated = patches.some(
       ({ path, value }) =>
-        path[0] === 'imports' && path.at(-1) === 'status' && value === 'complete',
+        (path[0] === 'imports' || path[0] === 'forks') &&
+        path.at(-1) === 'status' &&
+        value === 'complete',
     )
-    if (importCompleted) {
+    if (tapestryCreated) {
       void tapestryLoader?.reload()
     }
   })
