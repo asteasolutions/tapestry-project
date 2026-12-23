@@ -7,6 +7,7 @@ import { queue } from '../tasks/index.js'
 import { TapestryCreateJobCreateDto } from 'tapestry-shared/src/data-transfer/resources/dtos/tapestry-create-job.js'
 import { canEditTapestry, canViewTapestry } from './tapestries.js'
 import { Prisma, TapestryCreateJob } from '../../prisma/generated/prisma/client.js'
+import { BadRequestError } from '../errors/index.js'
 
 async function canCreateTapestryCreateJob(userId: string, body: TapestryCreateJobCreateDto) {
   if (body.type === 'import') {
@@ -54,6 +55,18 @@ export const tapestryCreateJobs: RESTResourceImpl<
 
   handlers: {
     create: async ({ body }, { userId }) => {
+      if (
+        body.type === 'fork' &&
+        body.slug &&
+        (await prisma.tapestry.count({ where: { ownerId: userId, slug: body.slug } }))
+      ) {
+        throw new BadRequestError(
+          'Unique constraint violation',
+          undefined,
+          'UniqueConstraintViolation',
+        )
+      }
+
       const job = await prisma.tapestryCreateJob.create({
         data: {
           ...body,
