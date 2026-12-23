@@ -3,7 +3,7 @@ import { escapeRegExp } from 'lodash-es'
 import { useTapestryConfig } from '../../..'
 import { Icon, IconName } from '../../../../../../src/components/lib/icon/index'
 import { Text } from '../../../../../../src/components/lib/text/index'
-import { InternalLink } from '../../../../../../src/components/tapestry/internal-link'
+import { Link } from 'react-router'
 import { toggleOutline } from '../../../../../view-model/store-commands/tapestry'
 import styles from './styles.module.css'
 
@@ -43,7 +43,7 @@ export function SearchResult({
   const dispatch = useDispatch()
 
   return (
-    <InternalLink
+    <Link
       to={{ search: `focus=${id}` }}
       className={clsx(styles.root, { [styles.highlighted]: highlighted })}
       onFocus={() => dispatch(toggleOutline(id))}
@@ -64,6 +64,6 @@ export function SearchResult({
         </Text>
       </div>
       <div className={styles.thumbnail}>{thumbnail && <img src={thumbnail} />}</div>
-    </InternalLink>
+    </Link>
   )
 }

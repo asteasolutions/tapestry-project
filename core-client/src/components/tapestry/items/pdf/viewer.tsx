@@ -29,7 +29,6 @@ import styles from './styles.module.css'
 import { useStartPage } from '../../hooks/use-start-page'
 import { getPrimaryThumbnail } from '../../../../view-model/utils'
 import { IconOverlay } from '../../video-play-overlay'
-import { InternalNavigationState } from '../../../../stage/controller/item-controller'
 
 const PDF_OPTIONS: Options = {
   disableStream: true,
@@ -144,7 +143,7 @@ export function PdfItemViewer({
   const isSelectingText = useIsSelectingText(documentRef)
   const startPage = useStartPage(id)
   const [initialPage] = useState(startPage ?? (dto.defaultPage ?? 1) - 1)
-  const { timestamp } = (useLocation().state as InternalNavigationState | null) ?? {}
+  const navigationKey = useLocation().key
 
   const width = useDebounced(dto.size.width, 200)
   const { data: pages } = usePageHeights(pdfDocument, width)
@@ -182,7 +181,7 @@ export function PdfItemViewer({
     if (startPage !== undefined) {
       navigateToPage(startPage, 'instant')
     }
-  }, [startPage, navigateToPage, timestamp])
+  }, [startPage, navigateToPage, navigationKey])
 
   return (
     <>

@@ -42,9 +42,8 @@ const BACKGROUND_COLORS: Record<LiteralColor, string> = COLOR_PRESETS
 const FOCUSED_ANNOTATION_DECORATION_KEY = 'focused-annotation'
 
 function useFocusedAnnotation(itemId: string, editorAPI: RefObject<RichTextEditorApi | undefined>) {
-  const { locationState, params, setNavigationState } = useNavigationState<TapestrySearchParams>()
-  const { focusedAnnotationId: annotationId, navigationTimestamp: timestamp } =
-    useFocusedItemAnnotation(itemId)
+  const { params, setNavigationState } = useNavigationState<TapestrySearchParams>()
+  const { focusedAnnotationId: annotationId, navigationKey } = useFocusedItemAnnotation(itemId)
 
   useEffect(() => {
     try {
@@ -83,13 +82,13 @@ function useFocusedAnnotation(itemId: string, editorAPI: RefObject<RichTextEdito
         editor.commands.removeDecorationsFromMap(FOCUSED_ANNOTATION_DECORATION_KEY)
       }
     }
-  }, [editorAPI, timestamp, annotationId])
+  }, [editorAPI, navigationKey, annotationId])
 
   return {
     focusAnnotation: (annotationId: string) => setNavigationState({ focus: itemId, annotationId }),
     unfocusAnnotation: async () => {
       if (params.annotationId) {
-        await setNavigationState(omit(params, 'annotationId'), { state: locationState })
+        await setNavigationState(omit(params, 'annotationId'), { state: { skipFocus: true } })
       }
     },
   }

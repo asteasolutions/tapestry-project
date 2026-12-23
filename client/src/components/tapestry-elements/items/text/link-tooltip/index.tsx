@@ -3,7 +3,7 @@ import { Button } from 'tapestry-core-client/src/components/lib/buttons/index'
 import { Icon } from 'tapestry-core-client/src/components/lib/icon/index'
 import { Input } from 'tapestry-core-client/src/components/lib/input/index'
 import { Text } from 'tapestry-core-client/src/components/lib/text/index'
-import { InternalLink } from 'tapestry-core-client/src/components/tapestry/internal-link'
+import { Link } from 'react-router'
 import { elementIdFromLink } from 'tapestry-core-client/src/components/tapestry/items/text/text-link/index'
 import { isHTTPURL } from 'tapestry-core/src/utils'
 import { useTapestryData } from '../../../../../pages/tapestry/tapestry-providers'
@@ -14,7 +14,7 @@ function LinkElement({ link }: { link: string }) {
   const id = elementIdFromLink(link, items, groups)
 
   return id ? (
-    <InternalLink to={{ search: new URL(link).search.slice(1) }}>{link}</InternalLink>
+    <Link to={{ search: new URL(link).search.slice(1) }}>{link}</Link>
   ) : (
     <a target="_blank" href={link}>
       {link}

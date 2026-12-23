@@ -25,8 +25,7 @@ export function useMediaAnnotationControls(itemId: string) {
   const apiRef = useRef<MediaPlayerApi>(null)
   const [currentTime, setCurrentTime] = useState(0)
 
-  const { focusedAnnotationId, focusedAnnotation, navigationTimestamp } =
-    useFocusedItemAnnotation(itemId)
+  const { focusedAnnotationId, focusedAnnotation, navigationKey } = useFocusedItemAnnotation(itemId)
   const focusedStartTime = focusedAnnotation?.startTime
 
   // Move the playback to the moment of the selected annotation
@@ -36,7 +35,7 @@ export function useMediaAnnotationControls(itemId: string) {
     }
     apiRef.current?.pause()
     apiRef.current?.seek(focusedStartTime)
-  }, [focusedStartTime, navigationTimestamp])
+  }, [focusedStartTime, navigationKey])
 
   const openAnnotation = (annotationId: string, startTime?: number | null) => {
     if (typeof startTime === 'number') {

@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import { IdMap, isHTTPURL } from 'tapestry-core/src/utils'
 import { useTapestryConfig } from '../../..'
 import { GroupViewModel, ItemViewModel } from '../../../../../view-model'
-import { InternalLink } from '../../../internal-link'
+import { Link } from 'react-router'
 
 export function elementIdFromLink(
   link: string,
@@ -44,7 +44,7 @@ function TextLink({ mark, editor }: MarkViewProps) {
   }
 
   return (
-    <InternalLink
+    <Link
       to={{ search: new URL(link).search }}
       onClick={(e) => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
@@ -58,7 +58,7 @@ function TextLink({ mark, editor }: MarkViewProps) {
       }}
     >
       <MarkViewContent />
-    </InternalLink>
+    </Link>
   )
 }
 

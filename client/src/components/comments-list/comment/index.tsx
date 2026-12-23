@@ -44,10 +44,7 @@ export function CommentTextContent({ text }: CommentContentProps) {
           if (isInternal) {
             e.preventDefault()
 
-            await navigate(`${tapestryPath}${href}`, {
-              replace: false,
-              state: { timestamp: Date.now() },
-            })
+            await navigate(`${tapestryPath}${href}`, { replace: false })
           }
         },
       }}

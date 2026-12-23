@@ -65,14 +65,10 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       ? pendingAnnotation
       : undefined
 
-  const { params, locationState, setNavigationState } = useNavigationState<TapestrySearchParams>()
-  const {
-    focusedAnnotationId,
-    focusedAnnotation,
-    navigationTimestamp: timestamp,
-  } = useFocusedItemAnnotation(id)
+  const { params, setNavigationState } = useNavigationState<TapestrySearchParams>()
+  const { focusedAnnotationId, focusedAnnotation, navigationKey } = useFocusedItemAnnotation(id)
 
-  const scrolledTo = useRef<{ timestamp?: number; annotationId?: string }>({})
+  const scrolledTo = useRef<{ navigationKey?: string; annotationId?: string }>({})
 
   useEffect(() => {
     // Scroll to annotation's start
@@ -82,12 +78,12 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       !pdfDocument ||
       !page ||
       !quadPoints ||
-      (scrolledTo.current.timestamp === timestamp &&
+      (scrolledTo.current.navigationKey === navigationKey &&
         scrolledTo.current.annotationId === focusedAnnotationId)
     ) {
       return
     }
-    scrolledTo.current = { timestamp, annotationId: focusedAnnotationId }
+    scrolledTo.current = { navigationKey, annotationId: focusedAnnotationId }
     let cancelled = false
     void pdfDocument.getPage(page).then((pdfPage) => {
       if (cancelled) {
@@ -103,7 +99,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
     return () => {
       cancelled = true
     }
-  }, [focusedAnnotation, focusedAnnotationId, pdfDocument, dto.size.width, timestamp])
+  }, [focusedAnnotation, focusedAnnotationId, pdfDocument, dto.size.width, navigationKey])
 
   // Called on a click on a page that doesn't select text. `annotationId` is the clicked highlight, if any.
   const onPageClickRef = usePropRef((annotationId: string | null) => {
@@ -114,7 +110,7 @@ export const PdfItem = memo(({ id }: TapestryItemProps) => {
       void setNavigationState({ focus: id, annotationId })
       dispatch(setSidePane({ type: EditorSidePaneType.ItemAnnotations, data: { annotationId } }))
     } else if (params.annotationId) {
-      void setNavigationState(omit(params, 'annotationId'), { state: locationState })
+      void setNavigationState(omit(params, 'annotationId'), { state: { skipFocus: true } })
     }
   })
 

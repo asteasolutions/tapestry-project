@@ -16,7 +16,9 @@ import {
   ItemThumbnailController,
   LoadedRendition,
 } from 'tapestry-core-client/src/stage/controller/item-thumbnail-controller'
+import { NavigationController } from 'tapestry-core-client/src/stage/controller/navigation-controller'
 import { IdMap } from 'tapestry-core/src/utils'
+import { router } from '../../main'
 
 export class EditorLifecycleController extends TapestryLifecycleController<
   EditableTapestryViewModel,
@@ -33,6 +35,7 @@ export class EditorLifecycleController extends TapestryLifecycleController<
         new ItemThumbnailController(store.as('base'), initialThumbnails),
         new ViewportController(store.as('base'), stage),
         new EditorTapestryRenderer(store, stage),
+        new NavigationController(store.as('base'), router),
       ],
       default: [
         new EditorItemController(store, stage),

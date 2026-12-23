@@ -6,7 +6,7 @@ export function useNavigationState<T extends Record<string, string>>() {
   const navigate = useNavigate()
 
   return {
-    locationState: location.state as InternalNavigationState,
+    navigationKey: location.key,
     params: Object.fromEntries(new URLSearchParams(location.search)) as Partial<T>,
     setNavigationState: async (
       params: T,
@@ -17,7 +17,7 @@ export function useNavigationState<T extends Record<string, string>>() {
       await navigate(
         { search: newParams.toString() },
         {
-          state: { timestamp: Date.now(), ...state },
+          state,
           replace:
             replace ??
             (newParams.has('focus') &&

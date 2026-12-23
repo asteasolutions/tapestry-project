@@ -4,12 +4,12 @@ import { TapestrySearchParams } from '../pages/tapestry/view-model'
 
 export function useFocusedItemAnnotation(itemId: string) {
   const annotations = useTapestryData(`items.${itemId}.dto`)?.annotations
-  const { params, locationState } = useNavigationState<TapestrySearchParams>()
+  const { params, navigationKey } = useNavigationState<TapestrySearchParams>()
   const focusedAnnotationId = params.focus === itemId ? params.annotationId : undefined
 
   return {
     focusedAnnotationId,
     focusedAnnotation: annotations?.find((a) => a.id === focusedAnnotationId),
-    navigationTimestamp: locationState?.timestamp,
+    navigationKey,
   }
 }

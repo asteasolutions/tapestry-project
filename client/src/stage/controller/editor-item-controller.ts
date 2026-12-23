@@ -3,10 +3,7 @@ import { createEventRegistry } from 'tapestry-core-client/src/lib/events/event-r
 import { EventTypes } from 'tapestry-core-client/src/lib/events/typed-events'
 import { isMeta } from 'tapestry-core-client/src/lib/keyboard-event'
 import { TapestryStage } from 'tapestry-core-client/src/stage'
-import {
-  InternalNavigationState,
-  ItemController,
-} from 'tapestry-core-client/src/stage/controller/item-controller'
+import { ItemController } from 'tapestry-core-client/src/stage/controller/item-controller'
 import {
   DomDragHandler,
   DragEndEvent,
@@ -92,7 +89,7 @@ export class EditorItemController extends ItemController {
     private editorStore: TapestryEditorStore,
     stage: TapestryStage,
   ) {
-    super(editorStore.as('base'), stage)
+    super(editorStore.as('base'), stage, router)
     this.resizeManager = new ItemResizeManager(editorStore, stage)
   }
 
@@ -195,26 +192,6 @@ export class EditorItemController extends ItemController {
     attachListeners(this, 'resizeHandler', this.resizeHandler, interactionMode)
     attachListeners(this, 'dragHandler', this.dragHandler, interactionMode)
     attachListeners(this, 'document', document, interactionMode)
-  }
-
-  protected tryNavigateToInternalState(
-    params: URLSearchParams,
-    state: Omit<InternalNavigationState, 'timestamp'>,
-  ) {
-    const { items, groups } = this.editorStore.get(['items', 'groups'])
-    const focus = params.get('focus')
-    const element = focus && (items[focus] ?? groups[focus])
-    if (element || focus === 'all') {
-      void router.navigate(
-        { search: params.toString() },
-        {
-          state: { timestamp: Date.now(), ...state } satisfies InternalNavigationState,
-          replace: new URLSearchParams(location.search).get('focus') === focus,
-        },
-      )
-      return true
-    }
-    return false
   }
 
   protected handleActionItemClick(id: Id) {
