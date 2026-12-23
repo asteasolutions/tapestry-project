@@ -1,31 +1,24 @@
-import { useSearchParams } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { useEffect, useRef } from 'react'
 import { focusGroup, focusItems } from '../../../view-model/store-commands/viewport'
 import { setInteractiveElement } from '../../../view-model/store-commands/tapestry'
 import { useTapestryConfig } from '..'
 import { InternalNavigationState } from '../../../stage/controller/item-controller'
-import { useNavigationState } from './use-navigation-state'
 
 export function useFocusElement<T extends Record<string, string>>() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   return (id: string, params?: T) => {
-    setSearchParams(
-      { focus: id, ...params },
-      {
-        state: { timestamp: Date.now() } satisfies InternalNavigationState,
-        replace: searchParams.get('focus') === id,
-      },
-    )
+    setSearchParams({ focus: id, ...params }, { replace: searchParams.get('focus') === id })
   }
 }
 
 export function useFocusedElement() {
   const { useStoreData, useDispatch } = useTapestryConfig()
-  const { params, locationState } = useNavigationState()
-  const modelId = params.focus
+  const location = useLocation()
+  const modelId = new URLSearchParams(location.search).get('focus')
 
-  const { timestamp, animate } = locationState ?? {}
+  const { animate, skipFocus } = (location.state as InternalNavigationState) ?? {}
 
   const elements = useStoreData(['items', 'groups'])
   const elementsRef = useRef(elements)
@@ -36,7 +29,7 @@ export function useFocusedElement() {
   const dispatch = useDispatch()
 
   useEffect(() => {
-    if (!modelId || !viewportReady) {
+    if (!modelId || !viewportReady || skipFocus) {
       return
     }
 
@@ -51,5 +44,5 @@ export function useFocusedElement() {
     } else if (modelId === 'all') {
       dispatch(focusItems(Object.keys(items), { animate }))
     }
-  }, [modelId, viewportReady, dispatch, timestamp, animate])
+  }, [modelId, viewportReady, dispatch, location.key, animate, skipFocus])
 }

@@ -1,3 +1,4 @@
+import { createBrowserRouter } from 'react-router'
 import { LinearTransform, Rectangle } from 'tapestry-core/src/lib/geometry'
 import { isMeta } from '../../lib/keyboard-event'
 import { createEventRegistry } from '../../lib/events/event-registry'
@@ -57,12 +58,14 @@ const { eventListener, attachListeners, detachListeners } = createEventRegistry<
   'desktop' | 'mobile'
 >()
 
+export type TapestryRouter = Pick<ReturnType<typeof createBrowserRouter>, 'state' | 'navigate'>
+
 export type InternalNavigationState = {
-  timestamp: number
   animate?: FocusOptions['animate']
+  skipFocus?: boolean
 } | null
 
-export abstract class ItemController implements TapestryStageController {
+export class ItemController implements TapestryStageController {
   private selectionHandler!: DomDragHandler
   private longPressDetector: LongPressDetector
   private previousTransform?: LinearTransform
@@ -70,6 +73,7 @@ export abstract class ItemController implements TapestryStageController {
   constructor(
     protected store: Store<TapestryViewModel>,
     protected stage: TapestryStage,
+    protected router: TapestryRouter,
   ) {
     this.longPressDetector = new LongPressDetector(stage.root)
   }
@@ -245,10 +249,22 @@ export abstract class ItemController implements TapestryStageController {
     this.store.dispatch(setPointerMode('pan'))
   }
 
-  protected abstract tryNavigateToInternalState(
-    params: URLSearchParams,
-    state: Omit<InternalNavigationState, 'timestamp'>,
-  ): boolean
+  protected tryNavigateToInternalState(params: URLSearchParams, state: InternalNavigationState) {
+    const { items, groups } = this.store.get(['items', 'groups'])
+    const focus = params.get('focus')
+    const element = focus && (items[focus] ?? groups[focus])
+    if (element || focus === 'all') {
+      void this.router.navigate(
+        { search: params.toString() },
+        {
+          state,
+          replace: new URLSearchParams(this.router.state.location.search).get('focus') === focus,
+        },
+      )
+      return true
+    }
+    return false
+  }
 
   protected handleActionItemClick(id: Id) {
     const item = this.store.get(`items.${id}.dto`)

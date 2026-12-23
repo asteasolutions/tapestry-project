@@ -8,14 +8,10 @@ import { ViewportScrollbars } from 'tapestry-core-client/src/components/tapestry
 import { ZoomToolbar } from 'tapestry-core-client/src/components/tapestry/zoom'
 import type { TapestryElementViewModel } from 'tapestry-core-client/src/view-model'
 
-import { useNavigate } from 'react-router'
 import { createPixiApp } from 'tapestry-core-client/src/stage'
 import { TapestryLifecycleController } from 'tapestry-core-client/src/stage/controller'
 import { GlobalEventsController } from 'tapestry-core-client/src/stage/controller/global-events-controller'
-import {
-  InternalNavigationState,
-  ItemController,
-} from 'tapestry-core-client/src/stage/controller/item-controller'
+import { ItemController } from 'tapestry-core-client/src/stage/controller/item-controller'
 import { ViewportController } from 'tapestry-core-client/src/stage/controller/viewport-controller'
 import { ItemThumbnailController } from 'tapestry-core-client/src/stage/controller/item-thumbnail-controller'
 import { TapestryRenderer } from 'tapestry-core-client/src/stage/renderer'
@@ -23,6 +19,7 @@ import { idMapToArray } from 'tapestry-core/src/utils'
 import { useTapestryData, useTapestryStore } from '../../app'
 import { SidePane } from '../side-pane'
 import { TopToolbar } from '../top-toolbar'
+import { router } from '../../main'
 
 interface TapestryProps {
   onBack: () => unknown
@@ -31,7 +28,6 @@ interface TapestryProps {
 export function Tapestry({ onBack }: TapestryProps) {
   const sceneRef = useRef<HTMLDivElement>(null)
   const pixiContainerRef = useRef<HTMLDivElement>(null)
-  const navigate = useNavigate()
 
   const store = useTapestryStore()
 
@@ -62,27 +58,7 @@ export function Tapestry({ onBack }: TapestryProps) {
           })(store, stage),
         ],
         global: [
-          new (class extends ItemController {
-            protected tryNavigateToInternalState(
-              params: URLSearchParams,
-              state: Omit<InternalNavigationState, 'timestamp'>,
-            ) {
-              const { items, groups } = store.get(['items', 'groups'])
-              const focus = params.get('focus')
-              const element = focus && (items[focus] ?? groups[focus])
-              if (element || focus === 'all') {
-                void navigate(
-                  { search: params.toString() },
-                  {
-                    state: { timestamp: Date.now(), ...state } satisfies InternalNavigationState,
-                    replace: new URLSearchParams(location.search).get('focus') === focus,
-                  },
-                )
-                return true
-              }
-              return false
-            }
-          })(store, stage),
+          new ItemController(store, stage, router),
           new GlobalEventsController(store, stage),
         ],
       }),

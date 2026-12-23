@@ -75,8 +75,8 @@ function useAnnotationSearchParamSync(isAnnotationsPaneOpen: boolean, selectedIt
 
     if (wasAnnotationsPaneOpen && (!isAnnotationsPaneOpen || !isAnnotatedItemSelected)) {
       // The tab was closed or now shows another item: the annotation is no longer focused
-      const { params, locationState, setNavigationState } = navigationRef.current
-      void setNavigationState(omit(params, 'annotationId'), { state: locationState })
+      const { params, setNavigationState } = navigationRef.current
+      void setNavigationState(omit(params, 'annotationId'), { state: { skipFocus: true } })
     } else if (!wasAnnotationsPaneOpen && isAnnotatedItemSelected) {
       // The URL points to an annotation of the selected item, but the tab is not open yet. This
       // happens when the user follows an annotation link or opens a tapestry from one: the item
