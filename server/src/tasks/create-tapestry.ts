@@ -28,7 +28,7 @@ export async function createTapestry({ tapestryCreateJobId }: JobTypeMap['create
 }
 
 async function forkTapestry(job: TapestryCreateJob) {
-  const { parentId, userId, title, description } = job
+  const { parentId, userId, title, slug, description } = job
   const newKeys: string[] = []
   try {
     await prisma.tapestryCreateJob.update({ where: { id: job.id }, data: { status: 'processing' } })
@@ -60,7 +60,7 @@ async function forkTapestry(job: TapestryCreateJob) {
           })
         }
 
-        const newTapestryId = await cloneTapestry(tapestry, title, description, userId, tx)
+        const newTapestryId = await cloneTapestry(tapestry, title, slug, description, userId, tx)
 
         const groupIdMap = await cloneGroups(tapestry.groups, newTapestryId, tx)
 
@@ -116,6 +116,7 @@ async function forkTapestry(job: TapestryCreateJob) {
 async function cloneTapestry(
   tapestry: Prisma.TapestryGetPayload<null>,
   title: string | null,
+  slug: string | null,
   description: string | null,
   userId: string,
   tx: Tx,
@@ -143,7 +144,7 @@ async function cloneTapestry(
       'galleryPosition',
     ),
     id: tapestryId,
-    slug: await generateSlug(tx, userId, newTitle, tapestryId),
+    slug: slug || (await generateSlug(tx, userId, newTitle, tapestryId)),
     title: newTitle,
     description,
     owner: { connect: { id: userId } },

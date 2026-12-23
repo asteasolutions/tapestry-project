@@ -1,5 +1,6 @@
 import z from 'zod'
 import { BaseResourceSchema } from './common.js'
+import { TapestrySchema } from './tapestry.js'
 
 export const JobStatusSchema = z.enum(['pending', 'processing', 'complete', 'failed'])
 
@@ -21,6 +22,7 @@ export const TapestryCreateJobCreateSchema = z.discriminatedUnion('type', [
     type: z.literal('fork'),
     parentId: z.string(),
     title: z.string().nullish(),
+    slug: TapestrySchema.shape.slug.nullish(),
     description: z.string().nullish(),
   }),
 ])

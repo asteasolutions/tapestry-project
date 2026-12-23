@@ -365,6 +365,7 @@ model TapestryCreateJob {
   tapestry    Tapestry?             @relation(fields: [tapestryId], references: [id], onDelete: Cascade)
   tapestryId  String?               @unique
   title       String?
+  slug        String?
   description String?
   parentId    String?
   s3Key       String?

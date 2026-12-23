@@ -23,6 +23,7 @@ export interface TapestryForkJobCreateDto {
   type: 'fork'
   parentId: string
   title?: string | null
+  slug?: string | null
   description?: string | null
 }
 

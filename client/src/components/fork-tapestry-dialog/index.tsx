@@ -99,6 +99,7 @@ export function ForkTapestryDialog({ onClose, tapestryId, tapestryInfo }: ForkTa
           submitText="Duplicate"
           onCancel={onClose}
           error={error}
+          createSlug
         />
       )}
       {jobId && <ForkProcessDialog jobId={jobId} onClose={onClose} />}
