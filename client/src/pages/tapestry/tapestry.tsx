@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router'
 
 import { usePropRef } from 'tapestry-core-client/src/components/lib/hooks/use-prop-ref'
 import { Snackbar } from 'tapestry-core-client/src/components/lib/snackbar/index'
-import { useFocusedElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { useStageInit } from 'tapestry-core-client/src/components/tapestry/hooks/use-stage-init'
 import { ViewportScrollbars } from 'tapestry-core-client/src/components/tapestry/viewport-scrollbars'
 import { THEMES } from 'tapestry-core-client/src/theme/themes'
@@ -122,7 +121,6 @@ export function Tapestry({ initialThumbnails }: TapestryProps) {
   })
 
   useInteractionModeUrlParam()
-  useFocusedElement()
 
   return (
     <div style={{ height: '100%' }}>

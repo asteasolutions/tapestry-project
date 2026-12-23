@@ -1,6 +1,5 @@
 import { useRef } from 'react'
 
-import { useFocusedElement } from 'tapestry-core-client/src/components/tapestry/hooks/use-focus-element'
 import { usePresentationShortcuts } from 'tapestry-core-client/src/components/lib/hooks/use-presentation-shortcuts'
 import { useStageInit } from 'tapestry-core-client/src/components/tapestry/hooks/use-stage-init'
 import { TapestryCanvas } from 'tapestry-core-client/src/components/tapestry/tapestry-canvas'
@@ -12,6 +11,7 @@ import { createPixiApp } from 'tapestry-core-client/src/stage'
 import { TapestryLifecycleController } from 'tapestry-core-client/src/stage/controller'
 import { GlobalEventsController } from 'tapestry-core-client/src/stage/controller/global-events-controller'
 import { ItemController } from 'tapestry-core-client/src/stage/controller/item-controller'
+import { NavigationController } from 'tapestry-core-client/src/stage/controller/navigation-controller'
 import { ViewportController } from 'tapestry-core-client/src/stage/controller/viewport-controller'
 import { ItemThumbnailController } from 'tapestry-core-client/src/stage/controller/item-thumbnail-controller'
 import { TapestryRenderer } from 'tapestry-core-client/src/stage/renderer'
@@ -59,12 +59,12 @@ export function Tapestry({ onBack }: TapestryProps) {
         ],
         global: [
           new ItemController(store, stage, router),
+          new NavigationController(store, router),
           new GlobalEventsController(store, stage),
         ],
       }),
   })
 
-  useFocusedElement()
   usePresentationShortcuts()
 
   return (

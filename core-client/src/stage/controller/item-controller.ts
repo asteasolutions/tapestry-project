@@ -58,7 +58,10 @@ const { eventListener, attachListeners, detachListeners } = createEventRegistry<
   'desktop' | 'mobile'
 >()
 
-export type TapestryRouter = Pick<ReturnType<typeof createBrowserRouter>, 'state' | 'navigate'>
+export type TapestryRouter = Pick<
+  ReturnType<typeof createBrowserRouter>,
+  'state' | 'navigate' | 'subscribe'
+>
 
 export type InternalNavigationState = {
   animate?: FocusOptions['animate']
